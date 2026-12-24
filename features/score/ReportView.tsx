@@ -108,11 +108,11 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
         )}
         {!!r?.checks.length && (
           <section lang={report.coach}>
-            <h2 lang="en">{r.checks.filter((c) => c.met).length} of {r.checks.length} met</h2>
+            <h2 lang="en">{r.checks.filter((c) => c.state === "met").length} of {r.checks.length} met</h2>
             <ul className="checks">
               {r.checks.map((c) => (
-                <li key={c.say} data-ok={c.met}>
-                  <strong lang="en">{c.say}</strong> <span className="muted">{c.why}</span>
+                <li key={c.say} data-ok={c.state === "met"} data-state={c.state}>
+                  <strong lang="en">{c.say}</strong> <span className="muted">{c.state === "partly" && "Partly. "}{c.why}</span>
                   {c.quote && <pre>{c.quote}</pre>}
                 </li>
               ))}

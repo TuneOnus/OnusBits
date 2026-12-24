@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { useRunner } from "../features/coding/runner";
+import { useRunner } from "../features/runner";
 import { allTests, problems } from "../features/coding/problems";
-import type { CodeLang } from "../features/coding/types";
+import type { CodeLang } from "../features/runner";
 import { BrowserWorker } from "./browser-worker";
 
 // @vitest-environment jsdom

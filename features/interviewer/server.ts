@@ -31,7 +31,7 @@ export async function review<W>(round: ServerRound<W>, work: W, facts: string, r
     strengths: z.array(z.string()).describe("One to three"),
     improvements: z.array(z.string()).describe("Two or three"),
     sampleAnswer: z.string().describe("How a strong candidate would say it aloud, in four to six sentences"),
-    checks: z.array(z.object({ number: z.number(), met: z.boolean(), why: z.string(), quote: z.string() })),
+    checks: z.array(z.object({ number: z.number(), state: z.enum(["met", "partly", "missed"]), why: z.string(), quote: z.string() })),
     answers: z.array(z.object({ question: z.string(), score: z.number(), feedback: z.string(), better: z.string() })),
   });
   const res = await judge(
@@ -42,7 +42,7 @@ export async function review<W>(round: ServerRound<W>, work: W, facts: string, r
   const checks = list.map((say, i) => {
     const c = res.checks.find((x) => x.number === i + 1);
     // A quote that isn't in the work is no proof, so it isn't shown.
-    return { say, met: c?.met ?? false, why: c?.why ?? "", quote: c && result.includes(c.quote) ? c.quote : "" };
+    return { say, state: c?.state ?? ("missed" as const), why: c?.why ?? "", quote: c && result.includes(c.quote) ? c.quote : "" };
   });
   return { ...res, checks, answers: res.answers.map((a) => ({ ...a, score: clamp(a.score) })), scores: Object.fromEntries(keys.map((k) => [k, clamp(res.scores[k])])) };
 }

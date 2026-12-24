@@ -1,3 +1,4 @@
+import { buildRound, reviewRound } from "@/features/ai-skills/server";
 import { classesRound } from "@/features/classes/server";
 import { codingRound } from "@/features/coding/server";
 import { designRound } from "@/features/design/server";
@@ -6,6 +7,8 @@ import type { ServerRound } from "@/shared/server/round";
 
 const rounds: Record<string, ServerRound<any>> = {
   coding: codingRound,
+  "ai-build": buildRound,
+  "code-review": reviewRound,
   "low-level-design": classesRound,
   "system-design": designRound,
   "tech-talk": techRound,

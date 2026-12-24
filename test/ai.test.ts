@@ -68,10 +68,10 @@ test("the review comes back typed, with scores kept between 0 and 100", async ()
 test("a checklist is answered line by line, and a made-up quote is dropped", async () => {
   const rest = { summary: "s", strengths: [], improvements: [], sampleAnswer: "", answers: [], scores: { meets: 50, duties: 50, change: 10, communication: 50 } };
   reply = message(JSON.stringify({ ...rest, checks: [
-    { number: 1, met: true, why: "yes", quote: "class Stand" }, { number: 2, met: true, why: "yes", quote: "class Invented" }] }));
+    { number: 1, state: "met", why: "yes", quote: "class Stand" }, { number: 2, state: "met", why: "yes", quote: "class Invented" }] }));
   const r = await call("report", { ...base, kind: "low-level-design", topicId: "bike-stand", work: { lang: "java", first: "", code: "class Stand {}", hintsUsed: 0 } });
   expect(r.body.review.checks).toHaveLength(7);
-  expect(r.body.review.checks.slice(0, 3).map((c: any) => [c.met, c.quote])).toEqual([[true, "class Stand"], [true, ""], [false, ""]]);
+  expect(r.body.review.checks.slice(0, 3).map((c: any) => [c.state, c.quote])).toEqual([["met", "class Stand"], ["met", ""], ["missed", ""]]);
 });
 
 test("a wrong code, or a public server with no code set, never spends the credit", async () => {

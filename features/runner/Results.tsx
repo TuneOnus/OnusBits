@@ -1,19 +1,19 @@
-import type { RunOutcome } from "./runner";
-import type { Problem, Test } from "./types";
+import type { RunOutcome } from "./useRunner";
+import type { Test } from "./types";
 
 const short = (v: string) => (v.length > 160 ? `${v.slice(0, 160)}…` : v);
-export const callText = (p: Problem, args: unknown[]) =>
-  short(args.map((a, i) => `${p.params[i]} = ${JSON.stringify(a)}`).join(", "));
+const callText = (params: string[], args: unknown[]) =>
+  short(args.map((a, i) => `${params[i]} = ${JSON.stringify(a)}`).join(", "));
 
-export function firstProblem(p: Problem, tests: Test[], { results, loadError }: RunOutcome) {
+export function firstProblem(params: string[], tests: Test[], { results, loadError }: RunOutcome) {
   if (loadError) return loadError;
   const i = results.findIndex((r) => !r.ok);
   if (i < 0) return "";
   const r = results[i];
-  return `Input ${callText(p, tests[i].args)}: ${r.error || `expected ${short(JSON.stringify(tests[i].expected))}, got ${short(r.got ?? "nothing")}`}`;
+  return `Input ${callText(params, tests[i].args)}: ${r.error || `expected ${short(JSON.stringify(tests[i].expected))}, got ${short(r.got ?? "nothing")}`}`;
 }
 
-export function Results({ p, tests, outcome }: { p: Problem; tests: Test[]; outcome: RunOutcome }) {
+export function Results({ params, tests, outcome }: { params: string[]; tests: Test[]; outcome: RunOutcome }) {
   const { results, loadError } = outcome;
   if (loadError) return <p className="bad result-line" role="alert">{loadError}</p>;
   const passed = results.filter((r) => r.ok).length;
@@ -30,7 +30,7 @@ export function Results({ p, tests, outcome }: { p: Problem; tests: Test[]; outc
       {bad >= 0 && (
         <dl className="failure">
           <dt>Input</dt>
-          <dd>{callText(p, tests[bad].args)}</dd>
+          <dd>{callText(params, tests[bad].args)}</dd>
           {results[bad].error ? (
             <>
               <dt>Error</dt>

@@ -1,6 +1,7 @@
-import type { CodeLang, Problem, Test } from "../types.ts";
-import { aiEngineer } from "./ai.ts";
-import { core } from "./core.ts";
+import type { CodeLang, Test } from "@/features/runner";
+import type { Problem } from "../types";
+import { aiEngineer } from "./ai";
+import { core } from "./core";
 
 export const problems: Problem[] = [...aiEngineer, ...core];
 

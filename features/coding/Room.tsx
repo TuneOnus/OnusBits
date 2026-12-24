@@ -1,15 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Pick, RoomFrame, useInterview } from "@/features/interviewer";
+import { type CodeLang, firstProblem, Results, type RunOutcome, type Test, useRunner } from "@/features/runner";
 import { Editor } from "@/shared/Editor";
 import type { RoomProps } from "@/shared/types";
 import { getCodeLang, saveCodeLang } from "./choices";
 import { Explanation } from "./Details";
 import { allTests, getProblem, sampleTests, starter } from "./problems";
-import { firstProblem, Results } from "./Results";
 import { POINTS_FOR_SOLUTION, POINTS_PER_HINT } from "./rules";
-import { type RunOutcome, useRunner } from "./runner";
-import type { CodeLang, CodingWork, Submission, Test } from "./types";
+import type { CodingWork, Submission } from "./types";
 
 type Stage = "explain" | "code" | "discuss";
 
@@ -53,7 +52,7 @@ export function Room({ id, mode, onFinish, initial }: RoomProps<CodingWork>) {
       passed: outcome.results.filter((r) => r.ok).length,
       total: tests.length,
       ...claims,
-      firstProblem: firstProblem(p, tests, outcome).slice(0, 1000),
+      firstProblem: firstProblem(p.params, tests, outcome).slice(0, 1000),
     };
     submission.current = s;
     const result = s.passed === s.total ? "All tests passed" : `${s.passed} of ${s.total} tests passed`;
@@ -145,7 +144,7 @@ export function Room({ id, mode, onFinish, initial }: RoomProps<CodingWork>) {
             ))}
             <button className="main" disabled={runner.state !== "ready" || iv.thinking}>{submission.current ? "Submit again" : "Submit"}</button>
           </form>
-          {shown && <Results p={p} {...shown} />}
+          {shown && <Results params={p.params} {...shown} />}
         </div>
       )}
     </>

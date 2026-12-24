@@ -44,7 +44,7 @@ In \`answers\`, give one entry for each separate question the candidate answered
 
 ${
     checklist.length
-      ? `In \`checks\`, go through each numbered line below: is it met, why in one sentence, and a short exact quote from the candidate's work that proves it (empty when there is none). For a scenario, follow the code step by step.
+      ? `In \`checks\`, go through each numbered line below: is it met, partly met or missed, why in one sentence, and a short exact quote from the candidate's work that proves it (empty when there is none). For a scenario, follow the code step by step.
 ${checklist.map((c, i) => `${i + 1}. ${c}`).join("\n")}`
       : "Leave \`checks\` empty."
   }

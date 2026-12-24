@@ -1,8 +1,5 @@
+import type { CodeLang, Test } from "@/features/runner";
 import type { Both, Level } from "@/shared/types";
-
-export type CodeLang = "python" | "javascript";
-
-export type Test = { args: unknown[]; expected: unknown; hidden?: boolean };
 
 export type Problem = {
   id: string;
@@ -27,8 +24,6 @@ export type Problem = {
   explain: { en: string[]; ta: string[] };
   solution: Record<CodeLang, string>;
 };
-
-export type TestResult = { ok: boolean; got: string | null; error: string; ms: number; log: string };
 
 export type Submission = {
   passed: number;
