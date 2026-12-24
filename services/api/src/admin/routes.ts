@@ -3,11 +3,15 @@ import { z } from 'zod';
 import { sql } from '../db';
 import { jsonText } from '../json';
 import { check, type Question } from '../questions/shapes';
+import { aiLimits } from './aiLimits';
 import { fromAdminPages, staffOnly } from './staff';
+import { users } from './users';
 
 export const admin = Router();
 // Staff first, then the larger body, so that a stranger can't send one.
 admin.use(fromAdminPages, staffOnly, express.json({ limit: '3mb' }));
+admin.use('/users', users);
+admin.use('/ai-limits', aiLimits);
 
 const refuse = (res: Response, status: number, error: string, more: object = {}) => { res.status(status).json({ error, ...more }); };
 const step = (run: (req: Request, res: Response) => Promise<unknown>): RequestHandler => (req, res, next) => { run(req, res).catch(next); };

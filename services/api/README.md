@@ -7,11 +7,14 @@ The questions and accounts of OnusBits, in its own database (Neon), as its own s
 - An account is a username and a password, with no email. A one-time recovery code, shown at sign-up, resets a forgotten password.
 - A question is one row: the columns every kind shares, and `body` for the rest, in the shape of the app's `features/<kind>/types.ts`. `status` is `draft`, `published` or `hidden`.
 - A finished round is one row in `rounds`: its line in the history (newest 3000) and its full report (newest 60). Rounds about a resume keep no report, because it quotes the resume. All of it is deleted with the account.
+- Before each AI call the web server asks `ai/use`, which counts it in `ai_use` against `ai_limits`. If the API can't be reached, the app falls back to its own `AI_CALLS_PER_DAY`.
 - `seed/` holds the starter questions. The web app uses the same files when it runs without this API.
 
 ## For the admin (Central Admin in TuneOnus-Platform)
 
-Base: `/onusbits/v1/admin/questions`. Called from the browser at `ADMIN_ORIGINS`, with the staff member's core access token as `Authorization: Bearer`. Each request is checked with core's `GET /api/auth/me`. Superadmins get in; an admin needs `products.onusbits` there.
+Base: `/onusbits/v1/admin`. Called from the browser at `ADMIN_ORIGINS`, with the staff member's core access token as `Authorization: Bearer`. Each request is checked with core's `GET /api/auth/me`. Superadmins get in; an admin needs `products.onusbits` there.
+
+### Questions: `/admin/questions`
 
 | Request | Body | Answer |
 | --- | --- | --- |
@@ -27,6 +30,28 @@ Base: `/onusbits/v1/admin/questions`. Called from the browser at `ADMIN_ORIGINS`
 - Errors: `{ error }`, plus `problems: ["tests.0.args: ..."]` for one question, `questions: [{ index, id, problems }]` for a list, or `taken: [ids]`.
 - There is no delete: hide a question instead. Editing a published one goes live within a minute.
 - The API does not run code, so try a new coding question in the app before publishing it.
+
+### Users: `/admin/users`
+
+| Request | Body | Answer |
+| --- | --- | --- |
+| `GET /?search=&before=` | | `{ users: [{ id, username, joined, rounds, blocked }], total, next }`, newest first, 100 at a time. For the next page send `next` as `before`; `null` means the end |
+| `POST /:id/blocked` | `{ blocked: true }` or `false` | `{ id, username, blocked }` |
+
+- `rounds` counts finished rounds saved to the account (at most 3000). `search` is a part of the username.
+- Blocking signs every device out at once and stops new sign-ins. Nothing is deleted. The person can still use the app without an account, as anyone can.
+
+### AI limits: `/admin/ai-limits`
+
+| Request | Body | Answer |
+| --- | --- | --- |
+| `GET /` | | `{ callsPerDay, callsPerPerson, appCallsPerDay, usedToday, version }` |
+| `PUT /` | `{ version, callsPerDay, callsPerPerson }`: whole numbers, or `null` | the same as `GET`; `409` with the current values when someone else saved first |
+
+- They count from the next AI call on, with no deploy. `0` turns the AI off.
+- `callsPerDay: null` means the app's own setting, shown in `appCallsPerDay` (`null` until the first AI call). `callsPerPerson: null` means no limit for one person. Both start as `null`.
+- One interview is many calls: one for each answer, and one for the report.
+- A day starts at midnight UTC, 5:30 AM in India. Someone without an account is counted by network address, so people behind one connection share a count.
 
 ## Local checks
 

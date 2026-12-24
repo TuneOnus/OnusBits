@@ -140,7 +140,8 @@ test('sign in: two devices at once, one answer for a wrong name or password, non
   const nobody = await call('/account/login', { username: 'nobody_here', password });
   assert.deepEqual([wrong.status, wrong.body], [401, nobody.body]);
   await db.exec("UPDATE users SET active = false WHERE username = 'two_phones'");
-  assert.equal((await call('/account/login', { username: 'two_phones', password })).status, 401);
+  assert.equal((await call('/account/login', { username: 'two_phones', password })).status, 403);
+  assert.equal((await call('/account/login', { username: 'two_phones', password: 'not this one' })).status, 401);
   assert.equal((await call('/account/me', undefined, { session: first.session })).status, 401);
 });
 
@@ -302,4 +303,79 @@ test('the newest 60 reports are kept, the history longer, and all of it goes wit
   assert.equal(await count(), 70);
   await call('/account/delete', { password }, { session });
   assert.equal(await count(), 0);
+});
+
+test('admin: see who joined, block someone, and let them back in', async () => {
+  const { session } = await join('trouble_1');
+  await join('trouble_2');
+  await call('/account/rounds', { rounds: [{ entry: line('t1'), report: null }] }, { session });
+  const list = async (query = '') => (await call(`/admin/users${query}`, undefined, boss)).body;
+  const found = await list('?search=Trouble');
+  assert.deepEqual([found.users.map((u: any) => [u.username, u.rounds, u.blocked]), found.total, found.next], [[['trouble_2', 0, false], ['trouble_1', 1, false]], 2, null]);
+  assert.deepEqual(Object.keys(found.users[0]).sort(), ['blocked', 'id', 'joined', 'rounds', 'username']);
+  assert.equal((await list('?search=%25')).total, 0);
+  const { id } = found.users[1];
+  const block = (blocked: unknown, who: string = id) => call(`/admin/users/${who}/blocked`, { blocked }, boss);
+  assert.deepEqual((await block(true)).body, { id, username: 'trouble_1', blocked: true });
+  assert.equal((await call('/account/me', undefined, { session })).status, 401);
+  assert.deepEqual((await call('/account/login', { username: 'trouble_1', password })).body, { error: 'This account is blocked.' });
+  assert.equal((await block(false)).body.blocked, false);
+  assert.equal((await call('/account/me', undefined, { session })).status, 401);
+  const back = (await call('/account/login', { username: 'trouble_1', password })).body.session;
+  assert.equal((await call('/account/rounds', undefined, { session: back })).body.entries.length, 1);
+  assert.deepEqual([(await block('yes')).status, (await block(true, '999999')).status, (await block(true, 'x')).status], [400, 404, 400]);
+  for (const route of ['/admin/users', '/admin/ai-limits']) assert.equal((await call(route, undefined, { session: back })).status, 401);
+  assert.equal((await call(`/admin/users/${id}/blocked`, { blocked: true }, { session: 'other' })).status, 403);
+});
+
+test('admin: the list of people comes in pages', async () => {
+  await db.exec("INSERT INTO users (username, password_hash) SELECT 'page_' || n, 'x' FROM generate_series(1, 150) n");
+  const one = (await call('/admin/users?search=page_', undefined, boss)).body;
+  const two = (await call(`/admin/users?search=page_&before=${one.next}`, undefined, boss)).body;
+  assert.deepEqual([one.users.length, two.users.length, two.next, one.total], [100, 50, null, 150]);
+  assert.equal(new Set([...one.users, ...two.users].map((u: any) => u.id)).size, 150);
+});
+
+test('AI limits: the app\'s own number until the admin sets one, for the day and for one person', async () => {
+  const use = (o: object = { ip: '10.7.0.1' }, appCallsPerDay = 5) => call('/ai/use', { appCallsPerDay }, o).then((r) => r.body);
+  const get = () => call('/admin/ai-limits', undefined, boss).then((r) => r.body);
+  const set = async (callsPerDay: unknown, callsPerPerson: unknown) => call('/admin/ai-limits', { version: (await get()).version, callsPerDay, callsPerPerson }, { ...boss, method: 'PUT' });
+  assert.deepEqual(await get(), { callsPerDay: null, callsPerPerson: null, appCallsPerDay: null, version: 1, usedToday: 0 });
+  assert.equal((await call('/ai/use', { appCallsPerDay: 5 }, { secret: 'wrong' })).status, 403);
+  for (let i = 0; i < 5; i++) assert.deepEqual(await use(), { allowed: true });
+  for (let i = 0; i < 3; i++) assert.deepEqual(await use(), { allowed: false, reason: 'day' });
+  assert.deepEqual([(await get()).usedToday, (await get()).appCallsPerDay], [5, 5]);
+
+  // Raised by the admin: it works at once, and refused calls were not counted.
+  assert.equal((await set(8, null)).body.callsPerDay, 8);
+  for (let i = 0; i < 3; i++) assert.deepEqual(await use(), { allowed: true });
+  assert.deepEqual(await use(), { allowed: false, reason: 'day' });
+
+  // One person's limit follows the account, not the address.
+  await set(1000, 2);
+  assert.deepEqual(await use(), { allowed: false, reason: 'person' });
+  const { session } = await join('ai_fan');
+  for (const ip of ['10.7.1.1', '10.7.1.2']) assert.deepEqual(await use({ session, ip }), { allowed: true });
+  assert.deepEqual(await use({ session, ip: '10.7.1.3' }), { allowed: false, reason: 'person' });
+  assert.deepEqual(await use({ ip: '10.7.1.3' }), { allowed: true });
+  assert.equal((await get()).usedToday, 11);
+  assert.ok(!JSON.stringify((await db.query('SELECT * FROM ai_use')).rows).includes('10.7'));
+
+  // Many at the same moment never go over.
+  await set(16, null);
+  const crowd = await Promise.all(Array.from({ length: 20 }, () => use({})));
+  assert.equal(crowd.filter((r) => r.allowed).length, 5);
+  await set(0, null);
+  assert.deepEqual(await use({}), { allowed: false, reason: 'day' });
+  await set(null, 0);
+  assert.deepEqual(await use({}, 1000), { allowed: false, reason: 'person' });
+  assert.deepEqual([(await set(-1, null)).status, (await set(1.5, null)).status, (await call('/admin/ai-limits', { version: 1, callsPerDay: 1, callsPerPerson: 1 }, { ...boss, method: 'PUT' })).status], [400, 400, 409]);
+  await migrateDb();
+  assert.equal((await get()).callsPerPerson, 0);
+
+  // A new day starts from nothing, and old counts are forgotten.
+  await set(null, null);
+  await db.exec("UPDATE ai_use SET day = day - 9");
+  assert.deepEqual(await use(), { allowed: true });
+  assert.equal((await db.query('SELECT 1 FROM ai_use')).rows.length, 2);
 });

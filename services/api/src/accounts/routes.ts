@@ -71,8 +71,11 @@ accounts.post('/register', perAddress, step(z.object({ username, password: newPa
 }));
 
 accounts.post('/login', perAddress, perName, step(z.object({ username, password }), async (input, _req, res) => {
-  const [user] = await sql`SELECT id, password_hash FROM users WHERE username = ${input.username} AND active`;
-  const session = (await matches(input.password, user?.password_hash)) && user && (await openSession(user.id, user.password_hash));
+  const [user] = await sql`SELECT id, password_hash, active FROM users WHERE username = ${input.username}`;
+  const right = await matches(input.password, user?.password_hash);
+  // Said only to someone who knows the password.
+  if (right && user && !user.active) return refuse(res, 403, 'This account is blocked.');
+  const session = right && user && (await openSession(user.id, user.password_hash));
   return session ? res.json({ session, username: input.username }) : refuse(res, 401, 'That username and password do not match.');
 }));
 

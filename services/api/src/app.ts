@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import { accounts } from './accounts/routes';
 import { clientIp } from './accounts/clientIp';
 import { admin } from './admin/routes';
+import { ai } from './ai/routes';
 import { config } from './config';
 import { sql } from './db';
 import { questions } from './questions/routes';
@@ -25,7 +26,8 @@ export function createApp() {
     try {
       const [row] = await sql`SELECT to_regclass('public.sessions') IS NOT NULL
         AND to_regclass('public.questions') IS NOT NULL
-        AND to_regclass('public.rounds') IS NOT NULL AS ok`;
+        AND to_regclass('public.rounds') IS NOT NULL
+        AND to_regclass('public.ai_use') IS NOT NULL AS ok`;
       if (row?.ok === true && (config.webSecret || process.env.NODE_ENV !== 'production')) {
         return res.json({ status: 'ready' });
       }
@@ -37,6 +39,7 @@ export function createApp() {
 
   // Browsers call only the admin part, from the admin's address. The rest is called by the web server, so it has no CORS.
   app.use(`${BASE}/questions`, questions);
+  app.use(`${BASE}/ai`, ai);
   // These two read larger bodies, after they know who is asking.
   app.use(`${BASE}/admin`, admin);
   app.use(`${BASE}/account/rounds`, rounds);
