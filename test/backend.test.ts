@@ -3,6 +3,8 @@ import type { AddressInfo } from "node:net";
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { GET, POST } from "../app/api/account/[action]/route";
+import { GET as list, POST as save } from "../app/api/account/rounds/route";
+import { GET as one } from "../app/api/account/rounds/[id]/route";
 import { POST as interviewer } from "../app/api/interviewer/route";
 import { getQuestion, getTopics } from "../features/questions/server";
 import { starter } from "../features/questions/starter";
@@ -101,4 +103,23 @@ test("refusals are passed on; other sites, unknown steps and an outage are refus
   expect((await POST(request({ body: {} }), at("me"))).status).toBe(404);
   vi.stubEnv("API_URL", "http://127.0.0.1:1");
   expect((await POST(request({ body: {} }), at("login"))).status).toBe(503);
+});
+
+test("rounds are read and saved for the signed-in person only", async () => {
+  const headers = { cookie: `session=${session}` };
+  replies["/account/rounds"] = [200, { username: "kavin", entries: [] }];
+  replies["/account/rounds/a%2Fb"] = [200, { id: "a/b" }];
+  expect(await (await list(request({ headers }))).json()).toEqual({ username: "kavin", entries: [] });
+  expect(await (await one(request({ headers }), { params: Promise.resolve({ id: "a/b" }) })).json()).toEqual({ id: "a/b" });
+  const long = { rounds: [{ report: "அ".repeat(5_000) }] };
+  expect((await save(request({ headers, body: long }))).status).toBe(200);
+  expect(JSON.parse(seen.at(-1)!.body)).toEqual(long);
+  expect(seen.every((r) => r.headers.authorization === `Bearer ${session}`)).toBe(true);
+  seen = [];
+  expect(await (await list(request())).json()).toEqual({ username: null, entries: [] });
+  expect((await save(request({ body: {} }))).status).toBe(401);
+  expect((await save(request({ headers: { ...headers, "sec-fetch-site": "cross-site" }, body: {} }))).status).toBe(403);
+  expect(seen).toHaveLength(0);
+  replies["/account/rounds"] = [401, { error: "Sign in first." }];
+  expect(await (await list(request({ headers }))).json()).toEqual({ username: null, entries: [] });
 });

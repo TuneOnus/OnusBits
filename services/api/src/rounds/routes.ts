@@ -19,16 +19,16 @@ const input = z.object({
 });
 
 const refuse = (res: Response, status: number, error: string) => { res.status(status).json({ error }); };
-const forPerson = (run: (userId: string, req: Request, res: Response) => Promise<unknown>): RequestHandler => (req, res, next) => {
-  person(req).then((me) => (me ? run(me.id, req, res) : refuse(res, 401, 'Sign in first.'))).catch(next);
+const forPerson = (run: (userId: string, req: Request, res: Response, username: string) => Promise<unknown>): RequestHandler => (req, res, next) => {
+  person(req).then((me) => (me ? run(me.id, req, res, me.username) : refuse(res, 401, 'Sign in first.'))).catch(next);
 };
 
 export const rounds = Router();
 rounds.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
-rounds.get('/', forPerson(async (userId, _req, res) => {
+rounds.get('/', forPerson(async (userId, _req, res, username) => {
   const rows = await sql`SELECT entry FROM rounds WHERE user_id = ${userId} ORDER BY at DESC, id`;
-  res.json({ entries: rows.map((r) => r.entry) });
+  res.json({ username, entries: rows.map((r) => r.entry) });
 }));
 
 rounds.get('/:id', forPerson(async (userId, req, res) => {

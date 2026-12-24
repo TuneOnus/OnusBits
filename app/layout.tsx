@@ -4,6 +4,7 @@ import "@fontsource/mukta-malar/700.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import { Sync } from "@/features/account";
 import { brand } from "@/config/brand";
 
 export const metadata: Metadata = {
@@ -15,7 +16,10 @@ export const viewport: Viewport = { themeColor: "#faf6eb" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Sync />
+      </body>
     </html>
   );
 }

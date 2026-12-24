@@ -1,4 +1,4 @@
 export { Catalogue } from "./Catalogue";
 export { Dashboard } from "./Dashboard";
-export { getHistory, record } from "./history";
+export { type Entry, getHistory, getUnsaved, record, setHistory, setUnsaved } from "./history";
 export { pickNext, roomPath } from "./plan";

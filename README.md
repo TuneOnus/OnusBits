@@ -51,7 +51,7 @@ Next.js and TypeScript for the pages and the AI calls, and a separate API in `se
 
 A feature uses another one only through its `index.ts` (or `server.ts` on the server). A test checks this.
 
-The candidate's code runs in their own browser (`public/runner/worker.js`: Python through Pyodide, or JavaScript), never on the server. For now, reports and resumes are saved only in the person's browser, even with an account.
+The candidate's code runs in their own browser (`public/runner/worker.js`: Python through Pyodide, or JavaScript), never on the server. Reports and history are saved in the browser, and in the account of a person who signed in (`features/account/sync.ts`). Resumes, and reports on them, stay in the browser.
 
 After changing a starter question, run the tests: they check the solutions and the board rules.
 

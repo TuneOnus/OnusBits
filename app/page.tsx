@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
 import { AccessNotice } from "@/features/access";
+import { hasBackend } from "@/shared/server/backend";
 import { getTopics } from "@/features/questions/server";
 import { Home } from "./Home";
 import { Header } from "@/shared/Header";
@@ -100,7 +101,9 @@ export default async function Page() {
               </details>
               <details>
                 <summary>Where is my progress saved?</summary>
-                <p>Reports and practice history stay in this browser. Return here on the same device to see your scores and suggested exercises. Clearing site data removes that history.</p>
+                <p>{hasBackend()
+                  ? "In your account, if you sign in: scores and reports, with your answers and code. Without an account, they stay in this browser, and clearing site data removes them. Your resume always stays in this browser."
+                  : "Reports and practice history stay in this browser. Return here on the same device to see your scores and suggested exercises. Clearing site data removes that history."}</p>
               </details>
             </div>
           </section>

@@ -1,2 +1,2 @@
 export { ReportView } from "./ReportView";
-export { getReport, openReport } from "./reports";
+export { getReport, moveReports, openReport } from "./reports";

@@ -2,7 +2,9 @@ import { readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 import { rounds } from "../app/rounds";
 import { openRound } from "../app/server-rounds";
+import { partGroups } from "../features/design/parts";
 import { starter } from "../features/questions/starter";
+import { boardParts } from "../services/api/src/questions/boardParts";
 import { shape } from "../features/talk/input";
 
 test("every kind of round has starter questions, each with its own id and a full card", () => {
@@ -13,6 +15,9 @@ test("every kind of round has starter questions, each with its own id and a full
     for (const q of list)
       expect([q.title && q.about && q.group && true, ["Easy", "Medium", "Hard"].includes(q.level), q.minutes > 0, /^[a-z0-9][a-z0-9-]{0,59}$/.test(q.id)]).toEqual([true, true, true, true]);
   }
+});
+test("the API knows the same board parts as the app", () => {
+  expect(boardParts).toEqual(partGroups.flatMap((g) => g.parts.map((p) => p.id)));
 });
 test("part weights add up to 100", () => {
   for (const r of Object.values(rounds)) expect(r.parts.reduce((n, p) => n + p.weight, 0)).toBe(100);

@@ -274,7 +274,7 @@ test('finished rounds follow the account to another device, and nobody else sees
   assert.deepEqual((await call('/account/rounds/r1', undefined, { session: phone })).body, { id: 'r1', work: { code: 'print("தமிழ் \ufffd")' } });
   assert.equal((await call('/account/rounds/r2', undefined, { session: phone })).status, 404);
   const other = (await join('someone_else')).session;
-  assert.deepEqual((await call('/account/rounds', undefined, { session: other })).body, { entries: [] });
+  assert.deepEqual((await call('/account/rounds', undefined, { session: other })).body, { username: 'someone_else', entries: [] });
   assert.equal((await call('/account/rounds/r1', undefined, { session: other })).status, 404);
   for (const r of [await call('/account/rounds'), await call('/account/rounds', { rounds: [] })]) assert.equal(r.status, 401);
   // A later review replaces the line, and a line sent without its report keeps the report.

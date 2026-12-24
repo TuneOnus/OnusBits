@@ -1,7 +1,9 @@
 "use client";
 import { type FormEvent, useEffect, useState } from "react";
 import { api, ApiError } from "@/shared/api";
+import { setPerson } from "@/shared/storage";
 import type { Me } from "@/shared/types";
+import { addGuestRounds, forget, guestRounds, sync } from "./sync";
 
 type Form = "login" | "register" | "reset";
 const forms: Record<Form, { title: string; button: string }> = {
@@ -9,7 +11,7 @@ const forms: Record<Form, { title: string; button: string }> = {
   register: { title: "Create an account", button: "Create account" },
   reset: { title: "Set a new password", button: "Save new password" },
 };
-const kept = "Your reports and history stay in this browser for now. The account doesn't carry them to other devices yet.";
+const kept = "Your scores and reports, with your answers and code, are saved to your account, so you see them on every device where you sign in. Your resume, and reports on it, stay in this browser.";
 
 export function Account() {
   const [me, setMe] = useState<Me | null>(null);
@@ -17,10 +19,12 @@ export function Account() {
   const [code, setCode] = useState(""); // shown once, right after it was made
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [guest, setGuest] = useState(0);
 
   const say = (e: unknown) => setError(e instanceof ApiError ? e.message : "Something went wrong. Try again.");
-  const load = () => { setError(""); api<Me>("/api/account/me").then(setMe, say); };
+  const load = () => { setError(""); api<Me>("/api/account/me").then((m) => { setPerson(m.username ?? ""); setMe(m); }, say); };
   useEffect(load, []);
+  useEffect(() => setGuest(me?.username ? guestRounds() : 0), [me]);
 
   async function send(action: string, body: object) {
     setBusy(true);
@@ -42,8 +46,15 @@ export function Account() {
     const r = await send(action, Object.fromEntries(new FormData(el)));
     if (r) { el.reset(); after(r); }
   };
-  const signedIn = (r: { username?: string }) => setMe({ enabled: true, username: r.username! });
-  const signedOut = () => { setMe({ enabled: true, username: null }); setForm("login"); };
+  const signedIn = (r: { username?: string }) => { setPerson(r.username!); setMe({ enabled: true, username: r.username! }); };
+  const signOut = async () => {
+    setBusy(true);
+    const saved = await sync();
+    setBusy(false);
+    if (!saved && !confirm("Some rounds in this browser aren't saved to your account yet. Sign out and lose them?")) return;
+    if (await send("logout", {})) signedOut();
+  };
+  const signedOut = () => { forget(me!.username!); setPerson(""); setMe({ enabled: true, username: null }); setForm("login"); };
   const open = (f: Form) => { setForm(f); setError(""); setCode(""); };
 
   const recovery = code && (
@@ -63,7 +74,16 @@ export function Account() {
         <div><h1>Hello, {me.username}</h1><p>{kept}</p></div>
         {recovery}
         {alert}
-        <button className="button main" disabled={busy} onClick={async () => { if (await send("logout", {})) signedOut(); }}>Sign out</button>
+        {guest > 0 && (
+          <section className="hint">
+            <p>This browser has {guest === 1 ? "a round" : `${guest} rounds`} done without an account. If {guest === 1 ? "it is" : "they are"} yours, you can add {guest === 1 ? "it" : "them"}.</p>
+            <button className="quiet" disabled={busy} onClick={() => { void addGuestRounds(); setGuest(0); }}>Add to my account</button>
+          </section>
+        )}
+        <section>
+          <button className="button main" disabled={busy} onClick={signOut}>Sign out</button>
+          <p className="muted">Signing out removes your reports from this browser. The saved ones stay in your account; reports on your resume are only here.</p>
+        </section>
         <section>
           <h2>Make a new recovery code</h2>
           <p className="muted">The old one stops working.</p>
@@ -74,7 +94,7 @@ export function Account() {
         </section>
         <section>
           <h2>Delete the account</h2>
-          <p className="muted">It is removed at once and can't be brought back. Reports in this browser stay.</p>
+          <p className="muted">The account and every round saved in it are removed at once and can't be brought back.</p>
           <form onSubmit={submit("delete", signedOut)}>
             <label>Your password<input name="password" type="password" autoComplete="current-password" required /></label>
             <button className="quiet" disabled={busy}>Delete my account</button>

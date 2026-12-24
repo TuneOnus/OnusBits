@@ -5,8 +5,9 @@ import type { Review } from "@/features/interviewer";
 import { getHistory, pickNext, roomPath } from "@/features/progress";
 import { api, ApiError } from "@/shared/api";
 import { Header } from "@/shared/Header";
+import { getPerson } from "@/shared/storage";
 import type { RoundInfo, Topic } from "@/shared/types";
-import { getReport, saveReport } from "./reports";
+import { loadReport, saveReport } from "./reports";
 import { overall, scoreParts } from "./score";
 import type { Report } from "./types";
 
@@ -34,9 +35,10 @@ export function ReportView({ id, rounds, topics }: { id: string; rounds: Record<
   useEffect(() => {
     if (asked.current) return;
     asked.current = true;
-    const r = getReport(id) ?? null;
-    setReport(r);
-    if (r?.reviewState === "pending") void review(r);
+    void loadReport(id).then((r) => {
+      setReport(r);
+      if (r?.reviewState === "pending") void review(r);
+    });
   }, [id, review]);
 
   if (report === undefined) return <Header />;
@@ -46,8 +48,12 @@ export function ReportView({ id, rounds, topics }: { id: string; rounds: Record<
       <>
         <Header />
         <main className="page">
-          <h1>This report isn't in this browser</h1>
-          <p>Reports are kept only on the device where you did the round. The oldest are removed after 60.</p>
+          <h1>This report isn't here</h1>
+          <p>
+            {getPerson()
+              ? "Your account keeps the newest 60 reports. A report on your resume stays in the browser where you did the round."
+              : "Without an account, reports are kept only in the browser where you did the round. The oldest are removed after 60."}
+          </p>
           <Link className="button main" href="/interview">Choose a round</Link>
         </main>
       </>

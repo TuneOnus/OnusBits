@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Account } from "../features/account";
 import { AccountLink } from "../shared/AccountLink";
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
 const sent: [string, any][] = [];
 const answer = (replies: Record<string, [number, object]>) =>
   vi.stubGlobal("fetch", async (path: string, init: RequestInit) => {
@@ -16,7 +16,7 @@ const fill = (label: string | RegExp, value: string) => fireEvent.change(screen.
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
 test("create an account: the recovery code is shown, then sign out", async () => {
-  answer({ me: [200, { enabled: true, username: null }], register: [201, { username: "kavin", recovery: "AAAA-BBBB" }], logout: [200, { ok: true }] });
+  answer({ me: [200, { enabled: true, username: null }], register: [201, { username: "kavin", recovery: "AAAA-BBBB" }], logout: [200, { ok: true }], rounds: [200, { username: "kavin", entries: [] }] });
   render(<Account />);
   await screen.findByRole("heading", { name: "Sign in" });
   press("Create an account");
