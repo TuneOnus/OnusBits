@@ -6573,5 +6573,2459 @@
       "python": "def is_mirror(left, right, value):\n    pairs = [(left[0], right[0])] if value else []\n    while pairs:\n        a, b = pairs.pop()\n        if a == -1 and b == -1:\n            continue\n        if a == -1 or b == -1 or value[a] != value[b]:\n            return False\n        pairs += [(left[a], right[b]), (right[a], left[b])]\n    return True\n",
       "javascript": "function isMirror(left, right, value) {\n  const pairs = value.length ? [[left[0], right[0]]] : [];\n  while (pairs.length) {\n    const [a, b] = pairs.pop();\n    if (a === -1 && b === -1) continue;\n    if (a === -1 || b === -1 || value[a] !== value[b]) return false;\n    pairs.push([left[a], right[b]], [right[a], left[b]]);\n  }\n  return true;\n}\n"
     }
+  },
+  {
+    "id": "path-total",
+    "title": "A path that adds up",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Trees",
+    "statement": [
+      "Node 0 is the root. `left[i]` and `right[i]` are the children of node i, or -1, and `value[i]` is its value, which can be negative. Return true if some path from the root down to a leaf adds up to exactly `total`. A leaf has no children. An empty tree gives false."
+    ],
+    "tamil": "Root-ல இருந்து leaf வரைக்கும் ஒரு வழி சரியா total-க்கு வருதான்னு பாக்கணும்.",
+    "examples": [
+      {
+        "input": "left = [1, 3, -1, -1], right = [2, -1, -1, -1], value = [5, 3, 8, 1], total = 9",
+        "output": "true",
+        "why": "5 → 3 → 1"
+      },
+      {
+        "input": "left = [1, 3, -1, -1], right = [2, -1, -1, -1], value = [5, 3, 8, 1], total = 8",
+        "output": "false",
+        "why": "5 → 3 is 8, but node 1 is not a leaf"
+      }
+    ],
+    "limits": [
+      "Up to 10,000 nodes"
+    ],
+    "fn": {
+      "python": "has_path",
+      "javascript": "hasPath"
+    },
+    "params": [
+      "left",
+      "right",
+      "value",
+      "total"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            3,
+            -1,
+            -1
+          ],
+          [
+            2,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            5,
+            3,
+            8,
+            1
+          ],
+          9
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            -1,
+            -1
+          ],
+          [
+            2,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            5,
+            3,
+            8,
+            1
+          ],
+          8
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          [],
+          [],
+          [],
+          0
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -1
+          ],
+          [
+            -1
+          ],
+          [
+            7
+          ],
+          7
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            1,
+            2
+          ],
+          1
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            -1,
+            -1
+          ],
+          [
+            2,
+            -1,
+            -1
+          ],
+          [
+            -2,
+            -3,
+            4
+          ],
+          -5
+        ],
+        "expected": true,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Walk down with the rest of the sum",
+      "ta": "மீதி தொகையோட கீழ நடத்தல்"
+    },
+    "hints": [
+      {
+        "en": "At each node, how much is still missing?",
+        "ta": "ஒவ்வொரு node-லயும் இன்னும் எவ்வளவு வேணும்?"
+      },
+      {
+        "en": "Walk the tree and carry the sum so far.",
+        "ta": "Tree-ல நடக்கும்போது sum-ஐயும் எடுத்துட்டு போங்க."
+      },
+      {
+        "en": "Check the sum only at a node with no children.",
+        "ta": "Children இல்லாத node-ல மட்டும் sum-ஐ பாருங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Values can be negative. Why can't you stop early when the sum is too big?",
+        "ta": "Negative இருக்கு. Sum பெரிசானா ஏன் நிறுத்தக்கூடாது?"
+      },
+      {
+        "en": "How would you return the path itself?",
+        "ta": "வழியையே return பண்ண என்ன மாத்துவீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Visit each node together with the sum of the path that leads to it.",
+        "At a leaf, compare that sum with the total.",
+        "Nodes with one child are not leaves, so they don't count as an end."
+      ],
+      "ta": [
+        "ஒவ்வொரு node-ஐயும் அது வரைக்குமான sum-ஓட பாருங்க.",
+        "Leaf-ல sum-ஐ total-ஓட ஒப்பிடுங்க.",
+        "ஒரு child இருந்தா அது leaf இல்ல."
+      ]
+    },
+    "solution": {
+      "python": "def has_path(left, right, value, total):\n    stack = [(0, value[0])] if value else []\n    while stack:\n        i, so_far = stack.pop()\n        if left[i] == right[i] == -1 and so_far == total:\n            return True\n        for child in (left[i], right[i]):\n            if child != -1:\n                stack.append((child, so_far + value[child]))\n    return False\n",
+      "javascript": "function hasPath(left, right, value, total) {\n  const stack = value.length ? [[0, value[0]]] : [];\n  while (stack.length) {\n    const [i, soFar] = stack.pop();\n    if (left[i] === -1 && right[i] === -1 && soFar === total) return true;\n    for (const child of [left[i], right[i]]) {\n      if (child !== -1) stack.push([child, soFar + value[child]]);\n    }\n  }\n  return false;\n}\n"
+    }
+  },
+  {
+    "id": "merge-tickets",
+    "title": "Crush the two heaviest boxes",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Heap",
+    "statement": [
+      "A machine takes the two heaviest boxes and presses them together. If they weigh the same, both are gone. Otherwise one box is left, with the difference of the two weights, and it goes back in the pile.",
+      "Repeat until at most one box is left. Return its weight, or 0 if none is left."
+    ],
+    "tamil": "ஒவ்வொரு தடவையும் கனமான ரெண்டை எடுத்து, வித்தியாசத்தை திரும்ப போடணும். கடைசியா என்ன மிஞ்சும்?",
+    "examples": [
+      {
+        "input": "boxes = [4, 9, 1, 7]",
+        "output": "1",
+        "why": "9 and 7 leave 2, then 4 and 2 leave 2, then 2 and 1 leave 1"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 boxes",
+      "Weights are 1 or more"
+    ],
+    "fn": {
+      "python": "last_box",
+      "javascript": "lastBox"
+    },
+    "params": [
+      "boxes"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            4,
+            9,
+            1,
+            7
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            3,
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            8
+          ]
+        ],
+        "expected": 8,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2,
+            7,
+            4,
+            1,
+            8,
+            1
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            10,
+            1,
+            1
+          ]
+        ],
+        "expected": 8,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": 5,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n log n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Max-heap",
+      "ta": "Max-heap"
+    },
+    "hints": [
+      {
+        "en": "You need the two largest again and again, and the pile keeps changing.",
+        "ta": "பெரிய ரெண்டு திரும்பத் திரும்ப வேணும், pile-ம் மாறிட்டே இருக்கு."
+      },
+      {
+        "en": "A max-heap gives the largest quickly.",
+        "ta": "Max-heap பெரிசை வேகமா கொடுக்கும்."
+      },
+      {
+        "en": "Pop two; if they differ, push the difference.",
+        "ta": "ரெண்டை எடுங்க. வேறன்னா வித்தியாசத்தை push பண்ணுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Python only has a min-heap. What do you do?",
+        "ta": "Python-ல min-heap தான் இருக்கு. என்ன பண்ணுவீங்க?"
+      },
+      {
+        "en": "Why is sorting once not enough?",
+        "ta": "ஒரு தடவை sort பண்ணினா ஏன் போதாது?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Put all weights on a max-heap.",
+        "Pop the two largest and push back the difference if there is one.",
+        "Each round removes at least one box, so there are at most n rounds of O(log n)."
+      ],
+      "ta": [
+        "எல்லா எடையையும் max-heap-ல போடுங்க.",
+        "பெரிய ரெண்டை எடுத்து, வித்தியாசம் இருந்தா திரும்ப போடுங்க.",
+        "ஒவ்வொரு round-லயும் ஒரு box-ஆவது குறையும், அதனால n × log n."
+      ]
+    },
+    "solution": {
+      "python": "import heapq\n\n\ndef last_box(boxes):\n    heap = [-b for b in boxes]\n    heapq.heapify(heap)\n    while len(heap) > 1:\n        heavy = -heapq.heappop(heap)\n        other = -heapq.heappop(heap)\n        if heavy != other:\n            heapq.heappush(heap, other - heavy)\n    return -heap[0] if heap else 0\n",
+      "javascript": "function lastBox(boxes) {\n  const heap = [];\n  const push = (x) => {\n    let i = heap.push(x) - 1;\n    for (let up = (i - 1) >> 1; i > 0 && heap[i] > heap[up]; up = (i - 1) >> 1) {\n      [heap[i], heap[up]] = [heap[up], heap[i]];\n      i = up;\n    }\n  };\n  const pop = () => {\n    const top = heap[0], last = heap.pop();\n    if (!heap.length) return top;\n    heap[0] = last;\n    for (let i = 0; ; ) {\n      let big = i;\n      for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c] > heap[big]) big = c;\n      if (big === i) return top;\n      [heap[i], heap[big]] = [heap[big], heap[i]];\n      i = big;\n    }\n  };\n  boxes.forEach(push);\n  while (heap.length > 1) {\n    const rest = pop() - pop();\n    if (rest) push(rest);\n  }\n  return heap[0] ?? 0;\n}\n"
+    }
+  },
+  {
+    "id": "paint-bucket",
+    "title": "The paint bucket",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Graphs",
+    "statement": [
+      "`image` is a grid of colour numbers. Pouring paint on a cell changes it and every cell joined to it through cells of the same old colour, moving up, down, left or right.",
+      "Pour `colour` on the cell at `row`, `col` and return the new image."
+    ],
+    "tamil": "ஒரு cell-ல paint ஊத்தினா, அதே colour-ல தொட்டு இருக்கிற எல்லாமே மாறணும்.",
+    "examples": [
+      {
+        "input": "image = [[1, 1, 0], [0, 0, 1]], row = 0, col = 0, colour = 5",
+        "output": "[[5, 5, 0], [0, 0, 1]]",
+        "why": "The two 1s that touch become 5; the far 1 stays"
+      }
+    ],
+    "limits": [
+      "Up to 500 × 500 cells",
+      "The cell is inside the image"
+    ],
+    "fn": {
+      "python": "pour",
+      "javascript": "pour"
+    },
+    "params": [
+      "image",
+      "row",
+      "col",
+      "colour"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          0,
+          0,
+          5
+        ],
+        "expected": [
+          [
+            5,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2
+            ]
+          ],
+          0,
+          0,
+          2
+        ],
+        "expected": [
+          [
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          1,
+          1,
+          3
+        ],
+        "expected": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          0,
+          2,
+          4
+        ],
+        "expected": [
+          [
+            4,
+            0,
+            4
+          ],
+          [
+            4,
+            4,
+            4
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          0,
+          0,
+          2
+        ],
+        "expected": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              7,
+              7,
+              7
+            ]
+          ],
+          0,
+          1,
+          7
+        ],
+        "expected": [
+          [
+            7,
+            7,
+            7
+          ]
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(rows + cols)",
+        "O(rows × cols)",
+        "O((rows × cols)²)"
+      ],
+      "best": "O(rows × cols)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(rows + cols)",
+        "O(rows × cols)"
+      ],
+      "best": "O(rows × cols)"
+    },
+    "pattern": {
+      "en": "Flood fill",
+      "ta": "Flood fill"
+    },
+    "hints": [
+      {
+        "en": "Paint spreads from a cell to its four neighbours.",
+        "ta": "Paint ஒரு cell-ல இருந்து நாலு பக்கமும் பரவும்."
+      },
+      {
+        "en": "Keep a stack of cells still to look at.",
+        "ta": "பாக்க வேண்டிய cells-ஐ stack-ல வைங்க."
+      },
+      {
+        "en": "Paint a cell before adding its neighbours, and stop at once if the colour is already the new one.",
+        "ta": "சேர்க்கிறதுக்கு முன்னாடியே paint பண்ணுங்க. ஏற்கனவே அதே colour-னா நிறுத்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "What goes wrong when the new colour equals the old one?",
+        "ta": "புது colour-ம் பழசும் ஒண்ணுன்னா என்ன பிரச்சினை?"
+      },
+      {
+        "en": "Recursion or your own stack: which is safer on a large image?",
+        "ta": "பெரிய image-க்கு recursion-ஆ, stack-ஆ?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Remember the old colour of the first cell.",
+        "Paint it, then look at its neighbours that still have the old colour.",
+        "Painted cells no longer match, so nothing is visited twice."
+      ],
+      "ta": [
+        "முதல் cell-ன் பழைய colour-ஐ வைங்க.",
+        "அதை paint பண்ணி, அதே பழைய colour இருக்கிற பக்கத்தை பாருங்க.",
+        "Paint ஆனது match ஆகாது, அதனால ரெண்டு தடவை வராது."
+      ]
+    },
+    "solution": {
+      "python": "def pour(image, row, col, colour):\n    old = image[row][col]\n    if old == colour:\n        return image\n    image[row][col] = colour\n    stack = [(row, col)]\n    while stack:\n        r, c = stack.pop()\n        for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= y < len(image) and 0 <= x < len(image[0]) and image[y][x] == old:\n                image[y][x] = colour\n                stack.append((y, x))\n    return image\n",
+      "javascript": "function pour(image, row, col, colour) {\n  const old = image[row][col];\n  if (old === colour) return image;\n  image[row][col] = colour;\n  const stack = [[row, col]];\n  while (stack.length) {\n    const [r, c] = stack.pop();\n    for (const [y, x] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {\n      if (image[y]?.[x] === old) {\n        image[y][x] = colour;\n        stack.push([y, x]);\n      }\n    }\n  }\n  return image;\n}\n"
+    }
+  },
+  {
+    "id": "stair-ways",
+    "title": "Ways up the stairs",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "DP, one line",
+    "statement": [
+      "You climb `stairs` steps, taking 1, 2 or 3 at a time. Return how many different ways there are to reach the top exactly. With 0 steps there is one way: do nothing."
+    ],
+    "tamil": "1, 2, இல்ல 3 படியா ஏறலாம். மேல போக எத்தனை வழி?",
+    "examples": [
+      {
+        "input": "stairs = 3",
+        "output": "4",
+        "why": "1+1+1, 1+2, 2+1 and 3"
+      }
+    ],
+    "limits": [
+      "0 ≤ stairs ≤ 50"
+    ],
+    "fn": {
+      "python": "ways_up",
+      "javascript": "waysUp"
+    },
+    "params": [
+      "stairs"
+    ],
+    "tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          4
+        ],
+        "expected": 7
+      },
+      {
+        "args": [
+          0
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 274,
+        "hidden": true
+      },
+      {
+        "args": [
+          50
+        ],
+        "expected": 10562230626642,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Dynamic programming",
+      "ta": "Dynamic programming"
+    },
+    "hints": [
+      {
+        "en": "What was the size of your last move?",
+        "ta": "கடைசியா எத்தனை படி ஏறினீங்க?"
+      },
+      {
+        "en": "ways(n) = ways(n-1) + ways(n-2) + ways(n-3).",
+        "ta": "ways(n) = முன்னாடி மூணோட கூட்டல்."
+      },
+      {
+        "en": "Go up from 0 and keep only the last three numbers.",
+        "ta": "0-ல இருந்து மேல போங்க, கடைசி மூணு போதும்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why is plain recursion so slow here?",
+        "ta": "வெறும் recursion ஏன் ரொம்ப மெதுவு?"
+      },
+      {
+        "en": "What if the allowed moves are given as a list?",
+        "ta": "எத்தனை படின்னு list-ஆ கொடுத்தா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "The last move was 1, 2 or 3 steps, so add the ways to the three steps below.",
+        "Start with one way to stand at 0.",
+        "Only the last three results are needed at any time."
+      ],
+      "ta": [
+        "கடைசி move 1, 2, 3-ல ஒண்ணு. அதனால கீழ இருக்கிற மூணையும் கூட்டுங்க.",
+        "0-ல நிக்க ஒரு வழி.",
+        "எப்பவும் கடைசி மூணு போதும்."
+      ]
+    },
+    "solution": {
+      "python": "def ways_up(stairs):\n    a, b, c = 0, 0, 1\n    for _ in range(stairs):\n        a, b, c = b, c, a + b + c\n    return c\n",
+      "javascript": "function waysUp(stairs) {\n  let [a, b, c] = [0, 0, 1];\n  for (let i = 0; i < stairs; i++) [a, b, c] = [b, c, a + b + c];\n  return c;\n}\n"
+    }
+  },
+  {
+    "id": "switches-on",
+    "title": "How many switches are on",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Bits",
+    "statement": [
+      "A panel shows a number in binary: each 1 is a switch that is on. For every number from 0 to `n`, return how many switches are on, as a list."
+    ],
+    "tamil": "0 முதல் n வரை ஒவ்வொரு number-லயும் எத்தனை 1 bits இருக்குன்னு list-ஆ கொடுக்கணும்.",
+    "examples": [
+      {
+        "input": "n = 4",
+        "output": "[0, 1, 1, 2, 1]",
+        "why": "0, 1, 10, 11, 100 in binary"
+      }
+    ],
+    "limits": [
+      "0 ≤ n ≤ 1,000,000"
+    ],
+    "fn": {
+      "python": "count_on",
+      "javascript": "countOn"
+    },
+    "params": [
+      "n"
+    ],
+    "tests": [
+      {
+        "args": [
+          4
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "args": [
+          0
+        ],
+        "expected": [
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          3
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          3,
+          1
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          16
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          3,
+          1,
+          2,
+          2,
+          3,
+          2,
+          3,
+          3,
+          4,
+          1
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n log n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Reuse a smaller answer",
+      "ta": "சின்ன விடையை பயன்படுத்துதல்"
+    },
+    "hints": [
+      {
+        "en": "Drop the last bit of a number. Have you seen what is left before?",
+        "ta": "கடைசி bit-ஐ நீக்கினா மிஞ்சுறது ஏற்கனவே பாத்தது தானே?"
+      },
+      {
+        "en": "i // 2 is smaller than i, so its answer is ready.",
+        "ta": "i // 2-ன் விடை தயாரா இருக்கும்."
+      },
+      {
+        "en": "on[i] = on[i // 2] + (i is odd ? 1 : 0).",
+        "ta": "on[i] = on[i // 2] + (i odd-னா 1)."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How does i & (i - 1) help?",
+        "ta": "i & (i - 1) எப்படி உதவும்?"
+      },
+      {
+        "en": "How would you count for one very large number?",
+        "ta": "ஒரே ஒரு பெரிய number-னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Halving a number drops its last bit.",
+        "So its count is the count of the half, plus one if the last bit was 1.",
+        "Going up from 0, the half is always ready."
+      ],
+      "ta": [
+        "பாதியாக்கினா கடைசி bit போகும்.",
+        "பாதியோட count + கடைசி bit.",
+        "0-ல இருந்து போனா பாதி எப்பவும் தயார்."
+      ]
+    },
+    "solution": {
+      "python": "def count_on(n):\n    on = [0] * (n + 1)\n    for i in range(1, n + 1):\n        on[i] = on[i // 2] + i % 2\n    return on\n",
+      "javascript": "function countOn(n) {\n  const on = [0];\n  for (let i = 1; i <= n; i++) on[i] = on[i >> 1] + (i & 1);\n  return on;\n}\n"
+    }
+  },
+  {
+    "id": "missing-page",
+    "title": "The missing page",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Bits",
+    "statement": [
+      "A book of n + 1 pages, numbered 0 to n, fell apart. `pages` holds the n pages you found, in any order. Return the number of the missing one."
+    ],
+    "tamil": "0 முதல் n வரை இருக்க வேண்டியதுல எந்த page இல்லன்னு சொல்லணும்.",
+    "examples": [
+      {
+        "input": "pages = [3, 0, 1]",
+        "output": "2",
+        "why": "0, 1, 2, 3 without 2"
+      }
+    ],
+    "limits": [
+      "1 to 1,000,000 pages found",
+      "No page appears twice"
+    ],
+    "fn": {
+      "python": "missing_page",
+      "javascript": "missingPage"
+    },
+    "params": [
+      "pages"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5,
+            3,
+            0,
+            1,
+            4
+          ]
+        ],
+        "expected": 2,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Sum or XOR",
+      "ta": "கூட்டல் இல்ல XOR"
+    },
+    "hints": [
+      {
+        "en": "What would the numbers add up to if nothing were missing?",
+        "ta": "எதுவும் காணாம போகலன்னா கூட்டல் எவ்வளவு?"
+      },
+      {
+        "en": "0 + 1 + ... + n is n × (n + 1) / 2.",
+        "ta": "0 முதல் n வரை = n × (n + 1) / 2."
+      },
+      {
+        "en": "Subtract the sum of the pages you have.",
+        "ta": "இருக்கிற pages-ன் கூட்டலை கழிங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How do you do it with XOR, and why might you?",
+        "ta": "XOR-ல எப்படி? ஏன் அது நல்லது?"
+      },
+      {
+        "en": "What if two pages are missing?",
+        "ta": "ரெண்டு pages இல்லன்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "The full set has a known sum.",
+        "The difference between it and the sum of the pages is the missing number.",
+        "It takes one pass and no extra list."
+      ],
+      "ta": [
+        "முழு set-ன் sum தெரியும்.",
+        "அதுல இருந்து இருக்கிறதோட sum-ஐ கழிச்சா காணாம போனது.",
+        "ஒரே pass, extra list வேண்டாம்."
+      ]
+    },
+    "solution": {
+      "python": "def missing_page(pages):\n    n = len(pages)\n    return n * (n + 1) // 2 - sum(pages)\n",
+      "javascript": "function missingPage(pages) {\n  const n = pages.length;\n  return (n * (n + 1)) / 2 - pages.reduce((sum, p) => sum + p, 0);\n}\n"
+    }
+  },
+  {
+    "id": "shared-opening",
+    "title": "The opening they share",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Strings",
+    "statement": [
+      "Return the longest beginning that every file name in `names` has in common. If there is none, return an empty string."
+    ],
+    "tamil": "எல்லா பேருக்கும் பொதுவா இருக்கிற ஆரம்பம் எவ்வளவு நீளம்?",
+    "examples": [
+      {
+        "input": "names = [\"report-jan\", \"report-feb\", \"reports\"]",
+        "output": "\"report\"",
+        "why": "All three begin with 'report'"
+      },
+      {
+        "input": "names = [\"cat\", \"dog\"]",
+        "output": "\"\"",
+        "why": "Nothing in common"
+      }
+    ],
+    "limits": [
+      "Up to 1,000 names of up to 1,000 letters"
+    ],
+    "fn": {
+      "python": "shared_opening",
+      "javascript": "sharedOpening"
+    },
+    "params": [
+      "names"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            "report-jan",
+            "report-feb",
+            "reports"
+          ]
+        ],
+        "expected": "report"
+      },
+      {
+        "args": [
+          [
+            "cat",
+            "dog"
+          ]
+        ],
+        "expected": ""
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": "",
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "solo"
+          ]
+        ],
+        "expected": "solo",
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "ab",
+            "ab"
+          ]
+        ],
+        "expected": "ab",
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a",
+            ""
+          ]
+        ],
+        "expected": "",
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "flow",
+            "flower",
+            "flo"
+          ]
+        ],
+        "expected": "flo",
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(total letters)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(total letters)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(longest name)",
+        "O(total letters)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(longest name)"
+      ]
+    },
+    "pattern": {
+      "en": "Shrink the common part",
+      "ta": "பொதுவானதை சுருக்குதல்"
+    },
+    "hints": [
+      {
+        "en": "The answer can't be longer than any name.",
+        "ta": "விடை எந்த பேரையும் விட நீளமா இருக்காது."
+      },
+      {
+        "en": "Start with the first name and compare it with each other name.",
+        "ta": "முதல் பேரை வெச்சு மத்ததோட ஒப்பிடுங்க."
+      },
+      {
+        "en": "Cut it at the first letter that differs.",
+        "ta": "வேறாகுற முதல் எழுத்துல வெட்டுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Would sorting the names help?",
+        "ta": "Sort பண்ணினா உதவுமா?"
+      },
+      {
+        "en": "How would a trie answer this for many groups?",
+        "ta": "Trie வெச்சு எப்படி பண்ணலாம்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Take the first name as the common part.",
+        "For each other name, count how many letters match from the start, and cut there.",
+        "Once nothing is left, the rest can't change that."
+      ],
+      "ta": [
+        "முதல் பேரை பொதுவானதா எடுங்க.",
+        "ஒவ்வொரு பேரோடயும் எத்தனை எழுத்து ஒத்துப்போகுதோ அங்க வெட்டுங்க.",
+        "எதுவும் மிஞ்சலன்னா முடிஞ்சது."
+      ]
+    },
+    "solution": {
+      "python": "def shared_opening(names):\n    if not names:\n        return \"\"\n    length = len(names[0])\n    for name in names[1:]:\n        same = 0\n        while same < min(length, len(name)) and name[same] == names[0][same]:\n            same += 1\n        length = same\n    return names[0][:length]\n",
+      "javascript": "function sharedOpening(names) {\n  if (!names.length) return \"\";\n  let length = names[0].length;\n  for (const name of names.slice(1)) {\n    let same = 0;\n    while (same < Math.min(length, name.length) && name[same] === names[0][same]) same++;\n    length = same;\n  }\n  return names[0].slice(0, length);\n}\n"
+    }
+  },
+  {
+    "id": "old-numerals",
+    "title": "Read the year on an old building",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Strings",
+    "statement": [
+      "Old buildings show the year in Roman numerals: I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000. A smaller letter before a larger one is subtracted, as in IV = 4. Return the number."
+    ],
+    "tamil": "Roman எண்ணை சாதாரண எண்ணா மாத்தணும். சின்னது பெரிசுக்கு முன்னாடி வந்தா கழிக்கணும்.",
+    "examples": [
+      {
+        "input": "numeral = \"MCMXCIV\"",
+        "output": "1994",
+        "why": "1000 + (1000 - 100) + (100 - 10) + (5 - 1)"
+      }
+    ],
+    "limits": [
+      "A correct numeral from 1 to 3999"
+    ],
+    "fn": {
+      "python": "read_year",
+      "javascript": "readYear"
+    },
+    "params": [
+      "numeral"
+    ],
+    "tests": [
+      {
+        "args": [
+          "MCMXCIV"
+        ],
+        "expected": 1994
+      },
+      {
+        "args": [
+          "III"
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          "IX"
+        ],
+        "expected": 9,
+        "hidden": true
+      },
+      {
+        "args": [
+          "LVIII"
+        ],
+        "expected": 58,
+        "hidden": true
+      },
+      {
+        "args": [
+          "MMXXVI"
+        ],
+        "expected": 2026,
+        "hidden": true
+      },
+      {
+        "args": [
+          "CDXLIV"
+        ],
+        "expected": 444,
+        "hidden": true
+      },
+      {
+        "args": [
+          "MMMCMXCIX"
+        ],
+        "expected": 3999,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Look one letter ahead",
+      "ta": "ஒரு எழுத்து முன்னாடி பாத்தல்"
+    },
+    "hints": [
+      {
+        "en": "When is a letter taken away and not added?",
+        "ta": "எப்ப ஒரு எழுத்தை கழிக்கணும்?"
+      },
+      {
+        "en": "Compare each letter with the one after it.",
+        "ta": "ஒவ்வொரு எழுத்தையும் அடுத்ததோட ஒப்பிடுங்க."
+      },
+      {
+        "en": "Smaller than the next: subtract. Otherwise: add.",
+        "ta": "அடுத்ததை விட சின்னதுன்னா கழிங்க, இல்லன்னா கூட்டுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How would you go the other way, from a number?",
+        "ta": "எண்ணுல இருந்து Roman-க்கு எப்படி?"
+      },
+      {
+        "en": "How would you refuse wrong ones such as IIX?",
+        "ta": "IIX மாதிரி தப்பானதை எப்படி கண்டுபிடிப்பீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Give each letter its value.",
+        "If a letter is smaller than the one after it, subtract it. If not, add it.",
+        "The last letter is always added."
+      ],
+      "ta": [
+        "ஒவ்வொரு எழுத்துக்கும் மதிப்பு கொடுங்க.",
+        "அடுத்ததை விட சின்னதுன்னா கழிங்க, இல்லன்னா கூட்டுங்க.",
+        "கடைசி எழுத்து எப்பவும் கூட்டல்."
+      ]
+    },
+    "solution": {
+      "python": "def read_year(numeral):\n    worth = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n    year = 0\n    for i, letter in enumerate(numeral):\n        v = worth[letter]\n        smaller = i + 1 < len(numeral) and v < worth[numeral[i + 1]]\n        year += -v if smaller else v\n    return year\n",
+      "javascript": "function readYear(numeral) {\n  const worth = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };\n  let year = 0;\n  for (let i = 0; i < numeral.length; i++) {\n    const v = worth[numeral[i]];\n    year += v < (worth[numeral[i + 1]] ?? 0) ? -v : v;\n  }\n  return year;\n}\n"
+    }
+  },
+  {
+    "id": "shorten-repeats",
+    "title": "Shorten repeated letters",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Strings",
+    "statement": [
+      "Replace every group of the same letter in a row with the letter and the size of the group; a single letter stays without a number. If the result is not shorter than `text`, return `text` as it was."
+    ],
+    "tamil": "aaab → a3b. சுருங்கலன்னா பழையதையே திருப்பி கொடுக்கணும்.",
+    "examples": [
+      {
+        "input": "text = \"aaabbcdddd\"",
+        "output": "\"a3b2cd4\"",
+        "why": "Three a's, two b's, one c, four d's"
+      },
+      {
+        "input": "text = \"aabb\"",
+        "output": "\"aabb\"",
+        "why": "a2b2 is no shorter"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 small letters"
+    ],
+    "fn": {
+      "python": "shorten",
+      "javascript": "shorten"
+    },
+    "params": [
+      "text"
+    ],
+    "tests": [
+      {
+        "args": [
+          "aaabbcdddd"
+        ],
+        "expected": "a3b2cd4"
+      },
+      {
+        "args": [
+          "aabb"
+        ],
+        "expected": "aabb"
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": "",
+        "hidden": true
+      },
+      {
+        "args": [
+          "x"
+        ],
+        "expected": "x",
+        "hidden": true
+      },
+      {
+        "args": [
+          "zzzzzzzzzzzz"
+        ],
+        "expected": "z12",
+        "hidden": true
+      },
+      {
+        "args": [
+          "abc"
+        ],
+        "expected": "abc",
+        "hidden": true
+      },
+      {
+        "args": [
+          "aabbccc"
+        ],
+        "expected": "a2b2c3",
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Count runs",
+      "ta": "தொடர்ச்சியை எண்ணுதல்"
+    },
+    "hints": [
+      {
+        "en": "When does a group end?",
+        "ta": "ஒரு group எப்ப முடியும்?"
+      },
+      {
+        "en": "One pointer at the start of the group, one that runs on.",
+        "ta": "ஒண்ணு group ஆரம்பத்துல, ஒண்ணு ஓடும்."
+      },
+      {
+        "en": "Collect the pieces in a list and join them at the end.",
+        "ta": "துண்டுகளை list-ல சேர்த்து கடைசியா join பண்ணுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why is adding to a string in a loop slow in some languages?",
+        "ta": "Loop-ல string-ஐ கூட்டுறது ஏன் மெதுவு?"
+      },
+      {
+        "en": "How would you turn it back if the text could hold digits?",
+        "ta": "Text-ல digits இருந்தா திருப்ப முடியுமா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Go to the end of each group and note its length.",
+        "Write the letter, and the length if it is more than 1.",
+        "Compare the lengths at the end and return the shorter text."
+      ],
+      "ta": [
+        "ஒவ்வொரு group-ன் முடிவு வரை போய் நீளத்தை எடுங்க.",
+        "எழுத்து, 1-க்கு மேலன்னா எண்ணும்.",
+        "கடைசியா நீளத்தை ஒப்பிட்டு சின்னதை கொடுங்க."
+      ]
+    },
+    "solution": {
+      "python": "def shorten(text):\n    parts = []\n    i = 0\n    while i < len(text):\n        j = i\n        while j < len(text) and text[j] == text[i]:\n            j += 1\n        parts.append(text[i] + (str(j - i) if j - i > 1 else \"\"))\n        i = j\n    short = \"\".join(parts)\n    return short if len(short) < len(text) else text\n",
+      "javascript": "function shorten(text) {\n  const parts = [];\n  for (let i = 0, j = 0; i < text.length; i = j) {\n    while (j < text.length && text[j] === text[i]) j++;\n    parts.push(text[i] + (j - i > 1 ? j - i : \"\"));\n  }\n  const short = parts.join(\"\");\n  return short.length < text.length ? short : text;\n}\n"
+    }
+  },
+  {
+    "id": "words-backwards",
+    "title": "Last word first",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Strings",
+    "statement": [
+      "Return the words of `line` in the opposite order, with exactly one space between them and none at the ends. Words are separated by one or more spaces."
+    ],
+    "tamil": "வார்த்தைகளோட வரிசையை திருப்பணும், நடுவுல ஒரே ஒரு space.",
+    "examples": [
+      {
+        "input": "line = \"  ship it   today \"",
+        "output": "\"today it ship\"",
+        "why": "Extra spaces are gone"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 characters",
+      "Letters, digits and spaces"
+    ],
+    "fn": {
+      "python": "last_first",
+      "javascript": "lastFirst"
+    },
+    "params": [
+      "line"
+    ],
+    "tests": [
+      {
+        "args": [
+          "  ship it   today "
+        ],
+        "expected": "today it ship"
+      },
+      {
+        "args": [
+          "one"
+        ],
+        "expected": "one"
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": "",
+        "hidden": true
+      },
+      {
+        "args": [
+          "   "
+        ],
+        "expected": "",
+        "hidden": true
+      },
+      {
+        "args": [
+          "a b"
+        ],
+        "expected": "b a",
+        "hidden": true
+      },
+      {
+        "args": [
+          "x  y  z"
+        ],
+        "expected": "z y x",
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Split and turn",
+      "ta": "பிரித்து திருப்புதல்"
+    },
+    "hints": [
+      {
+        "en": "Treat the line as a list of words.",
+        "ta": "Line-ஐ வார்த்தைகளோட list-ஆ பாருங்க."
+      },
+      {
+        "en": "Collect the words, leaving out empty pieces.",
+        "ta": "காலியானதை விட்டுட்டு வார்த்தைகளை சேருங்க."
+      },
+      {
+        "en": "Turn the list around and join it with one space.",
+        "ta": "List-ஐ திருப்பி ஒரு space-ஓட join பண்ணுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How would you do it inside a list of characters, with no second list?",
+        "ta": "Characters list-க்குள்ளயே எப்படி செய்வீங்க?"
+      },
+      {
+        "en": "What does a plain split on one space give for two spaces?",
+        "ta": "ரெண்டு spaces இருந்தா split(' ') என்ன கொடுக்கும்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Split the line into words and drop the empty ones.",
+        "Reverse the list.",
+        "Join with single spaces."
+      ],
+      "ta": [
+        "வார்த்தைகளா பிரிச்சு, காலியை நீக்குங்க.",
+        "List-ஐ திருப்புங்க.",
+        "ஒரு space-ஓட சேருங்க."
+      ]
+    },
+    "solution": {
+      "python": "def last_first(line):\n    return \" \".join(reversed(line.split()))\n",
+      "javascript": "function lastFirst(line) {\n  return line.split(\" \").filter(Boolean).reverse().join(\" \");\n}\n"
+    }
+  },
+  {
+    "id": "primes-below",
+    "title": "Prime locker numbers",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Math",
+    "statement": [
+      "Lockers are numbered from 0. Return how many locker numbers smaller than `n` are prime. A prime is larger than 1 and divides only by 1 and itself."
+    ],
+    "tamil": "n-ஐ விட சின்ன prime எண்கள் எத்தனை?",
+    "examples": [
+      {
+        "input": "n = 10",
+        "output": "4",
+        "why": "2, 3, 5 and 7"
+      }
+    ],
+    "limits": [
+      "0 ≤ n ≤ 2,000,000"
+    ],
+    "fn": {
+      "python": "count_primes",
+      "javascript": "countPrimes"
+    },
+    "params": [
+      "n"
+    ],
+    "tests": [
+      {
+        "args": [
+          10
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          0
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          3
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          30
+        ],
+        "expected": 10,
+        "hidden": true
+      },
+      {
+        "args": [
+          100
+        ],
+        "expected": 25,
+        "hidden": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expected": 168,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n log log n)",
+        "O(n√n)",
+        "O(n²)"
+      ],
+      "best": "O(n log log n)",
+      "fine": [
+        "O(n√n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Sieve",
+      "ta": "சல்லடை (sieve)"
+    },
+    "hints": [
+      {
+        "en": "Testing each number alone repeats a lot of work.",
+        "ta": "ஒவ்வொண்ணா சோதிச்சா ஒரே வேலை திரும்ப நடக்கும்."
+      },
+      {
+        "en": "When you meet a prime, cross out its multiples.",
+        "ta": "Prime வந்தா அதோட மடங்குகளை அடிங்க."
+      },
+      {
+        "en": "Start crossing at p × p, and stop when p × p reaches n.",
+        "ta": "p × p-ல இருந்து அடிங்க. p × p ≥ n ஆனா நிறுத்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why can crossing out start at p × p?",
+        "ta": "ஏன் p × p-ல ஆரம்பிக்கலாம்?"
+      },
+      {
+        "en": "How would you list the primes between 10⁹ and 10⁹ + 10⁶?",
+        "ta": "10⁹ பக்கத்துல இருக்கிற primes வேணும்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Assume every number from 2 up is prime.",
+        "For each number still marked, cross out its multiples from its square on.",
+        "Whatever is left is prime. Smaller multiples were crossed out by smaller primes."
+      ],
+      "ta": [
+        "2-ல இருந்து எல்லாமே prime-னு வைங்க.",
+        "ஒவ்வொரு prime-க்கும் அதோட square-ல இருந்து மடங்குகளை அடிங்க.",
+        "மிஞ்சினது prime. சின்ன மடங்குகள் ஏற்கனவே அடிபட்டிருக்கும்."
+      ]
+    },
+    "solution": {
+      "python": "def count_primes(n):\n    prime = [True] * n\n    prime[:2] = [False] * min(n, 2)\n    p = 2\n    while p * p < n:\n        if prime[p]:\n            for m in range(p * p, n, p):\n                prime[m] = False\n        p += 1\n    return sum(prime)\n",
+      "javascript": "function countPrimes(n) {\n  const crossed = new Uint8Array(n);\n  let count = 0;\n  for (let p = 2; p < n; p++) {\n    if (crossed[p]) continue;\n    count++;\n    for (let m = p * p; m < n; m += p) crossed[m] = 1;\n  }\n  return count;\n}\n"
+    }
+  },
+  {
+    "id": "first-once",
+    "title": "The first letter used once",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Hashing",
+    "statement": [
+      "Return the position of the first letter in `text` that appears only once, or -1 if every letter repeats."
+    ],
+    "tamil": "ஒரே ஒரு தடவை வர்ற முதல் எழுத்தோட position என்ன?",
+    "examples": [
+      {
+        "input": "text = \"sswiss\"",
+        "output": "2",
+        "why": "w is the first with no copy"
+      },
+      {
+        "input": "text = \"abab\"",
+        "output": "-1",
+        "why": "Both letters repeat"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 small letters"
+    ],
+    "fn": {
+      "python": "first_single",
+      "javascript": "firstSingle"
+    },
+    "params": [
+      "text"
+    ],
+    "tests": [
+      {
+        "args": [
+          "sswiss"
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          "abab"
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": -1,
+        "hidden": true
+      },
+      {
+        "args": [
+          "z"
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          "aab"
+        ],
+        "expected": 2,
+        "hidden": true
+      },
+      {
+        "args": [
+          "leveled"
+        ],
+        "expected": 2,
+        "hidden": true
+      },
+      {
+        "args": [
+          "cc"
+        ],
+        "expected": -1,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Count, then look again",
+      "ta": "எண்ணி, மறுபடி பாத்தல்"
+    },
+    "hints": [
+      {
+        "en": "At the first letter you can't know yet whether it returns.",
+        "ta": "முதல் எழுத்து திரும்ப வருமான்னு அப்ப தெரியாது."
+      },
+      {
+        "en": "Count all letters first.",
+        "ta": "முதல்ல எல்லாத்தையும் எண்ணுங்க."
+      },
+      {
+        "en": "Go through the text again and stop at the first count of 1.",
+        "ta": "மறுபடி போய் count 1 இருக்கிற முதல் இடத்துல நிறுத்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "The letters come as a stream. How do you always know the current answer?",
+        "ta": "Letters stream-ஆ வந்தா எப்பவும் answer எப்படி சொல்வீங்க?"
+      },
+      {
+        "en": "Why is the memory constant for small letters?",
+        "ta": "Small letters மட்டும்னா memory ஏன் constant?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "One pass counts each letter.",
+        "A second pass in order finds the first with a count of 1.",
+        "There are only 26 letters, so the map stays small."
+      ],
+      "ta": [
+        "ஒரு pass-ல எண்ணுங்க.",
+        "ரெண்டாவது pass-ல வரிசையா count 1-ஐ தேடுங்க.",
+        "26 எழுத்து தான், map சின்னதா இருக்கும்."
+      ]
+    },
+    "solution": {
+      "python": "def first_single(text):\n    count = {}\n    for c in text:\n        count[c] = count.get(c, 0) + 1\n    for i, c in enumerate(text):\n        if count[c] == 1:\n            return i\n    return -1\n",
+      "javascript": "function firstSingle(text) {\n  const count = {};\n  for (const c of text) count[c] = (count[c] ?? 0) + 1;\n  for (let i = 0; i < text.length; i++) if (count[text[i]] === 1) return i;\n  return -1;\n}\n"
+    }
+  },
+  {
+    "id": "closest-vector",
+    "title": "The closest document",
+    "about": "AI engineer",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Arrays",
+    "statement": [
+      "Each document is a list of numbers (an embedding), and so is the question. The score of a document is its dot product with the question: multiply the numbers in the same places and add them up.",
+      "Return the position of the document with the highest score. On a tie, return the earliest. With no documents, return -1."
+    ],
+    "tamil": "Question-ஓட dot product அதிகமா இருக்கிற document எது? சமம்னா முதல்ல வந்தது.",
+    "examples": [
+      {
+        "input": "documents = [[1, 0], [2, 1], [1, 1]], question = [2, 3]",
+        "output": "1",
+        "why": "Scores are 2, 7 and 5"
+      }
+    ],
+    "limits": [
+      "Up to 10,000 documents of the same length as the question",
+      "Whole numbers, so there is no rounding"
+    ],
+    "fn": {
+      "python": "closest",
+      "javascript": "closest"
+    },
+    "params": [
+      "documents",
+      "question"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [],
+          [
+            1
+          ]
+        ],
+        "expected": -1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              -1
+            ],
+            [
+              -5
+            ]
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              -2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              5
+            ]
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n × d)",
+        "O(n × d²)",
+        "O(n log n)"
+      ],
+      "best": "O(n × d)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Score each one and keep the best",
+      "ta": "ஒவ்வொண்ணுக்கும் score, பெரிசை வைத்தல்"
+    },
+    "hints": [
+      {
+        "en": "Do you need all the scores at the end?",
+        "ta": "கடைசியா எல்லா scores-ம் வேணுமா?"
+      },
+      {
+        "en": "Keep the best score and its position.",
+        "ta": "பெரிய score-ஐயும் இடத்தையும் வைங்க."
+      },
+      {
+        "en": "Replace it only when a score is strictly higher, and don't start at 0.",
+        "ta": "அதை விட பெரிசுன்னா மட்டும் மாத்துங்க. 0-ல ஆரம்பிக்காதீங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why do people often scale embeddings to length 1 first?",
+        "ta": "Embeddings-ஐ ஏன் length 1-க்கு மாத்துவாங்க?"
+      },
+      {
+        "en": "There are 50 million documents. What would you use?",
+        "ta": "5 கோடி documents-னா என்ன use பண்ணுவீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Work out the dot product of each document with the question.",
+        "Keep the best so far. Scores can be negative, so start from minus infinity or the first document.",
+        "Changing only on a strictly higher score keeps the earliest on a tie."
+      ],
+      "ta": [
+        "ஒவ்வொரு document-க்கும் dot product போடுங்க.",
+        "பெரிசை வைங்க. Negative வரலாம், அதனால 0-ல ஆரம்பிக்கக்கூடாது.",
+        "கண்டிப்பா பெரிசுன்னா மட்டும் மாத்தினா, சமம்ல முதல்ல வந்தது நிக்கும்."
+      ]
+    },
+    "solution": {
+      "python": "def closest(documents, question):\n    best, place = float(\"-inf\"), -1\n    for i, doc in enumerate(documents):\n        score = sum(a * b for a, b in zip(doc, question))\n        if score > best:\n            best, place = score, i\n    return place\n",
+      "javascript": "function closest(documents, question) {\n  let best = -Infinity, place = -1;\n  documents.forEach((doc, i) => {\n    const score = doc.reduce((sum, a, j) => sum + a * question[j], 0);\n    if (score > best) [best, place] = [score, i];\n  });\n  return place;\n}\n"
+    }
+  },
+  {
+    "id": "text-chunks",
+    "title": "Cut a document into chunks",
+    "about": "AI engineer",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Arrays",
+    "statement": [
+      "Before indexing, a long document is cut into chunks of `size` words. Each chunk begins with the last `overlap` words of the one before, so that no thought is lost at a cut.",
+      "`words` is the document. Return the list of chunks. The last one may be shorter, and no chunk may hold only words that the chunk before already has."
+    ],
+    "tamil": "size வார்த்தைகளா வெட்டணும். ஒவ்வொரு chunk-ம் முன்னதோட கடைசி overlap வார்த்தைகள்ல ஆரம்பிக்கும்.",
+    "examples": [
+      {
+        "input": "words = [\"a\", \"b\", \"c\", \"d\", \"e\"], size = 3, overlap = 1",
+        "output": "[[\"a\", \"b\", \"c\"], [\"c\", \"d\", \"e\"]]",
+        "why": "Each chunk starts with the last word of the one before"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 words",
+      "0 ≤ overlap < size"
+    ],
+    "fn": {
+      "python": "cut",
+      "javascript": "cut"
+    },
+    "params": [
+      "words",
+      "size",
+      "overlap"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          3,
+          1
+        ],
+        "expected": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "d",
+            "e"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b"
+          ],
+          5,
+          2
+        ],
+        "expected": [
+          [
+            "a",
+            "b"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          3,
+          0
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          2,
+          0
+        ],
+        "expected": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          3,
+          2
+        ],
+        "expected": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "b",
+            "c",
+            "d"
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          3,
+          1
+        ],
+        "expected": [
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          4,
+          1
+        ],
+        "expected": [
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          [
+            "d",
+            "e",
+            "f"
+          ]
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n × size)",
+        "O(n²)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n × size)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Step through with overlap",
+      "ta": "Overlap-ஓட நகருதல்"
+    },
+    "hints": [
+      {
+        "en": "How far apart do two chunks start?",
+        "ta": "ரெண்டு chunks எவ்வளவு தூரத்துல ஆரம்பிக்கும்?"
+      },
+      {
+        "en": "The step is size - overlap.",
+        "ta": "Step = size - overlap."
+      },
+      {
+        "en": "Stop as soon as a chunk reaches the end of the document.",
+        "ta": "ஒரு chunk முடிவை தொட்டதும் நிறுத்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "What does a larger overlap cost you?",
+        "ta": "Overlap அதிகமானா என்ன செலவு?"
+      },
+      {
+        "en": "How would you avoid cutting in the middle of a sentence?",
+        "ta": "வாக்கியத்தோட நடுவுல வெட்டாம எப்படி?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "A new chunk starts every size - overlap words.",
+        "Take `size` words from each start.",
+        "When a chunk reaches the last word, stop: another would only repeat."
+      ],
+      "ta": [
+        "ஒவ்வொரு size - overlap வார்த்தைக்கும் ஒரு புது chunk.",
+        "அங்க இருந்து size வார்த்தைகள் எடுங்க.",
+        "கடைசி வார்த்தையை தொட்டா நிறுத்துங்க, அதுக்கு மேல repeat தான்."
+      ]
+    },
+    "solution": {
+      "python": "def cut(words, size, overlap):\n    chunks = []\n    start = 0\n    while start < len(words):\n        chunks.append(words[start:start + size])\n        if start + size >= len(words):\n            break\n        start += size - overlap\n    return chunks\n",
+      "javascript": "function cut(words, size, overlap) {\n  const chunks = [];\n  for (let start = 0; start < words.length; start += size - overlap) {\n    chunks.push(words.slice(start, start + size));\n    if (start + size >= words.length) break;\n  }\n  return chunks;\n}\n"
+    }
   }
 ]
