@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { addressOf } from "../shared/server/address";
 import { z } from "zod";
 
 // A stand-in for the OnusBits API, which decides whether one more AI call may be made.
@@ -61,5 +62,17 @@ test("when the API fails, is old or isn't set, the app's own limit holds", async
     setUp();
     expect([await talk(), await talk()]).toEqual([{ from: "ai" }, { from: "ai" }]);
     expect(await talk()).toMatchObject({ from: "script" });
+  }
+});
+
+test("the visitor's address: on Cloudflare, only the header it sets itself counts", () => {
+  const headers = { "x-forwarded-for": "198.51.100.1, 203.0.113.7", "cf-connecting-ip": "203.0.113.7" };
+  const req = new Request("http://app.test/x", { headers });
+  expect(addressOf(req)).toBe("198.51.100.1");
+  vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" });
+  try {
+    expect(addressOf(req)).toBe("203.0.113.7");
+  } finally {
+    vi.unstubAllGlobals();
   }
 });

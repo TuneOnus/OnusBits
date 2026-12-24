@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Not "onusbits": that Worker is the public placeholder on bits.tuneonus.com, and a deploy would replace it.
+  "name": "onusbits-preview",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // A workers.dev address only. No routes, custom domains, storage, variables or secrets, so it runs as the demo.
+  "workers_dev": true
+}

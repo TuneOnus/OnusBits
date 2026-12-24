@@ -1,0 +1,9 @@
+# Cloudflare serves these files itself, without the headers in next.config.ts. Keep the two the same.
+/runner/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'
+  X-Content-Type-Options: nosniff
+/pyodide/*
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

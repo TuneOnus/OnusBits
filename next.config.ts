@@ -27,6 +27,8 @@ const config: NextConfig = {
         source: "/((?!runner/).*)",
         headers: [
           { key: "Content-Security-Policy", value: pageCsp },
+          // Set by the preview build, so that search engines leave it out.
+          ...(process.env.NOINDEX === "yes" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=()" },

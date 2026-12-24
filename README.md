@@ -31,6 +31,12 @@ On a public server, set `APP_ACCESS_CODE` too (a long random one). Only people w
 
 The API in `services/api` holds the questions and accounts, in its own database. Its README says how to set it up. Then give the app `API_URL` and `API_SECRET` (see `.env.example`). Without them, the app uses the starter questions and shows no sign-in.
 
+## The demo on Cloudflare
+
+`npm run cf:build` builds the app for Cloudflare Workers (OpenNext), and `npm run cf:preview` runs that build at http://127.0.0.1:8787, with no Cloudflare account. `npm run cf:deploy` publishes it as the Worker `onusbits-preview` on a workers.dev address, never on `onusbits`, which serves bits.tuneonus.com. Without any settings it is the demo: starter questions, the scripted interviewer, no sign-in and no AI calls. Search engines are told to leave it out.
+
+Build it where there is no `.env` file, because the build copies those values into the Worker. The home page and the lists are made during the build, so a later version that uses the API needs `API_URL` while building as well as on the Worker.
+
 ## Change the name
 
 Edit `config/brand.ts`: every page takes the name from there. Only this title and `package.json` repeat it.
