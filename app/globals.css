@@ -170,7 +170,39 @@ footer { font-size: .9rem; }
 .track span { display: block; height: 100%; background: var(--accent); }
 .script { list-style: none; padding: 8px 0 0 !important; display: grid; gap: 8px; }
 
+.studio { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: calc(100dvh - 56px); }
+.write { overflow-y: auto; }
+.tools { position: sticky; top: 0; z-index: 1; padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--line); gap: 6px; }
+.tools button, .tools select, .tools input { min-height: 36px; padding: 4px 10px; }
+.tools + .tools { top: 53px; }
+.paper .tiptap { width: 210mm; max-width: calc(100% - 24px); min-height: 297mm; margin: 18px auto; padding: 16mm; background: #fff; color: #14211d; box-shadow: 0 1px 6px #0002; font: 11pt/1.4 "Mukta Malar", Arial, sans-serif; }
+.paper .tiptap:focus-visible { outline: 2px solid var(--accent); }
+.write[data-dark="true"] .tiptap { background: #1b2623; color: #e8efec; }
+.paper .tiptap > * + * { margin-top: 5pt; }
+.paper h1 { font-size: 20pt; } .paper h2 { font-size: 13pt; border-bottom: 1px solid currentColor; margin-top: 10pt; } .paper h3 { font-size: 11pt; }
+.paper ul, .paper ol { padding-left: 18pt; }
+.paper table { width: 100%; table-layout: fixed; border-collapse: collapse; } .paper td { vertical-align: top; padding: 0 8pt 0 0; outline: 1px dashed var(--line); }
+.tailor { overflow-y: auto; padding: 18px; border-left: 1px solid var(--line); background: var(--surface); display: grid; gap: 12px; align-content: start; }
+.tailor textarea { width: 100%; padding: 8px; }
+.tailor .change pre { white-space: pre-wrap; margin: 0; border-radius: 0; font-family: inherit; font-size: 15px; }
+.agree { display: flex; gap: 10px; align-items: start; }
+.agree input { margin-top: 5px; }
+.hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.resume-row { padding: 10px 16px; } .resume-row .muted { margin-right: auto; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; }
+  .top, .tools, .tailor { display: none !important; }
+  .studio, .write { display: block; height: auto; overflow: visible; }
+  .paper .tiptap { width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; background: #fff !important; color: #000 !important; }
+  .paper td { outline: 0; }
+}
+
 @media (max-width: 1000px) {
+  .studio { display: block; height: auto; }
+  .tools { position: static; }
+  .tailor { border-left: 0; border-top: 1px solid var(--line); }
+  .paper .tiptap { padding: 18px; min-height: 60vh; }
   .top { gap: 12px; padding: 0 14px; }
   .steps, .clock { display: none; }
   .board { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }

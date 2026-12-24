@@ -59,6 +59,19 @@ test("out of the day's quota: the talk goes on as a demo with a note in Tamil, t
   reply = { status: 429, body: { error: { details: [{ violations: [{ quotaId: "GenerateRequestsPerMinutePerProjectPerModel-FreeTier" }] }] } } };
   expect(await call("interviewer")).toMatchObject({ status: 503, body: { error: expect.stringMatching(/Wait a minute/) } });
 });
+test("a resume is sent only after a yes, and invented facts are thrown away", async () => {
+  const { POST } = await import("../app/api/tailor/route.ts");
+  const lines = ["Kavin Example", "Built a stock report in React for 40 shops", "Fixed slow pages in PostgreSQL"];
+  const ask = async (agreed: boolean) => {
+    const res = await POST(new Request("http://app.test", { method: "POST", body: JSON.stringify({ lines, job: "React and Kubernetes developer needed for reports", agreed }) }));
+    return { status: res.status, body: await res.json() };
+  };
+  reply = answer(JSON.stringify({ edits: [
+    { line: 1, text: "Built a React stock report for 40 shops", why: "a" }, { line: 2, text: "Expert in PostgreSQL and Kubernetes", why: "b" }], missing: ["Kubernetes"] }));
+  expect((await ask(false)).status).toBe(400);
+  expect(seen).toHaveLength(0);
+  expect((await ask(true)).body).toEqual({ edits: [{ line: 1, text: "Built a React stock report for 40 shops", why: "a" }], missing: ["Kubernetes"], refused: 1 });
+});
 test("a wrong key and a blocked answer are explained without showing the key", async () => {
   reply = { status: 400, body: { error: { message: "bad test-key", details: [{ reason: "API_KEY_INVALID" }] } } };
   const r = await call("interviewer");

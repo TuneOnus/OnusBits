@@ -10,6 +10,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
         <nav className="menu">
           <Link href="/interview">Interview</Link>
           <Link href="/practice">Practice</Link>
+          <Link href="/resume">Resume</Link>
         </nav>
       )}
     </header>

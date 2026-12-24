@@ -9,6 +9,7 @@ export const rooms: Record<string, ComponentType<RoomProps<any>>> = {
   "system-design": dynamic(() => import("@/features/design").then((m) => m.DesignRoom)),
   "ai-build": dynamic(() => import("@/features/ai-skills").then((m) => m.BuildRoom)),
   "code-review": dynamic(() => import("@/features/ai-skills").then((m) => m.ReviewRoom)),
+  resume: dynamic(() => import("@/features/resume").then((m) => m.ResumeRoom)),
   "tech-talk": dynamic(() => import("@/features/talk").then((m) => m.TechRoom)),
   behavioral: dynamic(() => import("@/features/talk").then((m) => m.BehavioralRoom)),
 };

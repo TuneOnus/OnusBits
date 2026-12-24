@@ -20,3 +20,10 @@ export const behavioralInfo = talkInfo("behavioral", "Behavioral", "Tell true st
 export const techInfo = talkInfo("tech-talk", "Tech talk", "Explain concepts aloud: RAG, agents, evals, React, databases and more.", tech, [
   ai("correct", "Correctness", 35), ai("depth", "Depth", 25), ai("tradeoffs", "Trade-offs", 20), ai("communication", "Communication", 20),
 ]);
+/** Questions come from the person's own resume, so there is one topic and nothing to repeat from a list. */
+export const resumeInfo: RoundInfo<TalkWork> = {
+  kind: "resume", name: "Your resume", about: "Questions from your own resume and the job you want.", parts: storyParts, Details,
+  topics: [{ id: "mine", title: "Your resume and the job", about: "Open Resume first to pick a resume and a job", level: "Medium", minutes: 30, group: "Yours" }],
+  appScores: () => ({}),
+  solved: (_id, w) => w.answered === w.questions.length,
+};

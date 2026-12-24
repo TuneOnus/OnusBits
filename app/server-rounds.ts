@@ -13,6 +13,7 @@ const rounds: Record<string, ServerRound<any>> = {
   "system-design": designRound,
   "tech-talk": techRound,
   behavioral: behavioralRound,
+  resume: behavioralRound,
 };
 
 /** The round and its checked data, or null when the request makes no sense. */
