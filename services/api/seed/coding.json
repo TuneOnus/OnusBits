@@ -9027,5 +9027,2194 @@
       "python": "def cut(words, size, overlap):\n    chunks = []\n    start = 0\n    while start < len(words):\n        chunks.append(words[start:start + size])\n        if start + size >= len(words):\n            break\n        start += size - overlap\n    return chunks\n",
       "javascript": "function cut(words, size, overlap) {\n  const chunks = [];\n  for (let start = 0; start < words.length; start += size - overlap) {\n    chunks.push(words.slice(start, start + size));\n    if (start + size >= words.length) break;\n  }\n  return chunks;\n}\n"
     }
+  },
+  {
+    "id": "group-shuffles",
+    "title": "Put the shuffled words together",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Hashing",
+    "statement": [
+      "Two words belong together if one is the other with its letters in another order. Return the groups. Order the groups by when their first word appears, and keep the words of a group in the order given."
+    ],
+    "tamil": "அதே எழுத்துக்கள் இருக்கிற வார்த்தைகளை ஒரே group-ல போடணும், வந்த வரிசையில.",
+    "examples": [
+      {
+        "input": "words = [\"tea\", \"dog\", \"eat\", \"god\", \"ate\", \"sun\"]",
+        "output": "[[\"tea\", \"eat\", \"ate\"], [\"dog\", \"god\"], [\"sun\"]]",
+        "why": "tea, eat and ate share their letters"
+      }
+    ],
+    "limits": [
+      "Up to 10,000 words of up to 100 small letters"
+    ],
+    "fn": {
+      "python": "group_words",
+      "javascript": "groupWords"
+    },
+    "params": [
+      "words"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            "tea",
+            "dog",
+            "eat",
+            "god",
+            "ate",
+            "sun"
+          ]
+        ],
+        "expected": [
+          [
+            "tea",
+            "eat",
+            "ate"
+          ],
+          [
+            "dog",
+            "god"
+          ],
+          [
+            "sun"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "a"
+          ]
+        ],
+        "expected": [
+          [
+            "a"
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "",
+            ""
+          ]
+        ],
+        "expected": [
+          [
+            "",
+            ""
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "ab",
+            "ba",
+            "ab"
+          ]
+        ],
+        "expected": [
+          [
+            "ab",
+            "ba",
+            "ab"
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "abc",
+            "abd",
+            "aabb"
+          ]
+        ],
+        "expected": [
+          [
+            "abc"
+          ],
+          [
+            "abd"
+          ],
+          [
+            "aabb"
+          ]
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n × k)",
+        "O(n × k log k)",
+        "O(n² × k)"
+      ],
+      "best": "O(n × k log k)",
+      "fine": [
+        "O(n × k)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(n × k)",
+        "O(n²)"
+      ],
+      "best": "O(n × k)"
+    },
+    "pattern": {
+      "en": "One key for each group",
+      "ta": "ஒவ்வொரு group-க்கும் ஒரு key"
+    },
+    "hints": [
+      {
+        "en": "What do all words of a group have in common?",
+        "ta": "ஒரு group-ல எல்லா வார்த்தைக்கும் எது ஒண்ணு?"
+      },
+      {
+        "en": "Turn each word into a key that is the same for the whole group, and use a map.",
+        "ta": "ஒவ்வொரு வார்த்தையையும் group-க்கு ஒரே key ஆக்கி map-ல போடுங்க."
+      },
+      {
+        "en": "The letters in sorted order make such a key.",
+        "ta": "எழுத்துக்களை sort பண்ணினா அது தான் key."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Can you make the key without sorting?",
+        "ta": "Sort இல்லாம key செய்ய முடியுமா?"
+      },
+      {
+        "en": "The words don't fit in memory. How do you group them?",
+        "ta": "Memory-ல அடங்கலன்னா எப்படி group பண்ணுவீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Sort the letters of each word: all words of a group give the same result.",
+        "Use that as the key of a map from key to list of words.",
+        "The map keeps the order in which keys first came."
+      ],
+      "ta": [
+        "ஒவ்வொரு வார்த்தையோட எழுத்துக்களை sort பண்ணுங்க. ஒரே group-க்கு ஒரே விடை வரும்.",
+        "அதை key-ஆ வெச்சு map-ல list-ஆ சேருங்க.",
+        "Map keys வந்த வரிசையிலயே இருக்கும்."
+      ]
+    },
+    "solution": {
+      "python": "def group_words(words):\n    groups = {}\n    for w in words:\n        groups.setdefault(\"\".join(sorted(w)), []).append(w)\n    return list(groups.values())\n",
+      "javascript": "function groupWords(words) {\n  const groups = new Map();\n  for (const w of words) {\n    const key = [...w].sort().join(\"\");\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(w);\n  }\n  return [...groups.values()];\n}\n"
+    }
+  },
+  {
+    "id": "day-streak",
+    "title": "The longest streak of days",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Hashing",
+    "statement": [
+      "`days` holds the numbers of the days on which someone practised, in any order, perhaps with repeats. Return the length of the longest streak of days in a row.",
+      "Aim for better than sorting."
+    ],
+    "tamil": "தொடர்ச்சியா அதிகபட்சம் எத்தனை நாள்? Sort பண்ணாம முயற்சி பண்ணுங்க.",
+    "examples": [
+      {
+        "input": "days = [10, 3, 8, 7, 20, 9]",
+        "output": "4",
+        "why": "Days 7, 8, 9 and 10"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 numbers"
+    ],
+    "fn": {
+      "python": "longest_streak",
+      "javascript": "longestStreak"
+    },
+    "params": [
+      "days"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            10,
+            3,
+            8,
+            7,
+            20,
+            9
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          [
+            5,
+            5
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            0,
+            1
+          ]
+        ],
+        "expected": 3,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            4,
+            1,
+            3,
+            2
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -1,
+            0,
+            1,
+            7
+          ]
+        ],
+        "expected": 3,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n log n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Set, starting only at the first day",
+      "ta": "Set, முதல் நாள்ல மட்டும் ஆரம்பித்தல்"
+    },
+    "hints": [
+      {
+        "en": "Which days can begin a streak?",
+        "ta": "எந்த நாள் streak-ன் ஆரம்பமா இருக்க முடியும்?"
+      },
+      {
+        "en": "Put the days in a set so that 'was day x there?' is quick.",
+        "ta": "Days-ஐ set-ல போட்டா உடனே பாக்கலாம்."
+      },
+      {
+        "en": "Count up only from days whose day before is missing.",
+        "ta": "முந்தின நாள் இல்லாத நாள்ல இருந்து மட்டும் எண்ணுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "There is a loop inside a loop. Why is it still O(n)?",
+        "ta": "Loop-க்குள்ள loop, ஆனாலும் ஏன் O(n)?"
+      },
+      {
+        "en": "Days arrive one at a time. How do you keep the longest streak ready?",
+        "ta": "நாட்கள் ஒண்ணொண்ணா வந்தா எப்படி தயாரா வைப்பீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Put all days in a set, which also drops repeats.",
+        "A streak begins at a day x when x - 1 is not in the set.",
+        "Count forward from each beginning. Each day is counted in one streak only, so the work is linear."
+      ],
+      "ta": [
+        "எல்லா நாளையும் set-ல போடுங்க.",
+        "x - 1 இல்லன்னா x-ல streak ஆரம்பிக்குது.",
+        "அங்க இருந்து எண்ணுங்க. ஒவ்வொரு நாளும் ஒரு streak-ல மட்டும் வரும், அதனால O(n)."
+      ]
+    },
+    "solution": {
+      "python": "def longest_streak(days):\n    seen = set(days)\n    best = 0\n    for d in seen:\n        if d - 1 in seen:\n            continue\n        end = d\n        while end + 1 in seen:\n            end += 1\n        best = max(best, end - d + 1)\n    return best\n",
+      "javascript": "function longestStreak(days) {\n  const seen = new Set(days);\n  let best = 0;\n  for (const d of seen) {\n    if (seen.has(d - 1)) continue;\n    let end = d;\n    while (seen.has(end + 1)) end++;\n    best = Math.max(best, end - d + 1);\n  }\n  return best;\n}\n"
+    }
+  },
+  {
+    "id": "without-own",
+    "title": "Everyone's product but your own",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Prefix sums",
+    "statement": [
+      "For each place i, return the product of all numbers in `rates` except `rates[i]`. Don't use division: some rates may be 0."
+    ],
+    "tamil": "ஒவ்வொரு இடத்துக்கும், அதை தவிர மத்த எல்லாத்தோட பெருக்கல். வகுத்தல் கூடாது.",
+    "examples": [
+      {
+        "input": "rates = [2, 3, 4, 2]",
+        "output": "[24, 16, 12, 24]",
+        "why": "3×4×2, 2×4×2, 2×3×2, 2×3×4"
+      }
+    ],
+    "limits": [
+      "2 to 100,000 numbers",
+      "Every answer fits in 53 bits"
+    ],
+    "fn": {
+      "python": "products_without",
+      "javascript": "productsWithout"
+    },
+    "params": [
+      "rates"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            3,
+            4,
+            2
+          ]
+        ],
+        "expected": [
+          24,
+          16,
+          12,
+          24
+        ]
+      },
+      {
+        "args": [
+          [
+            5,
+            7
+          ]
+        ],
+        "expected": [
+          7,
+          5
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          12,
+          0,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -1,
+            2,
+            -3
+          ]
+        ],
+        "expected": [
+          -6,
+          3,
+          -2
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Products from both sides",
+      "ta": "ரெண்டு பக்கத்து பெருக்கல்"
+    },
+    "hints": [
+      {
+        "en": "Split 'all the others' into two parts around i.",
+        "ta": "'மத்த எல்லாம்'-ஐ i-க்கு ரெண்டு பக்கமா பிரிங்க."
+      },
+      {
+        "en": "Product of everything to the left, times product of everything to the right.",
+        "ta": "இடது பெருக்கல் × வலது பெருக்கல்."
+      },
+      {
+        "en": "Fill the left products in one pass, then multiply the right ones in on the way back.",
+        "ta": "முதல் pass-ல இடது, திரும்பி வரும்போது வலதை பெருக்குங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "With division allowed, how do zeros break it?",
+        "ta": "வகுத்தல் use பண்ணினா 0 வந்தா என்ன ஆகும்?"
+      },
+      {
+        "en": "Why don't we count the answer list as extra memory?",
+        "ta": "Answer list-ஐ ஏன் extra memory-னு எண்ணல?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "The answer at i is the product before i times the product after i.",
+        "One pass from the left writes the first part.",
+        "One pass from the right keeps a running product and multiplies it in."
+      ],
+      "ta": [
+        "i-ன் விடை = முன்னாடி பெருக்கல் × பின்னாடி பெருக்கல்.",
+        "இடதுல இருந்து முதல் பாதியை எழுதுங்க.",
+        "வலதுல இருந்து ஓடுற பெருக்கலை சேருங்க."
+      ]
+    },
+    "solution": {
+      "python": "def products_without(rates):\n    result = [1] * len(rates)\n    left = right = 1\n    for i, rate in enumerate(rates):\n        result[i] = left\n        left *= rate\n    for i in range(len(rates) - 1, -1, -1):\n        result[i] *= right\n        right *= rates[i]\n    return result\n",
+      "javascript": "function productsWithout(rates) {\n  const result = [];\n  let left = 1, right = 1;\n  for (const rate of rates) {\n    result.push(left);\n    left *= rate;\n  }\n  for (let i = rates.length - 1; i >= 0; i--) {\n    result[i] *= right;\n    right *= rates[i];\n  }\n  return result;\n}\n"
+    }
+  },
+  {
+    "id": "best-run",
+    "title": "The best run of days",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "DP, one line",
+    "statement": [
+      "`gain[i]` is what a shop earned or lost on day i. Pick a run of one or more days in a row with the largest total, and return that total."
+    ],
+    "tamil": "தொடர்ச்சியான நாட்கள்ல அதிகபட்ச மொத்தம் எவ்வளவு? குறைஞ்சது ஒரு நாள்.",
+    "examples": [
+      {
+        "input": "gain = [-3, 5, -2, 6, -8, 4]",
+        "output": "9",
+        "why": "5 - 2 + 6"
+      },
+      {
+        "input": "gain = [-4, -1, -7]",
+        "output": "-1",
+        "why": "The least bad single day"
+      }
+    ],
+    "limits": [
+      "1 to 200,000 days"
+    ],
+    "fn": {
+      "python": "best_total",
+      "javascript": "bestTotal"
+    },
+    "params": [
+      "gain"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            -3,
+            5,
+            -2,
+            6,
+            -8,
+            4
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "args": [
+          [
+            -4,
+            -1,
+            -7
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          [
+            3
+          ]
+        ],
+        "expected": 3,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 6,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            -1
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            8,
+            -9,
+            7,
+            2
+          ]
+        ],
+        "expected": 9,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -2,
+            1
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Best run that ends here",
+      "ta": "இங்க முடியுற சிறந்த run"
+    },
+    "hints": [
+      {
+        "en": "Think of the best run that ends exactly today.",
+        "ta": "சரியா இன்னைக்கு முடியுற சிறந்த run எது?"
+      },
+      {
+        "en": "It is either today alone, or today added to the best run that ended yesterday.",
+        "ta": "இன்னைக்கு மட்டும், இல்ல நேத்து முடிஞ்சதோட இன்னைக்கு."
+      },
+      {
+        "en": "here = max(gain, here + gain), and keep the largest `here`.",
+        "ta": "here = max(gain, here + gain), பெரிசை வைங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How would you return the first and last day too?",
+        "ta": "முதல், கடைசி நாளையும் எப்படி சொல்வீங்க?"
+      },
+      {
+        "en": "What if the days form a circle?",
+        "ta": "நாட்கள் வட்டமா இருந்தா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "A run with a negative total only pulls down what follows, so drop it.",
+        "At each day, either go on with the old run or start again.",
+        "Start from the first day and not from 0, since all days may be losses."
+      ],
+      "ta": [
+        "Negative run அடுத்ததை குறைக்கும், அதனால விடுங்க.",
+        "ஒவ்வொரு நாளும்: தொடரலாம், இல்ல புதுசா ஆரம்பிக்கலாம்.",
+        "எல்லாமே நஷ்டமா இருக்கலாம், அதனால 0-ல ஆரம்பிக்காதீங்க."
+      ]
+    },
+    "solution": {
+      "python": "def best_total(gain):\n    here = best = gain[0]\n    for g in gain[1:]:\n        here = max(g, here + g)\n        best = max(best, here)\n    return best\n",
+      "javascript": "function bestTotal(gain) {\n  let here = gain[0], best = gain[0];\n  for (const g of gain.slice(1)) {\n    here = Math.max(g, here + g);\n    best = Math.max(best, here);\n  }\n  return best;\n}\n"
+    }
+  },
+  {
+    "id": "cancel-three",
+    "title": "Three entries that cancel out",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Two pointers",
+    "statement": [
+      "Find every set of three entries in `ledger`, at three different places, that adds up to 0. Return each set once, sorted inside, and the list of sets sorted too."
+    ],
+    "tamil": "கூட்டினா 0 வர்ற மூணு entries. ஒரே set திரும்ப வரக்கூடாது, எல்லாம் sorted.",
+    "examples": [
+      {
+        "input": "ledger = [-4, -1, -1, 0, 1, 2]",
+        "output": "[[-1, -1, 2], [-1, 0, 1]]",
+        "why": "There are two such sets"
+      }
+    ],
+    "limits": [
+      "Up to 3,000 entries"
+    ],
+    "fn": {
+      "python": "zero_sets",
+      "javascript": "zeroSets"
+    },
+    "params": [
+      "ledger"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            -4,
+            -1,
+            -1,
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          [
+            -1,
+            -1,
+            2
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -2,
+            0,
+            0,
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          [
+            -2,
+            0,
+            2
+          ]
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            3,
+            -3
+          ]
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -5,
+            2,
+            3,
+            -5,
+            2
+          ]
+        ],
+        "expected": [
+          [
+            -5,
+            2,
+            3
+          ]
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n log n)",
+        "O(n²)",
+        "O(n² log n)",
+        "O(n³)"
+      ],
+      "best": "O(n²)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(log n)",
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Sort, fix one, two pointers",
+      "ta": "Sort, ஒண்ணை பிடிச்சு, two pointers"
+    },
+    "hints": [
+      {
+        "en": "If you fix one number, what must the other two add up to?",
+        "ta": "ஒண்ணை முடிவு பண்ணினா மத்த ரெண்டும் எவ்வளவு வரணும்?"
+      },
+      {
+        "en": "Sort. Then a pair with a given sum is found with two pointers.",
+        "ta": "Sort பண்ணுங்க. ஜோடியை two pointers-ஆல கண்டுபிடிக்கலாம்."
+      },
+      {
+        "en": "Sum too small: move the left one. Too large: the right one. Skip equal neighbours.",
+        "ta": "சின்னதுன்னா left, பெரிசுன்னா right நகரும். ஒரே மாதிரி வந்தா தாண்டுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Where exactly do you skip repeats, and why there?",
+        "ta": "Repeats-ஐ எங்க தாண்டுறீங்க, ஏன் அங்க?"
+      },
+      {
+        "en": "How would you find the three whose sum is closest to a target?",
+        "ta": "Target-க்கு பக்கமான sum வேணும்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Sort the entries.",
+        "For each entry as the smallest of the three, close in from both ends of the rest on the sum you need.",
+        "After a hit, or when the smallest repeats, skip equal values so that no set comes twice."
+      ],
+      "ta": [
+        "Sort பண்ணுங்க.",
+        "ஒவ்வொண்ணையும் சின்னதா எடுத்து, மீதியில ரெண்டு முனையில இருந்து தேடுங்க.",
+        "கிடைச்சதும், சின்னது திரும்ப வந்தாலும், ஒரே மதிப்பை தாண்டுங்க."
+      ]
+    },
+    "solution": {
+      "python": "def zero_sets(ledger):\n    a = sorted(ledger)\n    sets = []\n    for i in range(len(a) - 2):\n        if i and a[i] == a[i - 1]:\n            continue\n        low, high = i + 1, len(a) - 1\n        while low < high:\n            total = a[i] + a[low] + a[high]\n            if total < 0:\n                low += 1\n            elif total > 0:\n                high -= 1\n            else:\n                sets.append([a[i], a[low], a[high]])\n                low += 1\n                while low < high and a[low] == a[low - 1]:\n                    low += 1\n    return sets\n",
+      "javascript": "function zeroSets(ledger) {\n  const a = [...ledger].sort((x, y) => x - y);\n  const sets = [];\n  for (let i = 0; i < a.length - 2; i++) {\n    if (i && a[i] === a[i - 1]) continue;\n    let low = i + 1, high = a.length - 1;\n    while (low < high) {\n      const total = a[i] + a[low] + a[high];\n      if (total < 0) low++;\n      else if (total > 0) high--;\n      else {\n        sets.push([a[i], a[low++], a[high]]);\n        while (low < high && a[low] === a[low - 1]) low++;\n      }\n    }\n  }\n  return sets;\n}\n"
+    }
+  },
+  {
+    "id": "widest-banner",
+    "title": "The largest banner between two poles",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Two pointers",
+    "statement": [
+      "Poles stand one metre apart; `poles[i]` is the height of pole i. A banner hangs between two poles, and its top edge must be level, so it is as high as the shorter pole. Return the largest area a banner can have."
+    ],
+    "tamil": "ரெண்டு கம்பத்துக்கு நடுவுல banner. உயரம் சின்ன கம்பத்துக்கு சமம். பெரிய பரப்பளவு எவ்வளவு?",
+    "examples": [
+      {
+        "input": "poles = [2, 6, 3, 1, 5]",
+        "output": "15",
+        "why": "Poles 1 and 4: width 3, height 5"
+      }
+    ],
+    "limits": [
+      "2 to 100,000 poles"
+    ],
+    "fn": {
+      "python": "largest_banner",
+      "javascript": "largestBanner"
+    },
+    "params": [
+      "poles"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            6,
+            3,
+            1,
+            5
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "args": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1,
+            4
+          ]
+        ],
+        "expected": 16,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            9,
+            9,
+            0
+          ]
+        ],
+        "expected": 9,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            8,
+            6,
+            2,
+            5,
+            4,
+            8,
+            3,
+            7
+          ]
+        ],
+        "expected": 49,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Two pointers from the ends",
+      "ta": "ரெண்டு முனையில இருந்து pointers"
+    },
+    "hints": [
+      {
+        "en": "Begin with the widest banner. What could make a narrower one better?",
+        "ta": "முதல்ல அகலமானதை எடுங்க. குறுகினது எப்ப நல்லா இருக்கும்?"
+      },
+      {
+        "en": "Move one of the two ends inwards.",
+        "ta": "ஒரு முனையை உள்ள நகர்த்துங்க."
+      },
+      {
+        "en": "Always move the shorter pole: the taller one can't help while the shorter one stays.",
+        "ta": "எப்பவும் சின்ன கம்பத்தை நகர்த்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Prove that moving the taller pole never helps.",
+        "ta": "பெரிய கம்பத்தை நகர்த்தினா ஏன் பயன் இல்லன்னு நிரூபிங்க."
+      },
+      {
+        "en": "What if a banner may only be 100 metres wide at most?",
+        "ta": "அகலம் 100-க்கு மேல கூடாதுன்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Start with the two outer poles.",
+        "The shorter pole limits the height, and every other partner for it is closer, so its best banner is already seen: drop it.",
+        "Repeat until the pointers meet."
+      ],
+      "ta": [
+        "வெளி ரெண்டு கம்பத்துல ஆரம்பிங்க.",
+        "சின்ன கம்பத்துக்கு இதை விட அகலமான ஜோடி இல்ல, அதனால அதை விடலாம்.",
+        "சந்திக்கும் வரை தொடருங்க."
+      ]
+    },
+    "solution": {
+      "python": "def largest_banner(poles):\n    i, j = 0, len(poles) - 1\n    best = 0\n    while i < j:\n        best = max(best, (j - i) * min(poles[i], poles[j]))\n        if poles[i] < poles[j]:\n            i += 1\n        else:\n            j -= 1\n    return best\n",
+      "javascript": "function largestBanner(poles) {\n  let i = 0, j = poles.length - 1, best = 0;\n  while (i < j) {\n    best = Math.max(best, (j - i) * Math.min(poles[i], poles[j]));\n    if (poles[i] < poles[j]) i++;\n    else j--;\n  }\n  return best;\n}\n"
+    }
+  },
+  {
+    "id": "three-priorities",
+    "title": "Three priorities in one pass",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Two pointers",
+    "statement": [
+      "`tickets` holds only 0 (urgent), 1 (normal) and 2 (later). Sort it in one pass, inside the same list, without counting first and without a built-in sort. Return the list."
+    ],
+    "tamil": "0, 1, 2 மட்டும் இருக்கிற list-ஐ ஒரே pass-ல, அதே list-ல வரிசைப்படுத்தணும்.",
+    "examples": [
+      {
+        "input": "tickets = [2, 0, 1, 2, 0, 1]",
+        "output": "[0, 0, 1, 1, 2, 2]",
+        "why": "Urgent first, later last"
+      }
+    ],
+    "limits": [
+      "Up to 300,000 tickets"
+    ],
+    "fn": {
+      "python": "by_priority",
+      "javascript": "byPriority"
+    },
+    "params": [
+      "tickets"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            0,
+            1,
+            2,
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2,
+            2,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          2,
+          2
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            0,
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Three zones",
+      "ta": "மூணு பகுதிகள்"
+    },
+    "hints": [
+      {
+        "en": "Think of the list as zones: urgent, normal, unknown, later.",
+        "ta": "List-ஐ பகுதிகளா பாருங்க: 0, 1, தெரியாதது, 2."
+      },
+      {
+        "en": "Three pointers mark the borders of the zones.",
+        "ta": "மூணு pointers எல்லைகளை காட்டும்."
+      },
+      {
+        "en": "0 goes to the front zone, 2 to the back zone, 1 stays. After a swap with the back, look at the same place again.",
+        "ta": "0 முன்னாடி, 2 பின்னாடி, 1 அப்படியே. பின்னாடி swap பண்ணினா அதே இடத்தை மறுபடி பாருங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why don't you move on after a swap with the back?",
+        "ta": "பின்னாடி swap பண்ணினா ஏன் நகரக்கூடாது?"
+      },
+      {
+        "en": "Would this work with four priorities?",
+        "ta": "நாலு priorities-க்கு இது வேலை செய்யுமா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Everything before `low` is 0 and everything after `high` is 2.",
+        "Look at the ticket at `i`: swap a 0 to `low`, a 2 to `high`, and step over a 1.",
+        "What comes from the back is unknown, so it is looked at before moving on."
+      ],
+      "ta": [
+        "low-க்கு முன்னாடி எல்லாம் 0, high-க்கு பின்னாடி எல்லாம் 2.",
+        "i-ல 0-னா low-க்கு, 2-னா high-க்கு swap, 1-னா தாண்டுங்க.",
+        "பின்னாடி இருந்து வந்தது தெரியாதது, அதனால மறுபடி பாக்கணும்."
+      ]
+    },
+    "solution": {
+      "python": "def by_priority(tickets):\n    low, i, high = 0, 0, len(tickets) - 1\n    while i <= high:\n        if tickets[i] == 0:\n            tickets[low], tickets[i] = tickets[i], tickets[low]\n            low += 1\n            i += 1\n        elif tickets[i] == 2:\n            tickets[high], tickets[i] = tickets[i], tickets[high]\n            high -= 1\n        else:\n            i += 1\n    return tickets\n",
+      "javascript": "function byPriority(tickets) {\n  let low = 0, i = 0, high = tickets.length - 1;\n  const swap = (a, b) => ([tickets[a], tickets[b]] = [tickets[b], tickets[a]]);\n  while (i <= high) {\n    if (tickets[i] === 0) swap(low++, i++);\n    else if (tickets[i] === 2) swap(high--, i);\n    else i++;\n  }\n  return tickets;\n}\n"
+    }
+  },
+  {
+    "id": "no-repeat-stretch",
+    "title": "The longest stretch without a repeat",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Sliding window",
+    "statement": [
+      "`songs` is the list of songs a radio played. Return the length of the longest stretch in which no song comes twice."
+    ],
+    "tamil": "ஒரே song திரும்ப வராத நீளமான தொடர்ச்சி எவ்வளவு?",
+    "examples": [
+      {
+        "input": "songs = [\"a\", \"b\", \"c\", \"a\", \"d\", \"b\"]",
+        "output": "4",
+        "why": "b, c, a, d"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 songs"
+    ],
+    "fn": {
+      "python": "longest_fresh",
+      "javascript": "longestFresh"
+    },
+    "params": [
+      "songs"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c",
+            "a",
+            "d",
+            "b"
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          [
+            "x",
+            "x"
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a"
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": 2,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "p",
+            "q",
+            "r"
+          ]
+        ],
+        "expected": 3,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "a",
+            "c",
+            "b",
+            "d"
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Sliding window",
+      "ta": "Sliding window"
+    },
+    "hints": [
+      {
+        "en": "A repeat ends the stretch. Where can the next one start?",
+        "ta": "Repeat வந்தா அடுத்தது எங்க ஆரம்பிக்கலாம்?"
+      },
+      {
+        "en": "Keep a window with no repeats, and the last place of each song.",
+        "ta": "Repeat இல்லாத window, ஒவ்வொரு song-ன் கடைசி இடம்."
+      },
+      {
+        "en": "If the song was played inside the window, move the start to just after that place.",
+        "ta": "Window-க்குள்ள ஏற்கனவே வந்திருந்தா, start-ஐ அதுக்கு அடுத்த இடத்துக்கு நகர்த்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why may the start never move back?",
+        "ta": "Start ஏன் பின்னாடி போகக்கூடாது?"
+      },
+      {
+        "en": "What if each song may come at most twice?",
+        "ta": "ஒவ்வொண்ணும் ரெண்டு தடவை வரலாம்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Move the end over the list one song at a time.",
+        "If the song was seen at or after the start, the start jumps past that place.",
+        "The window never holds a repeat, so its largest size is the answer."
+      ],
+      "ta": [
+        "End-ஐ ஒண்ணொண்ணா நகர்த்துங்க.",
+        "Start-க்கு அப்புறம் வந்த song-னா, start அதை தாண்டி போகும்.",
+        "Window-ல repeat இருக்காது. பெரிய அளவு தான் விடை."
+      ]
+    },
+    "solution": {
+      "python": "def longest_fresh(songs):\n    last = {}\n    start = best = 0\n    for i, song in enumerate(songs):\n        if last.get(song, -1) >= start:\n            start = last[song] + 1\n        last[song] = i\n        best = max(best, i - start + 1)\n    return best\n",
+      "javascript": "function longestFresh(songs) {\n  const last = new Map();\n  let start = 0, best = 0;\n  songs.forEach((song, i) => {\n    if ((last.get(song) ?? -1) >= start) start = last.get(song) + 1;\n    last.set(song, i);\n    best = Math.max(best, i - start + 1);\n  });\n  return best;\n}\n"
+    }
+  },
+  {
+    "id": "repaint",
+    "title": "One colour with a few repaints",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Sliding window",
+    "statement": [
+      "`fence` is a string of small letters, one colour for each board. You may repaint at most `k` boards. Return the length of the longest stretch of one colour you can get."
+    ],
+    "tamil": "k பலகை வரைக்கும் paint மாத்தலாம். ஒரே colour-ல நீளமான தொடர்ச்சி எவ்வளவு?",
+    "examples": [
+      {
+        "input": "fence = \"aabaac\", k = 1",
+        "output": "5",
+        "why": "Repaint the b in 'aabaa'"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 boards",
+      "k is 0 or more"
+    ],
+    "fn": {
+      "python": "longest_colour",
+      "javascript": "longestColour"
+    },
+    "params": [
+      "fence",
+      "k"
+    ],
+    "tests": [
+      {
+        "args": [
+          "aabaac",
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          "abab",
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          "",
+          3
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          "abc",
+          0
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          "zzzz",
+          1
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          "abbbcad",
+          2
+        ],
+        "expected": 5,
+        "hidden": true
+      },
+      {
+        "args": [
+          "ab",
+          5
+        ],
+        "expected": 2,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Sliding window with counts",
+      "ta": "எண்ணிக்கையோட sliding window"
+    },
+    "hints": [
+      {
+        "en": "In a stretch, which boards would you leave alone?",
+        "ta": "ஒரு தொடர்ச்சியில எந்த பலகைகளை விட்டுடுவீங்க?"
+      },
+      {
+        "en": "A window works if its size minus its most common colour is at most k.",
+        "ta": "அளவு - அதிகமான colour ≤ k-னா window சரி."
+      },
+      {
+        "en": "Grow the window. When it needs more than k repaints, move the start by one.",
+        "ta": "Window-ஐ பெரிசாக்குங்க. k-க்கு மேல ஆனா start-ஐ ஒண்ணு நகர்த்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Must the count of the most common colour go down when the window moves?",
+        "ta": "Window நகரும்போது அதிகமான count-ஐ குறைக்கணுமா?"
+      },
+      {
+        "en": "What if only one colour of paint is left?",
+        "ta": "ஒரே ஒரு colour paint தான் இருந்தா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Count the colours inside a window.",
+        "It can be made one colour if the boards outside the most common colour are at most k.",
+        "If not, move the start one board on. The window never needs to shrink further, as only a longer one can improve the answer."
+      ],
+      "ta": [
+        "Window-க்குள்ள colours-ஐ எண்ணுங்க.",
+        "அதிகமான colour இல்லாதது k-க்குள்ள இருந்தா சரி.",
+        "இல்லன்னா start ஒண்ணு நகரும். பெரிய window தான் விடையை மாத்தும், அதனால அதுக்கு மேல சுருக்க வேண்டாம்."
+      ]
+    },
+    "solution": {
+      "python": "def longest_colour(fence, k):\n    count = {}\n    start = most = 0\n    for i, c in enumerate(fence):\n        count[c] = count.get(c, 0) + 1\n        most = max(most, count[c])\n        if i - start + 1 - most > k:\n            count[fence[start]] -= 1\n            start += 1\n    return len(fence) - start\n",
+      "javascript": "function longestColour(fence, k) {\n  const count = {};\n  let start = 0, most = 0;\n  for (let i = 0; i < fence.length; i++) {\n    count[fence[i]] = (count[fence[i]] ?? 0) + 1;\n    most = Math.max(most, count[fence[i]]);\n    if (i - start + 1 - most > k) count[fence[start++]]--;\n  }\n  return fence.length - start;\n}\n"
+    }
+  },
+  {
+    "id": "hidden-shuffles",
+    "title": "Find every hidden shuffle",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Sliding window",
+    "statement": [
+      "Return every position in `text` where some shuffle of `code` begins, from left to right. `code` has at least one letter."
+    ],
+    "tamil": "code-ன் எழுத்துக்கள் ஏதோ ஒரு வரிசையில text-ல எங்கெங்க ஆரம்பிக்குது?",
+    "examples": [
+      {
+        "input": "text = \"cabca\", code = \"abc\"",
+        "output": "[0, 1, 2]",
+        "why": "cab at 0, abc at 1 and bca at 2"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 small letters each"
+    ],
+    "fn": {
+      "python": "shuffle_starts",
+      "javascript": "shuffleStarts"
+    },
+    "params": [
+      "text",
+      "code"
+    ],
+    "tests": [
+      {
+        "args": [
+          "cabca",
+          "abc"
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          "aaaa",
+          "aa"
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          "",
+          "a"
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          "ab",
+          "abc"
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          "xyz",
+          "q"
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          "abab",
+          "ab"
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          "bbab",
+          "abb"
+        ],
+        "expected": [
+          0,
+          1
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n × k)",
+        "O(n²)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n × k)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Fixed window of counts",
+      "ta": "எண்ணிக்கையோட ஒரே அளவு window"
+    },
+    "hints": [
+      {
+        "en": "Every match has the same length. Which one?",
+        "ta": "எல்லா match-க்கும் ஒரே நீளம். எவ்வளவு?"
+      },
+      {
+        "en": "Slide a window of that length and keep its letter counts.",
+        "ta": "அந்த நீள window, எழுத்து எண்ணிக்கையோட."
+      },
+      {
+        "en": "Keep one number: how many letters are still missing. It is 0 at a match.",
+        "ta": "இன்னும் எத்தனை எழுத்து வேணும்னு ஒரு எண். 0 ஆனா match."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How do you compare two sets of counts in constant time?",
+        "ta": "ரெண்டு counts-ஐ constant time-ல எப்படி ஒப்பிடுவீங்க?"
+      },
+      {
+        "en": "What if you only need to know whether one exists?",
+        "ta": "ஒண்ணாவது இருக்கான்னு மட்டும் தெரிஞ்சா போதும்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "`need` holds how many of each letter are still wanted.",
+        "The letter that enters lowers its count; if it was wanted, one less is missing. The letter that leaves gives its count back.",
+        "When nothing is missing, the window is a shuffle."
+      ],
+      "ta": [
+        "need-ல ஒவ்வொரு எழுத்தும் இன்னும் எத்தனை வேணும்னு இருக்கும்.",
+        "உள்ள வர்றது குறைக்கும், வெளிய போறது திருப்பி கொடுக்கும்.",
+        "missing 0 ஆனா அது ஒரு shuffle."
+      ]
+    },
+    "solution": {
+      "python": "def shuffle_starts(text, code):\n    need = {}\n    for c in code:\n        need[c] = need.get(c, 0) + 1\n    missing = len(code)\n    starts = []\n    for i, c in enumerate(text):\n        if need.get(c, 0) > 0:\n            missing -= 1\n        need[c] = need.get(c, 0) - 1\n        out = i - len(code)\n        if out >= 0:\n            if need[text[out]] >= 0:\n                missing += 1\n            need[text[out]] += 1\n        if missing == 0:\n            starts.append(out + 1)\n    return starts\n",
+      "javascript": "function shuffleStarts(text, code) {\n  const need = {};\n  for (const c of code) need[c] = (need[c] ?? 0) + 1;\n  let missing = code.length;\n  const starts = [];\n  for (let i = 0; i < text.length; i++) {\n    need[text[i]] ??= 0;\n    if (need[text[i]]-- > 0) missing--;\n    const out = i - code.length;\n    if (out >= 0 && need[text[out]]++ >= 0) missing++;\n    if (missing === 0) starts.push(out + 1);\n  }\n  return starts;\n}\n"
+    }
+  },
+  {
+    "id": "shifted-timetable",
+    "title": "Search a shifted timetable",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Binary search",
+    "statement": [
+      "A sorted list of different departure times was cut at some point and the two parts were swapped, for example [6, 9, 11, 2, 4]. Return the position of `time`, or -1 if it isn't there.",
+      "Don't read the whole list."
+    ],
+    "tamil": "Sorted list-ஐ வெட்டி மாத்தி வெச்சிருக்காங்க. time எங்க இருக்கு? முழுசா படிக்கக்கூடாது.",
+    "examples": [
+      {
+        "input": "times = [6, 9, 11, 2, 4], time = 4",
+        "output": "4",
+        "why": "4 is at the end"
+      },
+      {
+        "input": "times = [6, 9, 11, 2, 4], time = 5",
+        "output": "-1",
+        "why": "5 is not in the list"
+      }
+    ],
+    "limits": [
+      "Up to 1,000,000 times"
+    ],
+    "fn": {
+      "python": "find_time",
+      "javascript": "findTime"
+    },
+    "params": [
+      "times",
+      "time"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            6,
+            9,
+            11,
+            2,
+            4
+          ],
+          4
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          [
+            6,
+            9,
+            11,
+            2,
+            4
+          ],
+          5
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          [],
+          1
+        ],
+        "expected": -1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            3
+          ],
+          3
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          1
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2,
+            1
+          ],
+          1
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5,
+            6,
+            7,
+            8,
+            1,
+            2,
+            3
+          ],
+          7
+        ],
+        "expected": 2,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(log n)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Binary search on the sorted half",
+      "ta": "Sorted பாதியில binary search"
+    },
+    "hints": [
+      {
+        "en": "Cut the list in the middle. Is one of the halves always in order?",
+        "ta": "நடுவுல வெட்டினா ஒரு பாதி எப்பவும் sorted தானா?"
+      },
+      {
+        "en": "Compare the first and the middle value to see which half is in order.",
+        "ta": "முதலையும் நடுவையும் ஒப்பிட்டா எந்த பாதி sorted-னு தெரியும்."
+      },
+      {
+        "en": "If the time lies inside the ordered half, search there; if not, in the other.",
+        "ta": "Sorted பாதிக்குள்ள இருந்தா அங்க, இல்லன்னா மத்த பாதி."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "What breaks when times can repeat?",
+        "ta": "Times திரும்ப வந்தா என்ன பிரச்சினை?"
+      },
+      {
+        "en": "How would you find where the list was cut?",
+        "ta": "எங்க வெட்டினாங்கன்னு எப்படி கண்டுபிடிப்பீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "At least one half around the middle is always in order.",
+        "For that half, two comparisons tell whether the time can be inside.",
+        "Keep the half that can hold it. Each step halves the list."
+      ],
+      "ta": [
+        "நடுவுக்கு ஒரு பக்கமாவது sorted-ஆ இருக்கும்.",
+        "அந்த பாதிக்குள்ள time வருமான்னு ரெண்டு ஒப்பீட்டுல தெரியும்.",
+        "இருக்கக்கூடிய பாதியை மட்டும் வைங்க."
+      ]
+    },
+    "solution": {
+      "python": "def find_time(times, time):\n    low, high = 0, len(times) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if times[mid] == time:\n            return mid\n        if times[low] <= times[mid]:\n            if times[low] <= time < times[mid]:\n                high = mid - 1\n            else:\n                low = mid + 1\n        elif times[mid] < time <= times[high]:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+      "javascript": "function findTime(times, time) {\n  let low = 0, high = times.length - 1;\n  while (low <= high) {\n    const mid = (low + high) >> 1;\n    if (times[mid] === time) return mid;\n    if (times[low] <= times[mid]) {\n      if (times[low] <= time && time < times[mid]) high = mid - 1;\n      else low = mid + 1;\n    } else if (times[mid] < time && time <= times[high]) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}\n"
+    }
+  },
+  {
+    "id": "first-last-log",
+    "title": "The first and last line of an hour",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Binary search",
+    "statement": [
+      "`hours` is a sorted list with the hour of each log line. Return [first, last]: the positions of the first and the last line of `hour`, or [-1, -1] if there is none.",
+      "Don't walk along the lines of that hour: there may be millions."
+    ],
+    "tamil": "Sorted log-ல அந்த hour-ன் முதல், கடைசி position. ஒண்ணொண்ணா நடக்கக்கூடாது.",
+    "examples": [
+      {
+        "input": "hours = [7, 8, 9, 9, 9, 12], hour = 9",
+        "output": "[2, 4]",
+        "why": "9 stands at 2, 3 and 4"
+      },
+      {
+        "input": "hours = [7, 8, 9, 9, 9, 12], hour = 10",
+        "output": "[-1, -1]",
+        "why": "There is no 10"
+      }
+    ],
+    "limits": [
+      "Up to 1,000,000 lines"
+    ],
+    "fn": {
+      "python": "hour_lines",
+      "javascript": "hourLines"
+    },
+    "params": [
+      "hours",
+      "hour"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            7,
+            8,
+            9,
+            9,
+            9,
+            12
+          ],
+          9
+        ],
+        "expected": [
+          2,
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            7,
+            8,
+            9,
+            9,
+            9,
+            12
+          ],
+          10
+        ],
+        "expected": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "args": [
+          [],
+          5
+        ],
+        "expected": [
+          -1,
+          -1
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5
+          ],
+          5
+        ],
+        "expected": [
+          0,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5,
+            5,
+            5
+          ],
+          5
+        ],
+        "expected": [
+          0,
+          2
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          2,
+          2
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            2
+          ],
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(log n)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Two binary searches",
+      "ta": "ரெண்டு binary search"
+    },
+    "hints": [
+      {
+        "en": "An ordinary binary search lands somewhere in the hour. Is that enough?",
+        "ta": "சாதாரண binary search நடுவுல எங்கயோ நிக்கும். போதுமா?"
+      },
+      {
+        "en": "Search for a border: the first line that is not smaller than the hour.",
+        "ta": "எல்லையை தேடுங்க: hour-ஐ விட சின்னதா இல்லாத முதல் line."
+      },
+      {
+        "en": "The last line is one before the first line of hour + 1.",
+        "ta": "கடைசி line = hour + 1-ன் முதல் இடத்துக்கு முன்னாடி."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How would you count the lines between two hours?",
+        "ta": "ரெண்டு hours நடுவுல எத்தனை lines-னு எப்படி எண்ணுவீங்க?"
+      },
+      {
+        "en": "The hours are decimal numbers. Does hour + 1 still work?",
+        "ta": "Decimal-ஆ இருந்தா hour + 1 சரியா வருமா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Write one search that returns the first place whose value is at least x.",
+        "Use it for the hour and for the hour + 1.",
+        "If the first place doesn't hold the hour, there is none."
+      ],
+      "ta": [
+        "x-ஐ விட சின்னதா இல்லாத முதல் இடத்தை தேடுற ஒரு search எழுதுங்க.",
+        "hour-க்கும் hour + 1-க்கும் use பண்ணுங்க.",
+        "முதல் இடத்துல hour இல்லன்னா [-1, -1]."
+      ]
+    },
+    "solution": {
+      "python": "def hour_lines(hours, hour):\n    def first_from(x):\n        low, high = 0, len(hours)\n        while low < high:\n            mid = (low + high) // 2\n            if hours[mid] < x:\n                low = mid + 1\n            else:\n                high = mid\n        return low\n\n    first, after = first_from(hour), first_from(hour + 1)\n    return [first, after - 1] if first < after else [-1, -1]\n",
+      "javascript": "function hourLines(hours, hour) {\n  const firstFrom = (x) => {\n    let low = 0, high = hours.length;\n    while (low < high) {\n      const mid = (low + high) >> 1;\n      if (hours[mid] < x) low = mid + 1;\n      else high = mid;\n    }\n    return low;\n  };\n  const first = firstFrom(hour), after = firstFrom(hour + 1);\n  return first < after ? [first, after - 1] : [-1, -1];\n}\n"
+    }
   }
 ]
