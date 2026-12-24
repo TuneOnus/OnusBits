@@ -26,7 +26,8 @@ beforeEach(() => {
   spoken.length = 0;
   vi.stubEnv("GEMINI_API_KEY", "");
   globalThis.Worker = BrowserWorker as unknown as typeof Worker;
-  Element.prototype.scrollIntoView = () => {};
+  // As in current Chrome, which returns a promise. An effect must not hand it to React.
+  Element.prototype.scrollIntoView = (() => Promise.resolve()) as unknown as Element["scrollIntoView"];
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
   // The page talks to the real route handlers.
   vi.stubGlobal("fetch", (path: string, init: RequestInit) => {

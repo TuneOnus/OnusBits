@@ -6,7 +6,8 @@ export function TalkPane({ iv }: { iv: Interview }) {
   const { voice, turns, thinking, choices, demo } = iv;
   const [draft, setDraft] = useState("");
   const log = useRef<HTMLOListElement>(null);
-  useEffect(() => log.current?.lastElementChild?.scrollIntoView({ block: "nearest" }), [turns, thinking, iv.error]);
+  // In braces, because Chrome returns a promise here and React would call it as the cleanup.
+  useEffect(() => { log.current?.lastElementChild?.scrollIntoView({ block: "nearest" }); }, [turns, thinking, iv.error]);
 
   const send = (text: string) => {
     iv.send(text);
