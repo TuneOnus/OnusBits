@@ -1,0 +1,21 @@
+import "@fontsource/mukta-malar/400.css";
+import "@fontsource/mukta-malar/500.css";
+import "@fontsource/mukta-malar/700.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import { brand } from "@/config/brand";
+
+export const metadata: Metadata = {
+  title: { default: `${brand.name} – ${brand.tagline}`, template: `%s – ${brand.name}` },
+  description: brand.description,
+};
+export const viewport: Viewport = { themeColor: "#eef2f1" };
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
