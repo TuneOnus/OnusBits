@@ -60,6 +60,8 @@ test("two parts are connected by taps: select one, press Connect, choose the oth
   const [first, second] = work.nodes;
   const box = (id: string) => container.querySelector(`.react-flow__node[data-id="${id}"]`)!;
   fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+  // The other tools make room, or they cover the part to choose on a phone.
+  for (const name of ["Remove", "Start over"]) expect(screen.queryByRole("button", { name })).toBeNull();
   fireEvent.click(box(second.id)); // itself: it goes on waiting
   expect(work.edges).toEqual([]);
   fireEvent.click(box(first.id));

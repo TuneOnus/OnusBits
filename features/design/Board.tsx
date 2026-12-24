@@ -91,8 +91,8 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
           nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodes} onEdgesChange={onEdges}
           onNodeClick={(_, n) => {
             if (!from || from === n.id) return;
-            const source = nodes.find((x) => x.id === from)!;
-            setEdges((all) => all.some((e) => e.source === from && e.target === n.id) ? all : addEdge({ source: from, target: n.id, ...facing(source.position, n.position) }, all));
+            const source = nodes.find((x) => x.id === from); // gone if it was deleted meanwhile
+            if (source) setEdges((all) => all.some((e) => e.source === from && e.target === n.id) ? all : addEdge({ source: from, target: n.id, ...facing(source.position, n.position) }, all));
             setFrom(null);
           }}
           onPaneClick={() => setFrom(null)}
@@ -119,17 +119,17 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
           ))}
         {!locked && nodes.length > 0 && (
           <div className="bar board-tools">
-            {picked.length === 1 && (
+            {/* Alone while it waits, so that the tools don't cover the part to choose on a phone. */}
+            {from && <button className="main" onClick={() => setFrom(null)}>Now choose the other part (cancel)</button>}
+            {!from && picked.length === 1 && (
               <input
                 aria-label="Name of this part" maxLength={60} value={picked[0].data.label}
                 onChange={(e) => setNodes((all) => all.map((n) => (n.id === picked[0].id ? { ...n, data: { ...n.data, label: e.target.value } } : n)))}
               />
             )}
-            {from
-              ? <button className="main" onClick={() => setFrom(null)}>Now choose the other part (cancel)</button>
-              : picked.length === 1 && nodes.length > 1 && <button className="main" onClick={() => setFrom(picked[0].id)}>Connect</button>}
-            {picked.length + pickedEdges.length > 0 && <button className="quiet" onClick={remove}>Remove</button>}
-            <button className="quiet" onClick={() => confirm("Remove everything from the board?") && (setNodes([]), setEdges([]))}>Start over</button>
+            {!from && picked.length === 1 && nodes.length > 1 && <button className="main" onClick={() => setFrom(picked[0].id)}>Connect</button>}
+            {!from && picked.length + pickedEdges.length > 0 && <button className="quiet" onClick={remove}>Remove</button>}
+            {!from && <button className="quiet" onClick={() => confirm("Remove everything from the board?") && (setNodes([]), setEdges([]))}>Start over</button>}
           </div>
         )}
       </div>
