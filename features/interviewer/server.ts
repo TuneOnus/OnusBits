@@ -23,18 +23,26 @@ export async function review<W>(round: ServerRound<W>, work: W, facts: string, r
     Object.entries(round.scores).filter(([k]) => r.mode === "interview" || !round.talkScores.includes(k)),
   );
   const keys = Object.keys(scores);
+  const list = round.checklist?.(r.topicId, work) ?? [];
+  const result = round.result(r.topicId, work);
   const shape = z.object({
     scores: z.object(Object.fromEntries(keys.map((k) => [k, z.number()]))),
     summary: z.string().describe("Two sentences on how it went"),
     strengths: z.array(z.string()).describe("One to three"),
     improvements: z.array(z.string()).describe("Two or three"),
     sampleAnswer: z.string().describe("How a strong candidate would say it aloud, in four to six sentences"),
+    checks: z.array(z.object({ number: z.number(), met: z.boolean(), why: z.string(), quote: z.string() })),
     answers: z.array(z.object({ question: z.string(), score: z.number(), feedback: z.string(), better: z.string() })),
   });
   const res = await judge(
-    reviewerPrompt(r.coach, r.company, scores, facts),
-    `${transcript(r.turns)}\n<result>\n${round.result(r.topicId, work)}\n</result>`,
+    reviewerPrompt(r.coach, r.company, scores, facts, list),
+    `${transcript(r.turns)}\n<result>\n${result}\n</result>`,
     shape,
   );
-  return { ...res, answers: res.answers.map((a) => ({ ...a, score: clamp(a.score) })), scores: Object.fromEntries(keys.map((k) => [k, clamp(res.scores[k])])) };
+  const checks = list.map((say, i) => {
+    const c = res.checks.find((x) => x.number === i + 1);
+    // A quote that isn't in the work is no proof, so it isn't shown.
+    return { say, met: c?.met ?? false, why: c?.why ?? "", quote: c && result.includes(c.quote) ? c.quote : "" };
+  });
+  return { ...res, checks, answers: res.answers.map((a) => ({ ...a, score: clamp(a.score) })), scores: Object.fromEntries(keys.map((k) => [k, clamp(res.scores[k])])) };
 }

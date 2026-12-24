@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { EditorView } from "@codemirror/view";
 import { POST as interviewer } from "../app/api/interviewer/route";
 import { POST as report } from "../app/api/report/route";
@@ -61,7 +61,6 @@ test("a whole interview by voice, in Tamil: explain, code, submit, discuss, scor
   click("Speak");
   expect(mic.lang).toBe("ta-IN");
   fireEvent(window, new Event("noop"));
-  const { act } = await import("@testing-library/react");
   act(() => mic.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: "Sliding window use பண்ணுவேன்" } }] }));
   click("Stop and send");
   await screen.findByText("Sliding window use பண்ணுவேன்");
@@ -145,6 +144,36 @@ test("practising one question from a report: write it, then compare", async () =
   fireEvent.click(screen.getAllByRole("button", { name: "Finish" })[0]);
   window.history.pushState({}, "", "/");
   expect(getHistory()[0]).toMatchObject({ kind: "tech-talk", solved: true });
+});
+
+test("low-level design: part 2 opens after a first version, and both are kept", async () => {
+  render(<Room kind="low-level-design" mode="interview" id="clinic" />);
+  fireEvent.click(await screen.findByLabelText("Java"));
+  click("Start interview");
+  await screen.findByText(/Read the brief/);
+  expect(screen.queryByText(/Doctors take leave/)).toBeNull();
+  click("Skip and write");
+  await waitFor(() => expect(editor().state.readOnly).toBe(false));
+  act(() => editor().dispatch({ changes: { from: 0, insert: "class A {}" } }));
+  click("Open part 2");
+  await screen.findByText(/requirements have just changed/);
+  expect(screen.getByText(/Doctors take leave/)).toBeTruthy();
+  act(() => editor().dispatch({ changes: { from: 0, insert: "class B {} " } }));
+  click("Finish");
+  const id = push.mock.calls[0][0].split("/").pop();
+  cleanup();
+  render(<Report id={id} />);
+  await screen.findByText("Not scored");
+  expect(screen.getByText("class B {} class A {}")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Keep working on it" }).getAttribute("href")).toBe(`/practice/low-level-design/clinic?from=${id}`);
+  cleanup();
+  window.history.pushState({}, "", `?from=${id}`);
+  render(<Room kind="low-level-design" mode="practice" id="clinic" />);
+  await screen.findByText("Before you start");
+  click("Start practice");
+  await waitFor(() => expect(editor().state.readOnly).toBe(false));
+  expect(editor().state.doc.toString()).toBe("class B {} class A {}");
+  window.history.pushState({}, "", "/");
 });
 
 test("typing works when the browser can't listen or speak", async () => {

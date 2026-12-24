@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Pick, RoomFrame, useInterview } from "@/features/interviewer";
+import { Editor } from "@/shared/Editor";
 import type { RoomProps } from "@/shared/types";
 import { getCodeLang, saveCodeLang } from "./choices";
 import { Explanation } from "./Details";
-import { Editor } from "./Editor";
 import { allTests, getProblem, sampleTests, starter } from "./problems";
 import { firstProblem, Results } from "./Results";
 import { POINTS_FOR_SOLUTION, POINTS_PER_HINT } from "./rules";
@@ -13,15 +13,16 @@ import type { CodeLang, CodingWork, Submission, Test } from "./types";
 
 type Stage = "explain" | "code" | "discuss";
 
-export function Room({ id, mode, onFinish }: RoomProps<CodingWork>) {
+export function Room({ id, mode, onFinish, initial }: RoomProps<CodingWork>) {
   const p = getProblem(id)!;
-  const [codeLang, setCodeLang] = useState<CodeLang>("python");
-  const [hints, setHints] = useState(0);
+  const [codeLang, setCodeLang] = useState<CodeLang>(initial?.codeLang ?? "python");
+  const [hints, setHints] = useState(initial?.hintsUsed ?? 0);
   const [shown, setShown] = useState<{ tests: Test[]; outcome: RunOutcome } | null>(null);
   const [claims, setClaims] = useState({ time: "", space: "" });
   const [explainedFirst, setExplainedFirst] = useState(false);
-  const [sawSolution, setSawSolution] = useState(false);
-  const start = starter(p, codeLang);
+  const [sawSolution, setSawSolution] = useState(initial?.sawSolution ?? false);
+  const begin = (lang: CodeLang) => (initial?.codeLang === lang ? initial.code : starter(p, lang));
+  const start = begin(codeLang);
   const code = useRef(start);
   const submission = useRef<Submission | null>(null); // a ref: the interviewer is asked before the next render
   const runner = useRunner(codeLang);
@@ -32,11 +33,11 @@ export function Room({ id, mode, onFinish }: RoomProps<CodingWork>) {
   const { coach } = iv.choices;
 
   const pickLang = (lang: CodeLang) => {
-    code.current = starter(p, lang);
+    code.current = begin(lang);
     setCodeLang(lang);
     saveCodeLang(lang);
   };
-  useEffect(() => pickLang(getCodeLang()), []);
+  useEffect(() => { if (!initial) pickLang(getCodeLang()); }, []);
 
   async function run(tests: Test[]) {
     setShown(null);

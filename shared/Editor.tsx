@@ -1,4 +1,7 @@
 "use client";
+import { cpp } from "@codemirror/lang-cpp";
+import { go } from "@codemirror/lang-go";
+import { java } from "@codemirror/lang-java";
 import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
 import { indentUnit } from "@codemirror/language";
@@ -7,7 +10,17 @@ import { EditorView, keymap } from "@codemirror/view";
 import { indentWithTab } from "@codemirror/commands";
 import { basicSetup } from "codemirror";
 import { useEffect, useRef } from "react";
-import type { CodeLang } from "./types";
+
+const languages = {
+  python: { name: "Python", mode: python },
+  javascript: { name: "JavaScript", mode: javascript },
+  typescript: { name: "TypeScript", mode: () => javascript({ typescript: true }) },
+  java: { name: "Java", mode: java },
+  cpp: { name: "C++", mode: cpp },
+  go: { name: "Go", mode: go },
+};
+export type EditorLang = keyof typeof languages;
+export const languageNames = Object.entries(languages).map(([id, l]) => [id, l.name] as [EditorLang, string]);
 
 const theme = EditorView.theme({
   "&": { height: "100%", fontSize: "14px", backgroundColor: "var(--surface)" },
@@ -18,7 +31,7 @@ const theme = EditorView.theme({
 });
 
 export function Editor({ start, lang, locked, onChange }: {
-  start: string; lang: CodeLang; locked: boolean; onChange: (code: string) => void;
+  start: string; lang: EditorLang; locked: boolean; onChange: (code: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -34,8 +47,8 @@ export function Editor({ start, lang, locked, onChange }: {
         extensions: [
           basicSetup,
           keymap.of([indentWithTab]),
-          indentUnit.of(lang === "python" ? "    " : "  "),
-          lang === "python" ? python() : javascript(),
+          indentUnit.of(lang === "javascript" || lang === "typescript" ? "  " : "    "),
+          languages[lang].mode(),
           theme,
           EditorView.contentAttributes.of({ "aria-label": "Code editor" }),
           lock.current.of(EditorState.readOnly.of(true)),

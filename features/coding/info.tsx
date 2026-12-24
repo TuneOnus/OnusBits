@@ -19,5 +19,6 @@ export const codingInfo: RoundInfo<CodingWork> = {
   appScores: (id, work) => appScores(getProblem(id)!, work),
   minus,
   solved: (_id, work) => solved(work),
+  keep: true,
   Details,
 };

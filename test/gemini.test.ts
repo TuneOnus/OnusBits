@@ -43,7 +43,7 @@ test("Gemini is the default, gets the talk in its own format, and its thoughts a
   expect(seen[0].body.systemInstruction.parts[0].text).toContain("Fit the chat");
 });
 test("the review is asked for as JSON and checked", async () => {
-  const review = { scores: { quality: 1, approach: 2, communication: 3 }, summary: "s", strengths: [], improvements: [], sampleAnswer: "", answers: [] };
+  const review = { scores: { quality: 1, approach: 2, communication: 3 }, summary: "s", strengths: [], improvements: [], sampleAnswer: "", checks: [], answers: [] };
   reply = answer(JSON.stringify(review));
   expect((await call("report")).body.review).toEqual(review);
   expect(seen[0].body.generationConfig.responseFormat.text.schema.properties.scores.required).toContain("approach");

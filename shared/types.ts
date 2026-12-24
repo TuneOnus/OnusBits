@@ -37,7 +37,9 @@ export type RoundInfo<W> = {
   /** Points taken off for help used, with the reason. */
   minus?: (work: W) => { points: number; why: string };
   solved: (topicId: string, work: W) => boolean;
+  /** The work can be opened again and carried on. */
+  keep?: true;
   Details: (p: { topicId: string; work: W; coach: Coach }) => ReactNode;
 };
 
-export type RoomProps<W> = { id: string; mode: Mode; onFinish: (f: Finished<W>) => void };
+export type RoomProps<W> = { id: string; mode: Mode; onFinish: (f: Finished<W>) => void; initial?: W };

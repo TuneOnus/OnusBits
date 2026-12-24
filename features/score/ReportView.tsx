@@ -106,6 +106,19 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
             <p>{r.sampleAnswer}</p>
           </section>
         )}
+        {!!r?.checks.length && (
+          <section lang={report.coach}>
+            <h2 lang="en">{r.checks.filter((c) => c.met).length} of {r.checks.length} met</h2>
+            <ul className="checks">
+              {r.checks.map((c) => (
+                <li key={c.say} data-ok={c.met}>
+                  <strong lang="en">{c.say}</strong> <span className="muted">{c.why}</span>
+                  {c.quote && <pre>{c.quote}</pre>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {!!r?.answers.length && (
           <section lang={report.coach}>
             <h2 lang="en">Answer by answer</h2>
@@ -137,6 +150,7 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
         <div className="bar">
           {next && <Link className="button main" href={roomPath(report.mode, report.kind, next.id)}>Next at your level: {next.title}</Link>}
           <Link className="button quiet" href={roomPath(report.mode, report.kind, report.topicId)}>Do this one again</Link>
+          {info.keep && <Link className="button quiet" href={`${roomPath("practice", report.kind, report.topicId)}?from=${report.id}`}>Keep working on it</Link>}
         </div>
       </main>
     </>

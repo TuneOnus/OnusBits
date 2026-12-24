@@ -19,9 +19,9 @@ const Box = ({ data }: NodeProps<PartNode>) => (
 );
 const nodeTypes = { part: Box };
 
-function Canvas({ locked, onChange }: { locked: boolean; onChange: (nodes: Node[], edges: Edge[]) => void }) {
-  const [nodes, setNodes, onNodes] = useNodesState<PartNode>([]);
-  const [edges, setEdges, onEdges] = useEdgesState<{ id: string; source: string; target: string }>([]);
+function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: Edge[] }; locked: boolean; onChange: (nodes: Node[], edges: Edge[]) => void }) {
+  const [nodes, setNodes, onNodes] = useNodesState<PartNode>((start?.nodes ?? []).map((n) => ({ id: n.id, type: "part", position: { x: n.x, y: n.y }, data: { part: n.part, label: n.label } })));
+  const [edges, setEdges, onEdges] = useEdgesState<{ id: string; source: string; target: string }>((start?.edges ?? []).map((e) => ({ id: `${e.from}-${e.to}`, source: e.from, target: e.to })));
   const [search, setSearch] = useState("");
   const flow = useReactFlow();
   const host = useRef<HTMLDivElement>(null);
@@ -71,7 +71,7 @@ function Canvas({ locked, onChange }: { locked: boolean; onChange: (nodes: Node[
         <ReactFlow
           nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodes} onEdgesChange={onEdges}
           onConnect={(c) => c.source !== c.target && setEdges((all) => addEdge(c, all))}
-          connectionMode={ConnectionMode.Loose} connectionRadius={36}
+          connectionMode={ConnectionMode.Loose} connectionRadius={36} fitView={Boolean(start?.nodes.length)}
           defaultEdgeOptions={{ markerEnd: { type: MarkerType.ArrowClosed } }}
           nodesDraggable={!locked} nodesConnectable={!locked} deleteKeyCode={locked ? null : ["Backspace", "Delete"]}
         >

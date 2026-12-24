@@ -14,5 +14,7 @@ export type ServerRound<W> = {
   scores: Record<string, string>;
   /** Scores that make no sense when nothing was said. */
   talkScores: string[];
+  /** Things the reviewer goes through one by one, with proof from the work. */
+  checklist?: (topicId: string, work: W) => string[];
   result: (topicId: string, work: W) => string;
 };

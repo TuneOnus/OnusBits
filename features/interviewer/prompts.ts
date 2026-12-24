@@ -30,7 +30,7 @@ ${language(coach)}
 
 ${facts}`;
 
-export const reviewerPrompt = (coach: Coach, companyName: string, scores: Record<string, string>, facts: string) =>
+export const reviewerPrompt = (coach: Coach, companyName: string, scores: Record<string, string>, facts: string, checklist: string[]) =>
   `You assess a mock interview and help the candidate improve. Be fair, specific and honest: someone who said or did almost nothing gets low scores.
 
 Give each score from 0 to 100:
@@ -41,6 +41,13 @@ Write to the candidate as a kind senior colleague: "you", plain words, no harsh 
 Tie every strength to something the candidate said or did. If there was little, name the one thing to build on. Make every improvement a concrete thing to do next time.
 In \`answers\`, give one entry for each separate question the candidate answered, in order, with its own score from 0 to 100. Leave out questions they didn't answer.
 \`better\` is how the candidate could say that answer, built only from what they told you. Where a fact is missing, leave a blank to fill, such as [how many users]. Never invent an experience, a skill or a number for them.
+
+${
+    checklist.length
+      ? `In \`checks\`, go through each numbered line below: is it met, why in one sentence, and a short exact quote from the candidate's work that proves it (empty when there is none). For a scenario, follow the code step by step.
+${checklist.map((c, i) => `${i + 1}. ${c}`).join("\n")}`
+      : "Leave \`checks\` empty."
+  }
 
 Write every text field in this language: ${language(coach)}
 ${untrusted}

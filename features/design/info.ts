@@ -20,5 +20,6 @@ export const designInfo: RoundInfo<DesignWork> = {
   appScores: (id, w) => ({ board: boardScore(getTopic(id)!, w) }),
   minus,
   solved: (id, w) => boardScore(getTopic(id)!, w) >= 80,
+  keep: true,
   Details,
 };

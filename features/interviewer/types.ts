@@ -4,5 +4,6 @@ export type Review = {
   strengths: string[];
   improvements: string[];
   sampleAnswer: string;
+  checks: { say: string; met: boolean; why: string; quote: string }[];
   answers: { question: string; score: number; feedback: string; better: string }[];
 };

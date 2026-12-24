@@ -34,6 +34,6 @@ test("nothing submitted scores 0, and code that passes nothing earns no complexi
   expect(overall(info, withWork({ submission: { ...work.submission!, passed: 0 } }))).toBe(0);
 });
 test("an AI review counts for 45 of 100", () => {
-  const review = { scores: { quality: 100, approach: 60, communication: 40 }, summary: "", strengths: [], improvements: [], sampleAnswer: "", answers: [] };
+  const review = { scores: { quality: 100, approach: 60, communication: 40 }, summary: "", strengths: [], improvements: [], sampleAnswer: "", checks: [], answers: [] };
   expect(overall(info, { ...base, review })).toBe(83);
 });

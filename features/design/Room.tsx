@@ -10,10 +10,10 @@ import type { DesignWork } from "./types";
 
 type Stage = "scope" | "draw" | "deep";
 
-export function Room({ id, mode, onFinish }: RoomProps<DesignWork>) {
+export function Room({ id, mode, onFinish, initial }: RoomProps<DesignWork>) {
   const t = getTopic(id)!;
-  const board = useRef<Pick<DesignWork, "nodes" | "edges">>({ nodes: [], edges: [] });
-  const [notes, setNotes] = useState("");
+  const board = useRef<Pick<DesignWork, "nodes" | "edges">>({ nodes: initial?.nodes ?? [], edges: initial?.edges ?? [] });
+  const [notes, setNotes] = useState(initial?.notes ?? "");
   const [hints, setHints] = useState<string[]>([]);
   const [walk, setWalk] = useState(false);
   const iv = useInterview<Stage, DesignWork>({
@@ -54,7 +54,7 @@ export function Room({ id, mode, onFinish }: RoomProps<DesignWork>) {
 
   const drawing = (
     <>
-      <Board locked={!iv.live || iv.stage === "scope"} onChange={(nodes, edges) => (board.current = { nodes, edges })} />
+      <Board start={initial} locked={!iv.live || iv.stage === "scope"} onChange={(nodes, edges) => (board.current = { nodes, edges })} />
       {iv.stage === "scope" && (
         <div className="gate">
           <p>Talk about what matters and the rough load first.</p>
