@@ -51,12 +51,12 @@ export function Catalogue({ kind, mode, topics }: { kind: string; mode: Mode; to
           {filter("Status", state, setState, ["New", "Tried", "Solved"])}
         </div>
       )}
-      <ul className="list">
+      <ul className="list" aria-label="Exercises">
         {shown.map((t) => (
           <li key={t.id}>
             <Link href={roomPath(mode, kind, t.id)}>
               <span><strong>{t.title}</strong><br /><span className="muted">{t.about}</span></span>
-              <span className="muted">{t.level}</span>
+              <span className="level" data-level={t.level}>{t.level}</span>
               <span className="muted">{t.minutes} min</span>
               <span className={stateOf(t) === "Solved" ? "good" : "muted"}>{history && stateOf(t)}</span>
             </Link>

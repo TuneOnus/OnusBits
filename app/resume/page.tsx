@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Resume" };
 export default function Page() {
   return (
     <>
-      <Header />
+      <Header current="resume" />
       <Studio />
     </>
   );

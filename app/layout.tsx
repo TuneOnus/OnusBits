@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: { default: `${brand.name} – ${brand.tagline}`, template: `%s – ${brand.name}` },
   description: brand.description,
 };
-export const viewport: Viewport = { themeColor: "#eef2f1" };
+export const viewport: Viewport = { themeColor: "#faf6eb" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

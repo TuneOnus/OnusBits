@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isMode, rounds } from "@/app/rounds";
 import { Catalogue } from "@/features/progress";
@@ -14,10 +15,11 @@ export default async function Page({ params }: Props) {
   if (!isMode(mode) || !info) notFound();
   return (
     <>
-      <Header />
-      <main className="page">
+      <Header current={mode} />
+      <main className="page catalogue">
         <div>
-          <h1>{info.name} {mode}</h1>
+          <Link className="back" href={`/${mode}`}>← {mode === "practice" ? "Practice hub" : "Mock interviews"}</Link>
+          <h1>{info.name}</h1>
           <p className="muted">{info.about}</p>
         </div>
         <Catalogue kind={kind} mode={mode as Mode} topics={info.topics} />

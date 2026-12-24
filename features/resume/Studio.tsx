@@ -52,9 +52,9 @@ export function Studio() {
 
   if (!doc)
     return (
-      <main className="page">
+      <main className="page resume-home">
         <div>
-          <h1>Resume</h1>
+          <h1>Resume builder</h1>
           <p className="muted">Keep one full resume, make a version for each job, and practise the interview it leads to. Files are read in your browser and stay there.</p>
         </div>
         <div className="bar">

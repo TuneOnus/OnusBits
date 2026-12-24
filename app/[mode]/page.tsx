@@ -1,6 +1,7 @@
-import Link from "next/link";
+import { LearningPaths } from "../LearningPaths";
+import s from "../landing.module.css";
 import { notFound } from "next/navigation";
-import { isMode, rounds } from "@/app/rounds";
+import { isMode } from "@/app/rounds";
 import { Header } from "@/shared/Header";
 
 type Props = { params: Promise<{ mode: string }> };
@@ -10,29 +11,41 @@ export const generateMetadata = async ({ params }: Props) => ({ title: (await pa
 export default async function Page({ params }: Props) {
   const { mode } = await params;
   if (!isMode(mode)) notFound();
+  const interview = mode === "interview";
   return (
-    <>
-      <Header />
-      <main className="page">
-        <div>
-          <h1>{mode === "interview" ? "Interview" : "Practice"}</h1>
-          <p className="muted">
-            {mode === "interview"
-              ? "A voice interviewer asks, listens and pushes back, then you get a score."
-              : "Work alone at your own pace, with hints. Finish to see how you did."}
-          </p>
+    <div className={s.site}>
+      <Header current={mode} />
+      <main className="directory">
+        <div className="banner" data-mode={mode}>
+          <div className={s.wrap}>
+            <div>
+              <p className={s.label}><i /> {interview ? "VOICE INTERVIEWS" : "SELF-PACED PRACTICE"}</p>
+              <h1>{interview ? "Mock interviews" : "Practice hub"}</h1>
+              <p>{interview
+                ? "Choose a round, talk through your decisions and review your answers in English or Tamil."
+                : "Pick a skill and work at your own pace. Use hints when you need them and check your work as you go."}</p>
+            </div>
+            <svg viewBox="0 0 210 140" aria-hidden="true">
+              <circle fill={interview ? "#d6cbff" : "#ffda9e"} cx="105" cy="70" r="67" stroke="none"/>
+              <path d="M21 26l14 10M9 54l19 2m154 46 15 10m-11-29 18 2"/>
+              {interview ? <>
+                <path fill="#ff7846" d="M78 57h91v53h-16v17l-21-17H78z"/>
+                <path fill="#fffefa" d="M39 22h106v62H80L55 103V84H39z"/>
+                <path d="M61 49v9m13-17v24m13-32v40m13-30v20m13-25v30m13-20v10"/>
+              </> : <g transform="rotate(-7 105 70)">
+                <rect x="48" y="29" width="130" height="94" rx="9" fill="#252321"/>
+                <rect x="40" y="21" width="130" height="94" rx="9" fill="#fffefa"/>
+                <path d="M40 43h130M54 32h1m9 0h1m9 0h1M83 62L64 78l19 15m42-31 19 16-19 15"/>
+                <path stroke="#ef5928" strokeWidth="6" d="M111 56L97 99"/>
+              </g>}
+            </svg>
+          </div>
         </div>
-        <ul className="list">
-          {Object.values(rounds).map((r) => (
-            <li key={r.kind}>
-              <Link href={`/${mode}/${r.kind}`}>
-                <span><strong>{r.name}</strong><br /><span className="muted">{r.about}</span></span>
-                <span className="muted">{r.topics.length > 1 && `${r.topics.length} to choose from`}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <section className={s.wrap}>
+          <h2>{interview ? "Choose an interview" : "Choose a skill"}</h2>
+          <LearningPaths mode={mode} />
+        </section>
       </main>
-    </>
+    </div>
   );
 }

@@ -1,18 +1,26 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
+import type { Mode } from "./types";
 
-/** The top bar. A room puts its own controls in place of the menu. */
-export function Header({ children }: { children?: React.ReactNode }) {
+type Props = { children?: React.ReactNode; current?: Mode | "home" | "resume" };
+
+export function Header({ children, current }: Props) {
+  const logo = <Link className="brand" href="/"><b aria-hidden="true">&lt;/&gt;</b>{brand.name}</Link>;
+  if (children) return <header className="top">{logo}{children}</header>;
   return (
-    <header className="top">
-      <Link href="/" className="brand">{brand.name}</Link>
-      {children || (
-        <nav className="menu">
-          <Link href="/interview">Interview</Link>
-          <Link href="/practice">Practice</Link>
-          <Link href="/resume">Resume</Link>
+    <header className="masthead" id="top">
+      <div>
+        {logo}
+        <nav aria-label="Main">
+          <Link href="/" aria-current={current === "home" ? "page" : undefined}>Home</Link>
+          <Link href="/#paths">Learning paths</Link>
+          <Link href="/practice" aria-current={current === "practice" ? "page" : undefined}>Practice</Link>
+          <Link href="/interview" aria-current={current === "interview" ? "page" : undefined}>Interviews</Link>
         </nav>
-      )}
+        <Link className="resume-link" href="/resume" aria-current={current === "resume" ? "page" : undefined}>
+          Resume builder <span aria-hidden="true">→</span>
+        </Link>
+      </div>
     </header>
   );
 }
