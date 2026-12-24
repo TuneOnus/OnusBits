@@ -50,3 +50,19 @@ test("parts can be found, added, renamed and removed", () => {
   fireEvent.click(screen.getByRole("button", { name: "Remove" }));
   expect(nodes).toEqual([]);
 });
+
+test("two parts are connected by taps: select one, press Connect, choose the other", () => {
+  let work: Pick<DesignWork, "nodes" | "edges"> = { nodes: [], edges: [] };
+  const { container } = render(<Board locked={false} onChange={(nodes, edges) => (work = { nodes, edges })} />);
+  fireEvent.click(screen.getByRole("button", { name: "Vector database" }));
+  expect(screen.queryByRole("button", { name: "Connect" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Queue" }));
+  const [first, second] = work.nodes;
+  const box = (id: string) => container.querySelector(`.react-flow__node[data-id="${id}"]`)!;
+  fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+  fireEvent.click(box(second.id)); // itself: it goes on waiting
+  expect(work.edges).toEqual([]);
+  fireEvent.click(box(first.id));
+  expect(work.edges).toEqual([{ from: second.id, to: first.id }]);
+  expect(screen.queryByText(/Now choose the other part/)).toBeNull();
+});

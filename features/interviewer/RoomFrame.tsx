@@ -50,6 +50,7 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
       {!together && <nav className="tabs" aria-label="Parts of the interview">
         {all.map((p, i) => <button key={p.label} aria-pressed={open === i} onClick={() => setTab(i)}>{p.label}</button>)}
       </nav>}
+      {!together && !iv.live && open !== all.length - 1 && <button className="main start-here" onClick={() => setTab(all.length - 1)}>Start here</button>}
       <main className="panes" data-count={all.length} data-together={together}>
         {all.map((p, i) => (
           <section key={p.className} className={`pane ${p.className}`} data-open={open === i} aria-label={p.label} tabIndex={p.className === "problem" ? 0 : undefined}>{p.body}</section>

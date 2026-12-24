@@ -19,12 +19,23 @@ const Box = ({ data }: NodeProps<PartNode>) => (
 );
 const nodeTypes = { part: Box };
 
+type Place = { x: number; y: number };
+/** The sides that face each other, so a line doesn't run around the boxes. */
+const facing = (a: Place, b: Place) => {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const [sourceHandle, targetHandle] = Math.abs(dx) > 150
+    ? (dx > 0 ? [Position.Right, Position.Left] : [Position.Left, Position.Right])
+    : (dy > 0 ? [Position.Bottom, Position.Top] : [Position.Top, Position.Bottom]);
+  return { sourceHandle, targetHandle };
+};
+
 function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: Edge[] }; locked: boolean; onChange: (nodes: Node[], edges: Edge[]) => void }) {
   const [nodes, setNodes, onNodes] = useNodesState<PartNode>((start?.nodes ?? []).map((n) => ({ id: n.id, type: "part", position: { x: n.x, y: n.y }, data: { part: n.part, label: n.label } })));
   const [edges, setEdges, onEdges] = useEdgesState<{ id: string; source: string; target: string }>((start?.edges ?? []).map((e) => ({ id: `${e.from}-${e.to}`, source: e.from, target: e.to })));
   const [search, setSearch] = useState("");
   const flow = useReactFlow();
   const host = useRef<HTMLDivElement>(null);
+  const [from, setFrom] = useState<string | null>(null); // the part that waits for a tap on the next one
   const picked = nodes.filter((n) => n.selected);
   const pickedEdges = edges.filter((e) => (e as { selected?: boolean }).selected);
 
@@ -37,12 +48,20 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
 
   const add = (part: string) => {
     const box = host.current!.getBoundingClientRect();
-    const middle = flow.screenToFlowPosition({ x: box.x + box.width / 2, y: box.y + box.height / 3 });
-    const step = (nodes.length % 6) * 36; // so new parts don't hide each other
+    // The first free place on the visible board, in columns, so that new parts don't hide each other.
+    const top = box.width < 500 ? 125 : 80; // below the tools, which take two lines on a phone
+    const rows = Math.max(1, Math.floor((box.height - top) / 90));
+    const columns = Math.max(1, Math.floor((box.width - 30) / 190));
+    const places = Array.from({ length: rows * columns }, (_, i) =>
+      flow.screenToFlowPosition({ x: box.x + 30 + Math.floor(i / rows) * 190, y: box.y + top + (i % rows) * 90 }));
+    const full = nodes.length % 6 * 36;
+    const position = places.find((p) => nodes.every((n) => Math.abs(n.position.x - p.x) > 150 || Math.abs(n.position.y - p.y) > 55))
+      ?? { x: places[0].x + full, y: places[0].y + full };
     setNodes((all) => [
       ...all.map((n) => ({ ...n, selected: false })),
-      { id: crypto.randomUUID(), type: "part", selected: true, position: { x: middle.x + step - 90, y: middle.y + step }, data: { part, label: getPart(part)!.label } },
+      { id: crypto.randomUUID(), type: "part", selected: true, position, data: { part, label: getPart(part)!.label } },
     ]);
+    setFrom(null);
   };
   const remove = () => {
     const gone = new Set(picked.map((n) => n.id));
@@ -70,15 +89,34 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
       <div className="canvas" ref={host}>
         <ReactFlow
           nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodes} onEdgesChange={onEdges}
+          onNodeClick={(_, n) => {
+            if (!from || from === n.id) return;
+            const source = nodes.find((x) => x.id === from)!;
+            setEdges((all) => all.some((e) => e.source === from && e.target === n.id) ? all : addEdge({ source: from, target: n.id, ...facing(source.position, n.position) }, all));
+            setFrom(null);
+          }}
+          onPaneClick={() => setFrom(null)}
           onConnect={(c) => c.source !== c.target && setEdges((all) => addEdge(c, all))}
           connectionMode={ConnectionMode.Loose} connectionRadius={36} fitView={Boolean(start?.nodes.length)}
-          defaultEdgeOptions={{ markerEnd: { type: MarkerType.ArrowClosed } }}
+          defaultEdgeOptions={{ animated: true, markerEnd: { type: MarkerType.ArrowClosed, color: "#605e56" } }}
           nodesDraggable={!locked} nodesConnectable={!locked} deleteKeyCode={locked ? null : ["Backspace", "Delete"]}
         >
           <Background />
           <Controls showInteractive={false} />
         </ReactFlow>
-        {!nodes.length && <p className="muted empty">{locked ? "The board opens when you start drawing." : "Pick a part to add it. Drag from a dot on its edge to another part to connect them."}</p>}
+        {!nodes.length && (locked
+          ? <p className="muted empty">The board opens when you start drawing.</p>
+          : (
+            <div className="muted empty">
+              <svg className="how" viewBox="0 0 240 70" aria-hidden="true">
+                <path d="M81 35h70" /><path className="tip" d="m145 29 7 6-7 6" />
+                <rect x="1" y="17" width="78" height="36" rx="8" /><rect x="159" y="17" width="78" height="36" rx="8" />
+                <text x="40" y="40">App</text><text x="198" y="40">Database</text>
+                <circle r="9" cx="80" cy="35" />
+              </svg>
+              <p>Pick a part to add it. To connect two parts, select one, press Connect and choose the other. Or drag from a dot on its edge.</p>
+            </div>
+          ))}
         {!locked && nodes.length > 0 && (
           <div className="bar board-tools">
             {picked.length === 1 && (
@@ -87,6 +125,9 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
                 onChange={(e) => setNodes((all) => all.map((n) => (n.id === picked[0].id ? { ...n, data: { ...n.data, label: e.target.value } } : n)))}
               />
             )}
+            {from
+              ? <button className="main" onClick={() => setFrom(null)}>Now choose the other part (cancel)</button>
+              : picked.length === 1 && nodes.length > 1 && <button className="main" onClick={() => setFrom(picked[0].id)}>Connect</button>}
             {picked.length + pickedEdges.length > 0 && <button className="quiet" onClick={remove}>Remove</button>}
             <button className="quiet" onClick={() => confirm("Remove everything from the board?") && (setNodes([]), setEdges([]))}>Start over</button>
           </div>
