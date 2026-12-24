@@ -13,8 +13,9 @@ export function read<T>(name: string, fallback: T): T {
 export function write(name: string, value: unknown) {
   try {
     localStorage.setItem(key(name), JSON.stringify(value));
+    return true;
   } catch {
-    // Private mode or full storage: the page still works, it just won't remember.
+    return false;
   }
 }
 
@@ -31,8 +32,9 @@ export function setPerson(name: string) {
 }
 export const readOwn = <T>(name: string, fallback: T, who?: string) => read<T>(own(name, who), fallback);
 export function writeOwn(name: string, value: unknown, who?: string) {
-  write(own(name, who), value);
+  if (!write(own(name, who), value)) return false;
   dispatchEvent(new Event(CHANGED));
+  return true;
 }
 export function removeOwn(name: string, who: string) {
   localStorage.removeItem(key(own(name, who)));

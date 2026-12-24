@@ -324,3 +324,15 @@ footer { font-size: .9rem; }
  .masthead .resume-link { padding:8px; }
  .banner svg { display:none; }
 }
+
+/* The general button padding leaves no space for the board control icons. */
+.canvas .react-flow__controls button {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  color: #242320;
+  background: white;
+}
+.canvas .react-flow__controls button:hover { background: var(--ground); }
+.canvas .react-flow__controls button svg { width: 18px; height: 18px; max-width: none; max-height: none; }
+.problem:focus-visible { outline-offset: -3px; }

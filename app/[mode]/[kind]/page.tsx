@@ -1,8 +1,9 @@
+import { QuestionNotice } from "@/app/QuestionNotice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isMode, rounds } from "@/app/rounds";
 import { Catalogue } from "@/features/progress";
-import { getTopics } from "@/features/questions/server";
+import { available, getTopics } from "@/features/questions/server";
 import { Header } from "@/shared/Header";
 import type { Mode } from "@/shared/types";
 
@@ -14,6 +15,7 @@ export default async function Page({ params }: Props) {
   const { mode, kind } = await params;
   const info = Object.hasOwn(rounds, kind) && rounds[kind];
   if (!isMode(mode) || !info) notFound();
+  const topics = await available(getTopics());
   return (
     <>
       <Header current={mode} />
@@ -23,7 +25,7 @@ export default async function Page({ params }: Props) {
           <h1>{info.name}</h1>
           <p className="muted">{info.about}</p>
         </div>
-        <Catalogue kind={kind} mode={mode as Mode} topics={(await getTopics())[kind] ?? []} />
+        {topics ? <Catalogue kind={kind} mode={mode as Mode} topics={topics[kind] ?? []} /> : <QuestionNotice />}
       </main>
     </>
   );

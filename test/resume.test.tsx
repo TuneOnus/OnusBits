@@ -91,3 +91,40 @@ test("on a free key nothing is sent before their yes; then changes are chosen on
   expect(getInterview()!.questions.length).toBeGreaterThan(3);
   expect(push).toHaveBeenCalledWith("/interview/resume/mine");
 });
+
+test("a failed save keeps the draft open until a successful retry", async () => {
+  vi.stubGlobal("fetch", async () => Response.json({ access: "demo" }));
+  render(<Studio />);
+  fireEvent.click(await screen.findByText("Start from scratch"));
+  const store = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Full", "QuotaExceededError"); });
+  try {
+    fireEvent.change(await screen.findByLabelText("Name of this resume"), { target: { value: "Edited" } });
+    fireEvent.click(screen.getByText("All resumes"));
+    expect(screen.getByText(/Not saved/)).toBeTruthy();
+    expect(screen.queryByText("Saved")).toBeNull();
+    expect(screen.getByDisplayValue("Edited")).toBeTruthy();
+  } finally {
+    store.mockRestore();
+  }
+  fireEvent.click(screen.getByText("Retry save"));
+  expect(screen.getByText("Saved")).toBeTruthy();
+  fireEvent.click(screen.getByText("All resumes"));
+  expect(screen.getByText("Edited")).toBeTruthy();
+});
+
+test("resume drafts and interview context stay with the active profile", async () => {
+  const { setPerson } = await import("../shared/storage");
+  const { getDocs, saveDoc } = await import("../features/resume/docs");
+  const { setInterview } = await import("../features/resume/interview");
+  setPerson("sample");
+  saveDoc({ id: "test", name: "Private", html, at: "2026-01-01" }, "sample");
+  setInterview({ questions: [], context: "private" });
+  for (const owner of ["", "other"]) {
+    setPerson(owner);
+    expect(getDocs(owner)).toEqual([]);
+    expect(getInterview()).toBeNull();
+  }
+  setPerson("sample");
+  expect(getDocs("sample")[0].name).toBe("Private");
+  expect(getInterview()?.context).toBe("private");
+});

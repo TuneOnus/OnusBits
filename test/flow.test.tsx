@@ -106,7 +106,12 @@ test("practice: the editor opens at once, and opening the solution costs points 
   await waitFor(() => expect(editor().state.readOnly).toBe(false));
   click(/Show the solution/);
   expect(screen.getByText(/Pattern: Sliding window/)).toBeTruthy();
+  const confirmFinish = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
   click("Finish");
+  expect(push).not.toHaveBeenCalled();
+  expect(getHistory()).toHaveLength(0);
+  click("Finish");
+  confirmFinish.mockRestore();
   const id = push.mock.calls[0][0].split("/").pop();
   cleanup();
   render(<Report id={id} topics={topics} />);

@@ -10,7 +10,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 type Pane = { label: string; className: string; body: ReactNode };
 
 /** The room around every round: header, clock, the round's own panes and the interviewer beside them. */
-export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, together = false, busy = false }: {
+export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, together = false, busy = false, onFinish }: {
   iv: Interview;
   steps: [string, string][];
   minutes: number;
@@ -22,6 +22,7 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
   /** On a phone, keep the panes in one view instead of tabs. */
   together?: boolean;
   busy?: boolean;
+  onFinish?: () => void;
 }) {
   const [tab, setTab] = useState(0);
   const talk: Pane = {
@@ -42,7 +43,7 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
               ))}
             </ol>
             <span className="clock" title={`Suggested: ${minutes} minutes`}>{clock(iv.seconds)} / {minutes}:00</span>
-            <button className="quiet" onClick={iv.finish} disabled={busy}>Finish</button>
+            <button className="quiet" onClick={onFinish ?? iv.finish} disabled={busy}>Finish</button>
           </>
         )}
       </Header>
@@ -51,7 +52,7 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
       </nav>}
       <main className="panes" data-count={all.length} data-together={together}>
         {all.map((p, i) => (
-          <section key={p.className} className={`pane ${p.className}`} data-open={open === i} aria-label={p.label}>{p.body}</section>
+          <section key={p.className} className={`pane ${p.className}`} data-open={open === i} aria-label={p.label} tabIndex={p.className === "problem" ? 0 : undefined}>{p.body}</section>
         ))}
       </main>
     </div>

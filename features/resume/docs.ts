@@ -1,7 +1,9 @@
-import { read, write } from "@/shared/storage";
+import { readOwn, writeOwn } from "@/shared/storage";
 import type { Doc } from "./types";
 
-/** Newest first. Kept only in this browser. */
-export const getDocs = () => read<Doc[]>("resumes", []);
-export const saveDoc = (d: Doc) => write("resumes", [d, ...getDocs().filter((x) => x.id !== d.id)]);
-export const removeDoc = (id: string) => write("resumes", getDocs().filter((x) => x.id !== id));
+// Bind writes to the owner who opened the editor, even during a cross-tab logout.
+export const getDocs = (owner: string) => readOwn<Doc[]>("resumes", [], owner);
+export const saveDoc = (d: Doc, owner: string) =>
+  writeOwn("resumes", [d, ...getDocs(owner).filter((x) => x.id !== d.id)], owner);
+export const removeDoc = (id: string, owner: string) =>
+  writeOwn("resumes", getDocs(owner).filter((x) => x.id !== id), owner);

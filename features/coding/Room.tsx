@@ -154,6 +154,13 @@ export function Room({ question: p, mode, onFinish, initial }: RoomProps<CodingW
       iv={iv}
       minutes={p.minutes}
       busy={busy}
+      onFinish={() => {
+        if (submission.current || confirm(coach === "ta"
+          ? "இன்னும் கோடைச் சமர்ப்பிக்கவில்லை. இப்போது முடித்தால் சோதனைகளுக்கும் நேரம் மற்றும் நினைவகப் பயன்பாட்டுக்கும் 0 மதிப்பெண் பதிவாகும். முடிக்கலாமா?"
+          : "You haven’t submitted your code. Finishing now records zero for tests and complexity in your history. Finish anyway?")) {
+          iv.finish();
+        }
+      }}
       steps={[["explain", "Explain"], ["code", "Code"], ["discuss", "Discuss"]]}
       panes={[
         { label: "Problem", className: "problem", body: problem },

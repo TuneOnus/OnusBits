@@ -1,5 +1,6 @@
+import { QuestionNotice } from "./QuestionNotice";
 import Link from "next/link";
-import { getTopics } from "@/features/questions/server";
+import { available, getTopics } from "@/features/questions/server";
 import type { Mode } from "@/shared/types";
 import { rounds } from "./rounds";
 import s from "./landing.module.css";
@@ -16,7 +17,8 @@ const paths = [
 ];
 
 export async function LearningPaths({ mode }: { mode?: Mode }) {
-  const topics = await getTopics();
+  const topics = await available(getTopics());
+  if (!topics) return <QuestionNotice />;
   const count = (kind: string) => topics[kind]?.length ?? 0;
   return (
     <div className={s.grid}>

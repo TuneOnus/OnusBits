@@ -70,8 +70,9 @@ export function Tailor({ doc, onSave, onInterview }: { doc: Doc; onSave: (d: Doc
       <div className="bar">
         <button className="main" disabled={!aiOn || !mayStart || waiting} onClick={run}>{waiting ? "Reading both…" : "Suggest changes"}</button>
         <button className="quiet" disabled={!mayStart} onClick={() => {
-          setInterview({ questions: questionsFrom(lines, job), context: `Resume:\n${lines.join("\n")}\n\nJob:\n${job}`.slice(0, 16_000) });
-          onInterview();
+          const stored = setInterview({ questions: questionsFrom(lines, job), context: `Resume:\n${lines.join("\n")}\n\nJob:\n${job}`.slice(0, 16_000) });
+          if (stored) onInterview();
+          else setError("Could not save interview details. Free up browser storage and try again.");
         }}>Interview me on this</button>
       </div>
       {status && !aiOn && <p className="muted">Suggesting changes needs the AI, and it is off. The comparison and the interview questions work without it.</p>}

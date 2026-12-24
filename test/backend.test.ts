@@ -105,6 +105,19 @@ test("refusals are passed on; other sites, unknown steps and an outage are refus
   expect((await POST(request({ body: {} }), at("login"))).status).toBe(503);
 });
 
+test("question outages are recoverable and do not expose unpublished starter content", async () => {
+  const { available } = await import("../features/questions/server");
+  replies["/questions"] = [503, { error: "unavailable" }];
+  expect(await available(getTopics())).toBeUndefined();
+  expect(seen.filter((r) => r.url?.endsWith("/questions"))).toHaveLength(2);
+  replies["/questions/coding/context-window"] = [502, {}];
+  expect(await available(getQuestion("coding", "context-window"))).toBeUndefined();
+  delete replies["/questions/coding/context-window"];
+  expect(await available(getQuestion("coding", "context-window"))).toBeNull();
+  replies["/questions"] = [200, { questions: [] }];
+  expect(await available(getTopics())).toEqual({});
+});
+
 test("rounds are read and saved for the signed-in person only", async () => {
   const headers = { cookie: `session=${session}` };
   replies["/account/rounds"] = [200, { username: "kavin", entries: [] }];

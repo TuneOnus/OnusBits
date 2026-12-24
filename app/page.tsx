@@ -2,7 +2,7 @@ import Link from "next/link";
 import { brand } from "@/config/brand";
 import { AccessNotice } from "@/features/access";
 import { hasBackend } from "@/shared/server/backend";
-import { getTopics } from "@/features/questions/server";
+import { available, getTopics } from "@/features/questions/server";
 import { Home } from "./Home";
 import { Header } from "@/shared/Header";
 import { LearningPaths } from "./LearningPaths";
@@ -16,7 +16,7 @@ export const metadata = {
 const arrow = <span aria-hidden="true">→</span>;
 
 export default async function Page() {
-  const topics = await getTopics();
+  const topics = await available(getTopics());
   return (
     <div className={s.site}>
       <Header current="home" />
@@ -36,7 +36,7 @@ export default async function Page() {
           </div>
         </div>
         <div className={s.wrap}>
-          <div className={s.progress}><Home topics={topics} welcome={null} /></div>
+          <div className={s.progress}><Home topics={topics ?? {}} welcome={null} /></div>
           <section id="paths" className={s.paths}>
             <div className={s.heading}>
               <h2>Learning paths</h2>
