@@ -1,0 +1,20 @@
+import type { Topic } from "@/shared/types";
+
+/** A rule the app can check on the board: one of these parts is there, or an arrow leads from one group to another. */
+export type Check = { say: string; why: string; has?: string[]; link?: [from: string[], to: string[]] };
+
+export type DesignTopic = Topic & {
+  brief: string[];
+  ta: string;
+  numbers: string[];
+  /** Asked after the board is submitted, one at a time. */
+  deeper: string[];
+  checks: Check[];
+  /** How a strong design works, step by step. */
+  walk: string[];
+  walkTa: string;
+};
+
+export type Node = { id: string; part: string; label: string; x: number; y: number };
+export type Edge = { from: string; to: string };
+export type DesignWork = { nodes: Node[]; edges: Edge[]; notes: string; hintsUsed: number };

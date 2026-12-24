@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, expect, test } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Board } from "../features/design/Board";
+import { getPart } from "../features/design/parts";
+import { boardScore, boardText, checkBoard } from "../features/design/rules";
+import { topics } from "../features/design/topics";
+import type { DesignTopic, DesignWork } from "../features/design/types";
+
+beforeAll(() => {
+  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as any;
+  (globalThis as any).DOMMatrixReadOnly = class { m22 = 1; };
+});
+afterEach(cleanup);
+
+/** A board that uses the first allowed part of every check, all joined. */
+function fullBoard(t: DesignTopic): DesignWork {
+  const parts = [...new Set(t.checks.flatMap((c) => (c.has ? [c.has[0]] : [c.link![0][0], c.link![1][0]])))];
+  const edges = [...parts.slice(1).map((p) => ({ from: parts[0], to: p })), ...t.checks.flatMap((c) => (c.link ? [{ from: c.link[1][0], to: c.link[0][0] }] : []))];
+  return { nodes: parts.map((p) => ({ id: p, part: p, label: getPart(p)!.label, x: 0, y: 0 })), edges, notes: "", hintsUsed: 0 };
+}
+
+test("every check names real parts and can be met", () => {
+  for (const t of topics) {
+    for (const c of t.checks) for (const p of [...(c.has ?? []), ...(c.link?.flat() ?? [])]) expect([p, getPart(p)?.id]).toEqual([p, p]);
+    expect([t.id, boardScore(t, fullBoard(t))]).toEqual([t.id, 100]);
+  }
+});
+test("an empty board scores 0, and a loose part is named", () => {
+  const t = topics[0];
+  expect(boardScore(t, { nodes: [], edges: [], notes: "", hintsUsed: 0 })).toBe(0);
+  const w = fullBoard(t);
+  w.nodes.push({ id: "z", part: "email", label: "Mailer", x: 0, y: 0 });
+  expect(checkBoard(t, w).at(-1)).toMatchObject({ ok: false, why: "Not connected: Mailer." });
+  expect(boardText(w)).toContain("Mailer (Email service)");
+});
+test("parts can be found, added, renamed and removed", () => {
+  let nodes: DesignWork["nodes"] = [];
+  render(<Board locked={false} onChange={(n) => (nodes = n)} />);
+  fireEvent.change(screen.getByLabelText("Find a part"), { target: { value: "vector" } });
+  expect(screen.queryByText("Queue")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Vector database" }));
+  fireEvent.change(screen.getByLabelText("Name of this part"), { target: { value: "Doc pieces" } });
+  expect(nodes).toMatchObject([{ part: "vector", label: "Doc pieces" }]);
+  fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+  expect(nodes).toEqual([]);
+});
