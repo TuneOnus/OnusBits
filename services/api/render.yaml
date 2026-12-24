@@ -14,6 +14,8 @@ services:
     envVars:
       - key: DATABASE_URL    # entered by the owner in Render, never kept in git
         sync: false
+      - key: DATABASE_ENV    # this service is staging: setup accepts only the database onusbits_staging
+        value: staging
       - key: WEB_SECRET      # copy this value to the web app's API_SECRET
         generateValue: true
       - key: SETUP_DATABASE  # "yes" for the first deploy: makes the tables and adds the starter questions. Then "no".

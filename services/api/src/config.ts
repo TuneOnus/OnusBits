@@ -3,6 +3,8 @@ import 'dotenv/config';
 export const config = {
   port: Number(process.env.PORT) || 5000,
   databaseUrl: process.env.DATABASE_URL ?? '',
+  // Which database this server may set up: 'production' (also when unset) or 'staging'. See scripts/setup.ts.
+  databaseEnv: process.env.DATABASE_ENV || 'production',
   // Shared with the OnusBits web server only. It proves that a forwarded visitor address is real.
   webSecret: process.env.WEB_SECRET ?? '',
   // TuneOnus core, where staff sign in, and the admin's address. Public addresses, not secrets.

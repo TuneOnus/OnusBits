@@ -63,6 +63,8 @@ Tests use a throwaway database in memory and open no Neon connection.
 
 ## Database
 
-`npm run db:setup` creates the tables and adds the starter questions. It needs `DATABASE_URL`, works only on a database named `onusbits`, is safe to run again, and never changes a question that is there. (One that was deleted comes back: hide it instead.)
+`npm run db:setup` creates the tables and adds the starter questions. It needs `DATABASE_URL`, works only on this environment's own database, is safe to run again, and never changes a question that is there. (One that was deleted comes back: hide it instead.)
+
+The database must be named `onusbits`, or `onusbits_staging` when `DATABASE_ENV=staging`. Any other pair is refused before anything is changed.
 
 On Render, set `SETUP_DATABASE` to `yes` for one deploy instead, also after an update that adds a migration. No terminal is needed. Until then `/ready` fails, and Render keeps the old version running.

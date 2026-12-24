@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
+import { neonConfig } from '@neondatabase/serverless';
 import { BASE, createApp } from '../app';
 import { config } from '../config';
 import { check } from '../questions/shapes';
@@ -96,9 +97,33 @@ test('running the migrations and the seed again keeps edits', async () => {
   assert.equal((await call('/questions/coding/refund-pair')).status, 404);
 });
 
-test('setting up refuses a database with another name', async () => {
+test('setting up works only on the database of its own environment', async () => {
   config.databaseUrl = 'postgresql://x:x@isolated.invalid/x';
-  await assert.rejects(setupDb, /not 'onusbits'\. Nothing was changed/);
+  // The test database, under the name each case gives it. Counts what is sent besides the question for the name.
+  const real = neonConfig.fetchFunction;
+  let name = '', others = 0;
+  neonConfig.fetchFunction = async (url: string, init: RequestInit) => {
+    if (!String(init.body).includes('current_database()')) { others++; return real(url, init); }
+    return Response.json({ fields: [{ name: 'name', dataTypeID: 25 }], rows: [[name]], command: 'SELECT', rowCount: 1 });
+  };
+  const setUp = async (env: string, database: string) => { [config.databaseEnv, name, others] = [env, database, 0]; await setupDb(); };
+  try {
+    for (const [env, database] of [['production', 'onusbits'], ['staging', 'onusbits_staging']] as const) {
+      await setUp(env, database);
+      assert.ok(others > 0, `${env} sets up ${database}`);
+    }
+    for (const [env, database, why] of [
+      ['production', 'onusbits_staging', /not 'onusbits' .*Nothing was changed/], ['staging', 'onusbits', /not 'onusbits_staging' .*Nothing was changed/],
+      ['production', 'skillonus', /Nothing was changed/], ['staging', 'skillonus_staging', /Nothing was changed/], ['staging', 'neondb', /Nothing was changed/],
+      ['Staging', 'onusbits_staging', /DATABASE_ENV is 'Staging'/], ['test', 'onusbits', /DATABASE_ENV is 'test'/], ['constructor', 'onusbits', /DATABASE_ENV is/],
+    ] as const) {
+      await assert.rejects(setUp(env, database), why);
+      assert.equal(others, 0, `${env} left ${database} alone`);
+    }
+  } finally {
+    neonConfig.fetchFunction = real;
+    config.databaseEnv = 'production';
+  }
 });
 
 test('register, see who is signed in, sign out', async () => {
