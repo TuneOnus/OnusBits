@@ -33,7 +33,7 @@ The API in `services/api` holds the questions and accounts, in its own database.
 
 ## The demo on Cloudflare
 
-`npm run cf:build` builds the app for Cloudflare Workers (OpenNext), and `npm run cf:preview` runs that build at http://127.0.0.1:8787, with no Cloudflare account. `npm run cf:deploy` publishes it as the Worker `onusbits-preview` on a workers.dev address, never on `onusbits`, which serves bits.tuneonus.com. Without any settings it is the demo: starter questions, the scripted interviewer, no sign-in and no AI calls. Search engines are told to leave it out.
+`npm run cf:build` builds the app for Cloudflare Workers (OpenNext), and `npm run cf:preview` runs that build at http://127.0.0.1:8787, with no Cloudflare account. `npm run cf:deploy` publishes it as the Worker `onusbits-preview` on a workers.dev address, never on `onusbits`, which serves bits.tuneonus.com. `npm run cf:check` tries the last build in the Workers runtime with the real API code and a database in memory (first `npm ci` in `services/api`): questions, sign-up, sign-in, redirects and a broken secret. Without any settings it is the demo: starter questions, the scripted interviewer, no sign-in and no AI calls. Search engines are told to leave it out.
 
 Build it where there is no `.env` file, because the build copies those values into the Worker. The home page and the lists are made during the build, so a later version that uses the API needs `API_URL` while building as well as on the Worker.
 

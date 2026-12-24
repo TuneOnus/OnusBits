@@ -136,3 +136,49 @@ test("rounds are read and saved for the signed-in person only", async () => {
   replies["/account/rounds"] = [401, { error: "Sign in first." }];
   expect(await (await list(request({ headers }))).json()).toEqual({ username: null, entries: [] });
 });
+
+test("a secret with a line break inside: nothing is sent, and the log names the setting, not its value", async () => {
+  const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.stubEnv("API_SECRET", "synthetic-private\nmarker");
+  try {
+    expect((await POST(request({ body: {} }), at("register"))).status).toBe(503);
+    expect(seen).toHaveLength(0);
+    expect(log.mock.calls).toEqual([[expect.stringContaining("API_SECRET is not a valid header value")]]);
+    expect(JSON.stringify(log.mock.calls)).not.toMatch(/synthetic|marker/);
+  } finally {
+    log.mockRestore();
+  }
+});
+
+test("account diagnostics distinguish transport and non-JSON failures without logging secrets", async () => {
+  const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const fetchMock = vi.spyOn(globalThis, "fetch");
+  try {
+    // The exception text, request and upstream body contain synthetic sensitive markers.
+    fetchMock.mockRejectedValueOnce(new TypeError("synthetic-private-marker https://hidden.invalid/?token=private"));
+    const transport = await POST(request({ body: { username: "synthetic-private-marker", password: "synthetic-private-marker" } }), at("register"));
+    expect(transport.status).toBe(503);
+    expect(log.mock.calls).toEqual([["OnusBits account upstream fetch failed", { category: "TypeError" }]]);
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "error", cache: "no-store" });
+    log.mockClear();
+    fetchMock.mockResolvedValueOnce(new Response("<html>synthetic-private-marker</html>", {
+      status: 502, headers: { "content-type": "text/html; charset=utf-8" },
+    }));
+    expect((await POST(request({ body: {} }), at("register"))).status).toBe(503);
+    fetchMock.mockResolvedValueOnce(new Response("synthetic-private-marker", {
+      status: 502, headers: { "content-type": "text/html; charset=utf-8" },
+    }));
+    expect((await GET(request({ headers: { cookie: `session=${session}` } }), at("me"))).status).toBe(503);
+    expect(log.mock.calls).toEqual([
+      ["OnusBits account upstream response unusable", { status: 502, content: "html" }],
+      ["OnusBits account upstream response unusable", { status: 502, content: "html" }],
+    ]);
+    log.mockClear();
+    fetchMock.mockResolvedValueOnce(Response.json({ error: "That username is taken." }, { status: 409 }));
+    const taken = await POST(request({ body: {} }), at("register"));
+    expect([taken.status, await taken.json(), log.mock.calls]).toEqual([409, { error: "That username is taken." }, []]);
+  } finally {
+    fetchMock.mockRestore();
+    log.mockRestore();
+  }
+});

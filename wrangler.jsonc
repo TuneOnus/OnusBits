@@ -4,8 +4,10 @@
   "name": "onusbits-preview",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-16",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
+  // Preserve operator-set preview runtime values during connected builds.
+  "keep_vars": true,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  // A workers.dev address only. No routes, custom domains, storage, variables or secrets, so it runs as the demo.
+  // A workers.dev address only. No routes, custom domains or storage; runtime settings are managed in the preview dashboard.
   "workers_dev": true
 }

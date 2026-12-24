@@ -6,17 +6,61 @@ import type { Me } from "@/shared/types";
 const actions = ["register", "login", "logout", "reset", "recovery", "delete"];
 const cookie = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" } as const;
 
-const ask = (req: NextRequest, action: string, init: RequestInit = {}) =>
-  backend(`/account/${action}`, { ...init, cache: "no-store", headers: { "content-type": "application/json", ...onBehalfOf(req) } });
+// Only fixed categories may appear in diagnostics: never log URLs, messages, headers or bodies.
+function accountFetchFailure(error: unknown) {
+  const name = error instanceof Error ? error.name : "";
+  const category = ["TypeError", "AbortError", "TimeoutError", "NetworkError"].includes(name) ? name : "other";
+  console.warn("OnusBits account upstream fetch failed", { category });
+}
+
+function accountResponseFailure(res: Response) {
+  const type = res.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
+  const content = type === "application/json" || type.endsWith("+json") ? "json"
+    : type === "text/html" ? "html" : type === "" ? "missing" : "other";
+  console.warn("OnusBits account upstream response unusable", { status: res.status, content });
+}
+
+async function ask(req: NextRequest, action: string, init: RequestInit = {}): Promise<Response | null> {
+  let headers: Headers;
+  try {
+    headers = new Headers({ "content-type": "application/json", ...onBehalfOf(req) });
+  } catch {
+    // Only the secret can be at fault: the session is hex, and the address was a header already.
+    console.warn("OnusBits account request not sent: API_SECRET is not a valid header value (a line break inside it?)");
+    return null;
+  }
+  try {
+    return await backend(`/account/${action}`, { ...init, cache: "no-store", headers });
+  } catch (error) {
+    accountFetchFailure(error);
+    return null;
+  }
+}
+
+async function accountJson(res: Response | null) {
+  if (!res) return null;
+  try {
+    return await res.json();
+  } catch {
+    accountResponseFailure(res);
+    return null;
+  }
+}
 const answer = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { "cache-control": "no-store" } });
 const away = () => problem(503, "Accounts can't be reached just now. Try again in a minute.");
 
 export async function whoIsIt(req: NextRequest) {
   const me = (username: string | null) => answer({ enabled: hasBackend(), username } satisfies Me);
   if (!hasBackend() || !req.cookies.has(SESSION)) return me(null);
-  const res = await ask(req, "me").catch(() => null);
-  if (res?.ok) return me((await res.json()).username);
-  if (res?.status !== 401) return away();
+  const res = await ask(req, "me");
+  if (res?.ok) {
+    const data = await accountJson(res);
+    return data ? me(data.username) : away();
+  }
+  if (res?.status !== 401) {
+    if (res) accountResponseFailure(res);
+    return away();
+  }
   const out = me(null);
   out.cookies.delete(SESSION);
   return out;
@@ -25,8 +69,8 @@ export async function whoIsIt(req: NextRequest) {
 export async function change(req: NextRequest, action: string) {
   if (!hasBackend() || !actions.includes(action)) return problem(404, "Not found.");
   if (fromElsewhere(req)) return problem(403, "Open the app itself to use this.");
-  const res = await ask(req, action, { method: "POST", body: (await req.text()).slice(0, 2_000) }).catch(() => null);
-  const data = await res?.json().catch(() => null);
+  const res = await ask(req, action, { method: "POST", body: (await req.text()).slice(0, 2_000) });
+  const data = await accountJson(res);
   if (!res || !data) return away();
   const { session, ...rest } = data;
   const out = answer(rest, res.status);
@@ -38,8 +82,8 @@ export async function change(req: NextRequest, action: string) {
 /** Passes a request for the signed-in person's rounds on, and its answer back. */
 async function pass(req: NextRequest, path: string, init?: RequestInit) {
   if (!hasBackend() || !req.cookies.has(SESSION)) return problem(401, "Sign in first.");
-  const res = await ask(req, path, init).catch(() => null);
-  const data = await res?.json().catch(() => null);
+  const res = await ask(req, path, init);
+  const data = await accountJson(res);
   return res && data ? answer(data, res.status) : away();
 }
 

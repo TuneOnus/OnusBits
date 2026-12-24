@@ -12,6 +12,7 @@
     "test": "vitest run",
     "cf:build": "NOINDEX=yes opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare preview --local --ip 127.0.0.1 --port 8787",
+    "cf:check": "node test/worker/check.mjs",
     "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
