@@ -1,4 +1,4 @@
-# Interview practice app
+# OnusBits
 
 Practise for tech interviews in English and Tamil, either with a voice interviewer (Interview) or alone at your own pace (Practice).
 
@@ -29,7 +29,7 @@ On a public server, set `APP_ACCESS_CODE` too (a long random one). Only people w
 
 ## Change the name
 
-Edit `config/brand.ts`. Nothing else holds the name.
+Edit `config/brand.ts`: every page takes the name from there. Only this title and `package.json` repeat it.
 
 ## How it is built
 

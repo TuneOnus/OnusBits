@@ -1,8 +1,8 @@
 // The only file to change for a rename.
 // `id` prefixes data saved in people's browsers: changing it hides their old reports.
 export const brand = {
-  name: "PerpOnus",
-  id: "perponus",
+  name: "OnusBits",
+  id: "onusbits",
   parent: "TuneOnus",
   tagline: "Practise the interview, not just the problem",
   description:

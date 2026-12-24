@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { brand } from "../config/brand";
 import { compare, problemWith } from "../features/resume/honest";
 import { piecesToHtml } from "../features/resume/importFile";
 import { getInterview } from "../features/resume/interview";
@@ -65,7 +66,7 @@ test("on a free key nothing is sent before their yes; then changes are chosen on
       { line: 1, text: "Built a React report that 40 shop owners open daily, on Node.js", why: "Puts React first" },
       { line: 2, text: "Sped up the order screen with a PostgreSQL index", why: "Shorter" }], missing: ["Kubernetes"], refused: 1 });
   });
-  localStorage.setItem("perponus:resumes", JSON.stringify([{ id: "a", name: "Kavin", html, at: "2026-01-01" }]));
+  localStorage.setItem(`${brand.id}:resumes`, JSON.stringify([{ id: "a", name: "Kavin", html, at: "2026-01-01" }]));
   render(<Studio />);
   fireEvent.click(await screen.findByRole("button", { name: "Kavin" }));
   fireEvent.change(await screen.findByLabelText("Paste the job description"), { target: { value: job } });
@@ -81,7 +82,7 @@ test("on a free key nothing is sent before their yes; then changes are chosen on
   fireEvent.change(screen.getByLabelText("Name for this version"), { target: { value: "Sample Shop" } });
   fireEvent.click(screen.getByRole("button", { name: "Save as a new version" }));
   await screen.findByRole("button", { name: "Made from Kavin" });
-  const docs = JSON.parse(localStorage.getItem("perponus:resumes")!);
+  const docs = JSON.parse(localStorage.getItem(`${brand.id}:resumes`)!);
   expect(docs[0].name).toBe("Sample Shop, tailored");
   expect(linesOf(docs[0].html)).toEqual([lines[0], "Built a React report that 40 shop owners open daily, on Node.js", lines[2]]);
   expect(linesOf(docs[1].html)).toEqual(lines);
