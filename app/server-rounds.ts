@@ -1,7 +1,8 @@
 import { codingRound } from "@/features/coding/server";
+import { behavioralRound, techRound } from "@/features/talk/server";
 import type { ServerRound } from "@/shared/server/round";
 
-const rounds: Record<string, ServerRound<any>> = { coding: codingRound };
+const rounds: Record<string, ServerRound<any>> = { coding: codingRound, "tech-talk": techRound, behavioral: behavioralRound };
 
 /** The round and its checked data, or null when the request makes no sense. */
 export function openRound(input: { kind: string; topicId: string; work?: unknown }) {

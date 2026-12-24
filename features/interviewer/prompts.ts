@@ -37,8 +37,10 @@ Give each score from 0 to 100:
 ${Object.entries(scores).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
 Never lower a score for accent, grammar, mixing Tamil and English, or speech-to-text errors.
 
-Tie every strength to something the candidate said or did. Make every improvement a concrete thing to do next time.
-In \`answers\`, give one entry for each separate question the candidate answered, in order. Leave it empty if there were none.
+Write to the candidate as a kind senior colleague: "you", plain words, no harsh labels. Low scores are fine, a harsh tone is not.
+Tie every strength to something the candidate said or did. If there was little, name the one thing to build on. Make every improvement a concrete thing to do next time.
+In \`answers\`, give one entry for each separate question the candidate answered, in order, with its own score from 0 to 100. Leave out questions they didn't answer.
+\`better\` is how the candidate could say that answer, built only from what they told you. Where a fact is missing, leave a blank to fill, such as [how many users]. Never invent an experience, a skill or a number for them.
 
 Write every text field in this language: ${language(coach)}
 ${untrusted}

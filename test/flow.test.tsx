@@ -11,7 +11,7 @@ import { getHistory } from "../features/progress";
 import { BrowserWorker } from "./browser-worker";
 
 const push = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), useSearchParams: () => new URLSearchParams(location.search) }));
 
 const p = getProblem("context-window")!;
 let mic: any;
@@ -109,6 +109,42 @@ test("practice: the editor opens at once, and opening the solution costs points 
   render(<Report id={id} />);
   await screen.findByText("solution opened: −50 points");
   expect(getHistory()[0]).toMatchObject({ topicId: p.id, mode: "practice", level: "Medium", solved: false, score: 0 });
+});
+
+test("a talk round moves through its questions, and only answered ones count", async () => {
+  render(<Room kind="behavioral" mode="interview" id="first-job" />);
+  await screen.findByText("Before you start");
+  click("Start interview");
+  await screen.findByText(/Hello, welcome/);
+  fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "I built a small attendance app" } });
+  click("Send");
+  await screen.findByText(/What did you do yourself/);
+  click("Next question");
+  await screen.findByText("Question 2 of 3");
+  await waitFor(() => expect((screen.getByRole("button", { name: "Next question" }) as HTMLButtonElement).disabled).toBe(false));
+  click("Next question");
+  await waitFor(() => expect(document.querySelectorAll('[data-who="interviewer"]')).toHaveLength(4));
+  fireEvent.click(screen.getAllByRole("button", { name: "Finish" })[0]);
+  const id = push.mock.calls[0][0].split("/").pop();
+  cleanup();
+  render(<Report id={id} />);
+  await screen.findByText("Not scored");
+  expect(screen.getByText("You answered 1 of 3.")).toBeTruthy();
+  expect(getHistory()[0]).toMatchObject({ kind: "behavioral", score: null, solved: false });
+});
+
+test("practising one question from a report: write it, then compare", async () => {
+  window.history.pushState({}, "", `?again=${encodeURIComponent("Explain an embedding to a new teammate.")}`);
+  render(<Room kind="tech-talk" mode="practice" id="vectors" />);
+  await screen.findByText("Before you start");
+  click("Start practice");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Explain an embedding to a new teammate.");
+  fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "Numbers that hold meaning" } });
+  click("What a strong answer covers");
+  expect(screen.getByText(/places text by meaning/)).toBeTruthy();
+  fireEvent.click(screen.getAllByRole("button", { name: "Finish" })[0]);
+  window.history.pushState({}, "", "/");
+  expect(getHistory()[0]).toMatchObject({ kind: "tech-talk", solved: true });
 });
 
 test("typing works when the browser can't listen or speak", async () => {

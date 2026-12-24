@@ -54,7 +54,7 @@ test("the interviewer gets the rules, the problem, the talk and the code", async
 });
 
 test("the review comes back typed, with scores kept between 0 and 100", async () => {
-  const rest = { summary: "s", strengths: ["a"], improvements: ["b"], sampleAnswer: "c", answers: [] };
+  const rest = { summary: "s", strengths: ["a"], improvements: ["b"], sampleAnswer: "c", answers: [{ question: "q", score: 50, feedback: "f", better: "b" }] };
   const review = { ...rest, scores: { quality: 90, approach: 140, communication: 41.6 } };
   reply = message(JSON.stringify(review));
   const r = await call("report", base);

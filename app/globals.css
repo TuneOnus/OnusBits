@@ -72,6 +72,11 @@ footer { font-size: .9rem; }
 .example dt, .failure dt { color: var(--muted); font-size: .9rem; }
 .example dd, .failure dd { overflow-wrap: anywhere; }
 .example .why { font: inherit; }
+.hint { background: var(--clue); padding: 12px 14px; border-radius: 6px; display: grid; gap: 8px; }
+.question textarea { width: 100%; padding: 10px 12px; resize: vertical; }
+.guide dl { display: grid; gap: 8px; margin: 10px 0; }
+.guide dt { font-weight: 700; }
+.qa + .qa { border-top: 1px solid var(--line); padding-top: 10px; }
 .hints { list-style: none; display: grid; gap: 8px; }
 .hints li { background: var(--clue); padding: 10px 12px; border-radius: 6px; }
 .problem > button { justify-self: start; }
@@ -135,6 +140,11 @@ footer { font-size: .9rem; }
   .tabs [aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--accent); font-weight: 700; }
   .panes.panes { grid-template-columns: minmax(0, 1fr); }
   .pane[data-open="false"] { display: none; }
+  .panes[data-together="true"] { display: flex; flex-direction: column; }
+  .panes[data-together="true"] .pane { display: flex; flex: 1; }
+  .panes[data-together="true"] .problem { flex-direction: column; flex: 0 1 auto; }
+  .panes[data-together="true"][data-count="2"] .problem { max-height: 44%; }
+  .panes[data-count="2"] .guide { display: none; }
   .report .score { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) { .list a { flex-wrap: wrap; gap: 4px 16px; } .list a > :first-child { flex-basis: 100%; } .list a > span { min-width: 0; } .menu { gap: 14px; } }

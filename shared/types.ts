@@ -19,6 +19,7 @@ export type Finished<W = unknown> = {
   coach: Coach;
   mode: Mode;
   company: string;
+  seconds: number;
   turns: Turn[];
   work: W;
 };

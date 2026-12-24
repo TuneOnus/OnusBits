@@ -99,7 +99,7 @@ export function useInterview<Stage extends string, W>(o: Options<W>) {
     finish() {
       voice.hush();
       o.onFinish({
-        kind: o.kind, topicId: o.topicId, title: o.title, coach: choices.coach, mode: o.mode, company: choices.company,
+        kind: o.kind, topicId: o.topicId, title: o.title, coach: choices.coach, mode: o.mode, company: choices.company, seconds,
         turns: said.current.slice(-120), work: o.work(),
       });
     },

@@ -29,12 +29,12 @@ export async function review<W>(round: ServerRound<W>, work: W, facts: string, r
     strengths: z.array(z.string()).describe("One to three"),
     improvements: z.array(z.string()).describe("Two or three"),
     sampleAnswer: z.string().describe("How a strong candidate would say it aloud, in four to six sentences"),
-    answers: z.array(z.object({ question: z.string(), feedback: z.string(), better: z.string() })),
+    answers: z.array(z.object({ question: z.string(), score: z.number(), feedback: z.string(), better: z.string() })),
   });
   const res = await judge(
     reviewerPrompt(r.coach, r.company, scores, facts),
     `${transcript(r.turns)}\n<result>\n${round.result(r.topicId, work)}\n</result>`,
     shape,
   );
-  return { ...res, scores: Object.fromEntries(keys.map((k) => [k, clamp(res.scores[k])])) };
+  return { ...res, answers: res.answers.map((a) => ({ ...a, score: clamp(a.score) })), scores: Object.fromEntries(keys.map((k) => [k, clamp(res.scores[k])])) };
 }

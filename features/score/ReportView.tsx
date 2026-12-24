@@ -10,6 +10,9 @@ import { getReport, saveReport } from "./reports";
 import { overall, scoreParts } from "./score";
 import type { Report } from "./types";
 
+const word = (n: number) =>
+  n >= 80 ? "Ready for the real one." : n >= 60 ? "Close. Fix one or two things." : n >= 40 ? "A base to build on." : "A first try. Look at the points below, then go again.";
+
 export function ReportView({ id, rounds }: { id: string; rounds: Record<string, RoundInfo<any>> }) {
   const [report, setReport] = useState<Report | null | undefined>(undefined);
   const [error, setError] = useState("");
@@ -66,6 +69,7 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
             <h1>
               {waiting ? "Reading your work…" : score === null ? "Not scored" : <><span className="number">{score}</span> out of 100</>}
             </h1>
+            {!waiting && score !== null && <p>{word(score)}</p>}
             {report.reviewState === "none" && (
               <p>
                 {score === null
@@ -74,6 +78,7 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
               </p>
             )}
             {error && <p role="alert" className="bad">{error} <button className="link" onClick={() => review(report)}>Try again</button></p>}
+            <p className="muted">{Math.max(1, Math.round(report.seconds / 60))} minutes{report.company && `, preparing for ${report.company}`}</p>
             {!!minus?.points && <p className="muted">{minus.why}: −{minus.points} points</p>}
           </div>
           <dl className="parts">
@@ -106,7 +111,7 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
             <h2 lang="en">Answer by answer</h2>
             {r.answers.map((a) => (
               <details key={a.question}>
-                <summary>{a.question}</summary>
+                <summary>{a.question} <span className="muted">{a.score} / 100</span></summary>
                 <p>{a.feedback}</p>
                 <p><strong lang="en">A stronger answer:</strong> {a.better}</p>
               </details>

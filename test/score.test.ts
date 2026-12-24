@@ -9,7 +9,7 @@ const work: CodingWork = {
   submission: { passed: 7, total: 7, time: "O(n log k)", space: "O(k)", firstProblem: "" },
 };
 const base: Report = {
-  id: "x", at: "", kind: "coding", topicId: "top-documents", title: "", coach: "en", mode: "interview", company: "",
+  id: "x", at: "", kind: "coding", topicId: "top-documents", title: "", coach: "en", mode: "interview", company: "", seconds: 60,
   turns: [], work, review: null, reviewState: "none",
 };
 const withWork = (w: Partial<CodingWork>) => ({ ...base, work: { ...work, ...w } });

@@ -5,4 +5,6 @@ import type { RoomProps } from "@/shared/types";
 // Loaded only when a room opens, because editors and boards are big.
 export const rooms: Record<string, ComponentType<RoomProps<any>>> = {
   coding: dynamic(() => import("@/features/coding").then((m) => m.CodingRoom)),
+  "tech-talk": dynamic(() => import("@/features/talk").then((m) => m.TechRoom)),
+  behavioral: dynamic(() => import("@/features/talk").then((m) => m.BehavioralRoom)),
 };
