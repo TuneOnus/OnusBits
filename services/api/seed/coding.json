@@ -13651,5 +13651,2303 @@
       "python": "def minutes_to_all(desks):\n    desks = [row[:] for row in desks]\n    ring = [(r, c) for r, row in enumerate(desks) for c, x in enumerate(row) if x == 2]\n    left = sum(row.count(1) for row in desks)\n    minutes = 0\n    while ring and left:\n        minutes += 1\n        after = []\n        for r, c in ring:\n            for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= a < len(desks) and 0 <= b < len(desks[0]) and desks[a][b] == 1:\n                    desks[a][b] = 2\n                    left -= 1\n                    after.append((a, b))\n        ring = after\n    return -1 if left else minutes\n",
       "javascript": "function minutesToAll(desks) {\n  desks = desks.map((row) => [...row]);\n  let ring = [], left = 0, minutes = 0;\n  desks.forEach((row, r) => row.forEach((x, c) => {\n    if (x === 2) ring.push([r, c]);\n    if (x === 1) left++;\n  }));\n  while (ring.length && left) {\n    minutes++;\n    const after = [];\n    for (const [r, c] of ring) {\n      for (const [a, b] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {\n        if (desks[a]?.[b] !== 1) continue;\n        desks[a][b] = 2;\n        left--;\n        after.push([a, b]);\n      }\n    }\n    ring = after;\n  }\n  return left ? -1 : minutes;\n}\n"
     }
+  },
+  {
+    "id": "slowest-delivery",
+    "title": "When does the last shop get its parcel?",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Graphs",
+    "statement": [
+      "Shops are numbered 0 to `shops` - 1. A road [a, b, minutes] goes one way, from a to b. Vans leave shop `start` at minute 0 and take the quickest way to every shop. Return the minute at which the last shop is reached, or -1 if some shop can't be reached."
+    ],
+    "tamil": "start-ல இருந்து எல்லா கடைக்கும் வேகமான வழி. கடைசி கடைக்கு எப்ப போகும்?",
+    "examples": [
+      {
+        "input": "shops = 3, roads = [[0, 1, 5], [0, 2, 1], [2, 1, 3]], start = 0",
+        "output": "4",
+        "why": "Shop 1 is quicker by way of shop 2: 1 + 3"
+      },
+      {
+        "input": "shops = 2, roads = [[0, 1, 4]], start = 1",
+        "output": "-1",
+        "why": "No road leads to shop 0"
+      }
+    ],
+    "limits": [
+      "Up to 10,000 shops and 100,000 roads",
+      "minutes is 1 or more"
+    ],
+    "fn": {
+      "python": "last_arrival",
+      "javascript": "lastArrival"
+    },
+    "params": [
+      "shops",
+      "roads",
+      "start"
+    ],
+    "tests": [
+      {
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              2,
+              1,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              4
+            ]
+          ],
+          1
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          1,
+          [],
+          0
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          2,
+          [],
+          0
+        ],
+        "expected": -1,
+        "hidden": true
+      },
+      {
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              0,
+              3,
+              9
+            ]
+          ],
+          0
+        ],
+        "expected": 3,
+        "hidden": true
+      },
+      {
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              2,
+              2
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ],
+          0
+        ],
+        "expected": 2,
+        "hidden": true
+      },
+      {
+        "args": [
+          3,
+          [
+            [
+              2,
+              0,
+              7
+            ],
+            [
+              2,
+              1,
+              3
+            ],
+            [
+              1,
+              0,
+              3
+            ]
+          ],
+          2
+        ],
+        "expected": 6,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(shops)",
+        "O(shops + roads)",
+        "O(roads × log shops)",
+        "O(shops × roads)"
+      ],
+      "best": "O(roads × log shops)",
+      "fine": [
+        "O(shops × roads)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(shops)",
+        "O(shops + roads)",
+        "O(shops²)"
+      ],
+      "best": "O(shops + roads)"
+    },
+    "pattern": {
+      "en": "Dijkstra with a heap",
+      "ta": "Heap வெச்சு Dijkstra"
+    },
+    "hints": [
+      {
+        "en": "Why isn't the way with the fewest roads always the quickest?",
+        "ta": "ரோடு எண்ணிக்கை குறைவா இருந்தா வேகம்னு ஏன் சொல்ல முடியாது?"
+      },
+      {
+        "en": "The next shop reached is always the one with the smallest time so far.",
+        "ta": "அடுத்து போய் சேர்றது எப்பவும் குறைஞ்ச நேரம் உள்ள கடை."
+      },
+      {
+        "en": "Keep [time, shop] in a heap, and settle a shop the first time it comes out.",
+        "ta": "[time, shop]-ஐ heap-ல வைங்க. முதல் தடவை வெளிய வரும்போது முடிவு."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "What goes wrong if a road could have a negative time?",
+        "ta": "Negative நேரம் இருந்தா என்ன தப்பாகும்?"
+      },
+      {
+        "en": "How would you also return the way to each shop?",
+        "ta": "ஒவ்வொரு கடைக்கும் வழியையும் எப்படி சொல்வீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Start with [0, start] in a heap.",
+        "Take out the smallest time. If the shop is already settled, skip it; if not, this time is its answer.",
+        "Add the shops it leads to. The last settled time is the result, if every shop was settled."
+      ],
+      "ta": [
+        "Heap-ல [0, start] வைங்க.",
+        "சின்ன நேரத்தை எடுங்க. ஏற்கனவே முடிஞ்சிருந்தா விடுங்க, இல்லன்னா அதான் விடை.",
+        "அங்க இருந்து போற கடைகளை சேருங்க. எல்லாம் முடிஞ்சா கடைசி நேரம் தான் விடை."
+      ]
+    },
+    "solution": {
+      "python": "from heapq import heappop, heappush\n\ndef last_arrival(shops, roads, start):\n    out = [[] for _ in range(shops)]\n    for a, b, minutes in roads:\n        out[a].append((b, minutes))\n    settled = {}\n    heap = [(0, start)]\n    while heap:\n        time, shop = heappop(heap)\n        if shop in settled:\n            continue\n        settled[shop] = time\n        for b, minutes in out[shop]:\n            if b not in settled:\n                heappush(heap, (time + minutes, b))\n    return max(settled.values()) if len(settled) == shops else -1\n",
+      "javascript": "function lastArrival(shops, roads, start) {\n  const out = Array.from({ length: shops }, () => []);\n  for (const [a, b, minutes] of roads) out[a].push([b, minutes]);\n  const best = Array(shops).fill(Infinity);\n  best[start] = 0;\n  const heap = [[0, start]];\n  const push = (item) => {\n    let i = heap.push(item) - 1;\n    while (i && heap[(i - 1) >> 1][0] > heap[i][0]) {\n      const up = (i - 1) >> 1;\n      [heap[i], heap[up]] = [heap[up], heap[i]];\n      i = up;\n    }\n  };\n  const pop = () => {\n    const top = heap[0], last = heap.pop();\n    if (!heap.length) return top;\n    heap[0] = last;\n    for (let i = 0; ; ) {\n      let small = i;\n      for (const j of [2 * i + 1, 2 * i + 2]) {\n        if (j < heap.length && heap[j][0] < heap[small][0]) small = j;\n      }\n      if (small === i) return top;\n      [heap[i], heap[small]] = [heap[small], heap[i]];\n      i = small;\n    }\n  };\n  while (heap.length) {\n    const [time, shop] = pop();\n    if (time > best[shop]) continue;\n    for (const [b, minutes] of out[shop]) {\n      if (time + minutes >= best[b]) continue;\n      best[b] = time + minutes;\n      push([best[b], b]);\n    }\n  }\n  const last = Math.max(...best);\n  return last === Infinity ? -1 : last;\n}\n"
+    }
+  },
+  {
+    "id": "cheapest-cable",
+    "title": "Join all offices for the least money",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Union-find",
+    "statement": [
+      "Offices are numbered 0 to `offices` - 1. An offer [a, b, price] lays a cable between a and b. Choose offers so that every office is joined to every other one, straight or through others, for the lowest total price. Return that price, or -1 if it can't be done."
+    ],
+    "tamil": "எல்லா office-ஐயும் இணைக்க குறைஞ்ச செலவு எவ்வளவு? முடியாதுன்னா -1.",
+    "examples": [
+      {
+        "input": "offices = 4, offers = [[0, 1, 1], [1, 2, 2], [0, 2, 3], [2, 3, 4]]",
+        "output": "7",
+        "why": "Take the cables for 1, 2 and 4"
+      },
+      {
+        "input": "offices = 3, offers = [[0, 1, 5]]",
+        "output": "-1",
+        "why": "No offer reaches office 2"
+      }
+    ],
+    "limits": [
+      "Up to 10,000 offices and 200,000 offers",
+      "price is 0 or more"
+    ],
+    "fn": {
+      "python": "cheapest_cables",
+      "javascript": "cheapestCables"
+    },
+    "params": [
+      "offices",
+      "offers"
+    ],
+    "tests": [
+      {
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              2,
+              3
+            ],
+            [
+              2,
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          1,
+          []
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          2,
+          [
+            [
+              0,
+              1,
+              9
+            ],
+            [
+              0,
+              1,
+              4
+            ]
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          3,
+          [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          2,
+          []
+        ],
+        "expected": -1,
+        "hidden": true
+      },
+      {
+        "args": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": -1,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(m)",
+        "O(m log m)",
+        "O(n × m)"
+      ],
+      "best": "O(m log m)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(m)",
+        "O(n²)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(m)"
+      ]
+    },
+    "pattern": {
+      "en": "Cheapest first, skip loops",
+      "ta": "மலிவானது முதல்ல, loop-ஐ தாண்டுதல்"
+    },
+    "hints": [
+      {
+        "en": "How many cables do n offices need at least?",
+        "ta": "n offices-க்கு குறைஞ்சது எத்தனை cable?"
+      },
+      {
+        "en": "Go through the offers from cheap to dear. When is an offer useless?",
+        "ta": "மலிவுல இருந்து பாருங்க. எப்ப ஒரு offer வீண்?"
+      },
+      {
+        "en": "Skip it when both ends are already joined. Union-find answers that quickly.",
+        "ta": "ரெண்டு முனையும் ஏற்கனவே இணைஞ்சிருந்தா விடுங்க. Union-find உடனே சொல்லும்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why is it safe to always take the cheapest useful offer?",
+        "ta": "மலிவான பயனுள்ளதை எடுக்கிறது ஏன் எப்பவும் சரி?"
+      },
+      {
+        "en": "One cable already exists for free. What changes?",
+        "ta": "ஒரு cable ஏற்கனவே இருந்தா என்ன மாறும்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Sort the offers by price.",
+        "Take an offer if its two offices are in different groups, and join the groups.",
+        "After offices - 1 cables all are joined. With fewer, it can't be done."
+      ],
+      "ta": [
+        "விலை வெச்சு sort பண்ணுங்க.",
+        "ரெண்டும் வேற group-னா எடுத்து, group-ஐ சேருங்க.",
+        "offices - 1 cables வந்தா முடிஞ்சது, இல்லன்னா -1."
+      ]
+    },
+    "solution": {
+      "python": "def cheapest_cables(offices, offers):\n    group = list(range(offices))\n\n    def find(x):\n        while group[x] != x:\n            group[x] = group[group[x]]\n            x = group[x]\n        return x\n\n    total, needed = 0, offices - 1\n    for a, b, price in sorted(offers, key=lambda offer: offer[2]):\n        a, b = find(a), find(b)\n        if a != b:\n            group[a] = b\n            total += price\n            needed -= 1\n    return -1 if needed else total\n",
+      "javascript": "function cheapestCables(offices, offers) {\n  const group = Array.from({ length: offices }, (_, i) => i);\n  const find = (x) => {\n    while (group[x] !== x) x = group[x] = group[group[x]];\n    return x;\n  };\n  let total = 0, needed = offices - 1;\n  for (const [a, b, price] of [...offers].sort((x, y) => x[2] - y[2])) {\n    const x = find(a), y = find(b);\n    if (x === y) continue;\n    group[x] = y;\n    total += price;\n    needed--;\n  }\n  return needed ? -1 : total;\n}\n"
+    }
+  },
+  {
+    "id": "bracket-lines",
+    "title": "Every right way to write the brackets",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Backtracking",
+    "statement": [
+      "Return every string made of `pairs` opening and `pairs` closing round brackets in which each bracket is closed properly. Sort the strings, with '(' before ')'."
+    ],
+    "tamil": "pairs ஜோடி brackets-ஐ சரியா எழுத எத்தனை வழி? எல்லாத்தையும் sorted-ஆ தரணும்.",
+    "examples": [
+      {
+        "input": "pairs = 2",
+        "output": "[\"(())\", \"()()\"]",
+        "why": "There are two ways with two pairs"
+      }
+    ],
+    "limits": [
+      "pairs is 0 to 12"
+    ],
+    "fn": {
+      "python": "bracket_lines",
+      "javascript": "bracketLines"
+    },
+    "params": [
+      "pairs"
+    ],
+    "tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": [
+          "(())",
+          "()()"
+        ]
+      },
+      {
+        "args": [
+          3
+        ],
+        "expected": [
+          "((()))",
+          "(()())",
+          "(())()",
+          "()(())",
+          "()()()"
+        ]
+      },
+      {
+        "args": [
+          0
+        ],
+        "expected": [
+          ""
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expected": [
+          "()"
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          4
+        ],
+        "expected": [
+          "(((())))",
+          "((()()))",
+          "((())())",
+          "((()))()",
+          "(()(()))",
+          "(()()())",
+          "(()())()",
+          "(())(())",
+          "(())()()",
+          "()((()))",
+          "()(()())",
+          "()(())()",
+          "()()(())",
+          "()()()()"
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": [
+          "((((()))))",
+          "(((()())))",
+          "(((())()))",
+          "(((()))())",
+          "(((())))()",
+          "((()(())))",
+          "((()()()))",
+          "((()())())",
+          "((()()))()",
+          "((())(()))",
+          "((())()())",
+          "((())())()",
+          "((()))(())",
+          "((()))()()",
+          "(()((())))",
+          "(()(()()))",
+          "(()(())())",
+          "(()(()))()",
+          "(()()(()))",
+          "(()()()())",
+          "(()()())()",
+          "(()())(())",
+          "(()())()()",
+          "(())((()))",
+          "(())(()())",
+          "(())(())()",
+          "(())()(())",
+          "(())()()()",
+          "()(((())))",
+          "()((()()))",
+          "()((())())",
+          "()((()))()",
+          "()(()(()))",
+          "()(()()())",
+          "()(()())()",
+          "()(())(())",
+          "()(())()()",
+          "()()((()))",
+          "()()(()())",
+          "()()(())()",
+          "()()()(())",
+          "()()()()()"
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n²)",
+        "O(answers × n)",
+        "O(n!)"
+      ],
+      "best": "O(answers × n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(n²)",
+        "O(answers × n)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(answers × n)"
+      ]
+    },
+    "pattern": {
+      "en": "Backtracking that never goes wrong",
+      "ta": "தப்பே பண்ணாத backtracking"
+    },
+    "hints": [
+      {
+        "en": "Build the string from left to right. When may you add '('?",
+        "ta": "இடமிருந்து எழுதுங்க. எப்ப '(' சேர்க்கலாம்?"
+      },
+      {
+        "en": "'(' while some are left. ')' only while more are open than closed.",
+        "ta": "மீதி இருந்தா '('. திறந்தது அதிகமா இருந்தா மட்டும் ')'."
+      },
+      {
+        "en": "Try '(' first and the answers come out sorted.",
+        "ta": "'(' முதல்ல முயற்சி பண்ணினா sorted-ஆ வரும்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How fast does the number of answers grow?",
+        "ta": "விடைகள் எவ்வளவு வேகமா கூடும்?"
+      },
+      {
+        "en": "How would you only count them?",
+        "ta": "எண்ணிக்கை மட்டும் வேணும்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Keep the text so far and how many brackets of each kind are left.",
+        "Add '(' if any are left, and ')' if more ')' than '(' are left.",
+        "Every path ends in a right answer, so no work is wasted on wrong ones."
+      ],
+      "ta": [
+        "இது வரை text, ரெண்டு வகையும் எத்தனை மீதின்னு வைங்க.",
+        "மீதி இருந்தா '(', ')' மீதி அதிகமா இருந்தா ')'.",
+        "ஒவ்வொரு வழியும் சரியான விடையில முடியும்."
+      ]
+    },
+    "solution": {
+      "python": "def bracket_lines(pairs):\n    lines = []\n\n    def write(text, opening, closing):\n        if closing == 0:\n            lines.append(text)\n            return\n        if opening:\n            write(text + \"(\", opening - 1, closing)\n        if closing > opening:\n            write(text + \")\", opening, closing - 1)\n\n    write(\"\", pairs, pairs)\n    return lines\n",
+      "javascript": "function bracketLines(pairs) {\n  const lines = [];\n  const write = (text, opening, closing) => {\n    if (closing === 0) return lines.push(text);\n    if (opening) write(text + \"(\", opening - 1, closing);\n    if (closing > opening) write(text + \")\", opening, closing - 1);\n  };\n  write(\"\", pairs, pairs);\n  return lines;\n}\n"
+    }
+  },
+  {
+    "id": "grid-word",
+    "title": "Find a word in the letter grid",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Backtracking",
+    "statement": [
+      "Can `word` be read in the grid by moving from square to square, up, down, left or right, without using a square twice? Each row of `rows` is a string, and `word` has at least one letter."
+    ],
+    "tamil": "பக்கத்து கட்டமா நகர்ந்து word-ஐ படிக்க முடியுமா? ஒரு கட்டம் ஒரு தடவை தான்.",
+    "examples": [
+      {
+        "input": "rows = [\"tan\", \"eam\", \"xyz\"], word = \"team\"",
+        "output": "true",
+        "why": "Down from t, then right"
+      },
+      {
+        "input": "rows = [\"see\"], word = \"sees\"",
+        "output": "false",
+        "why": "The only e is used once already"
+      }
+    ],
+    "limits": [
+      "Up to 6 × 6 letters",
+      "The word has up to 15 letters"
+    ],
+    "fn": {
+      "python": "can_read",
+      "javascript": "canRead"
+    },
+    "params": [
+      "rows",
+      "word"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            "tan",
+            "eam",
+            "xyz"
+          ],
+          "team"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          [
+            "see"
+          ],
+          "sees"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          [
+            "a"
+          ],
+          "a"
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a"
+          ],
+          "b"
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "ab",
+            "ba"
+          ],
+          "abab"
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "abc",
+            "fed"
+          ],
+          "abcdef"
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "aaa"
+          ],
+          "aaaa"
+        ],
+        "expected": false,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(cells)",
+        "O(cells × n)",
+        "O(cells × 3ⁿ)",
+        "O(cells!)"
+      ],
+      "best": "O(cells × 3ⁿ)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(cells × n)",
+        "O(3ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Backtracking on a grid",
+      "ta": "Grid-ல backtracking"
+    },
+    "hints": [
+      {
+        "en": "Try to begin at every square. What do you need to remember on the way?",
+        "ta": "ஒவ்வொரு கட்டத்துலயும் ஆரம்பிங்க. வழியில எதை நினைவு வைக்கணும்?"
+      },
+      {
+        "en": "Mark a square while you stand on it.",
+        "ta": "நிக்கிற கட்டத்தை mark பண்ணுங்க."
+      },
+      {
+        "en": "Take the mark off when you step back, so another path can use it.",
+        "ta": "திரும்பி வரும்போது mark-ஐ எடுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why 3 and not 4 ways at each step?",
+        "ta": "ஒவ்வொரு step-லயும் ஏன் 4 இல்ல, 3 வழி?"
+      },
+      {
+        "en": "You must look for 10,000 words in one grid. What helps?",
+        "ta": "ஒரே grid-ல 10,000 words தேடணும்னா எது உதவும்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "From every square, try to match the word letter by letter.",
+        "A square that doesn't fit ends the path at once.",
+        "Mark squares on the path and free them again on the way back."
+      ],
+      "ta": [
+        "ஒவ்வொரு கட்டத்துல இருந்தும் எழுத்து எழுத்தா பாருங்க.",
+        "பொருந்தலன்னா உடனே நிறுத்துங்க.",
+        "வழியில mark, திரும்பும்போது விடுவிங்க."
+      ]
+    },
+    "solution": {
+      "python": "def can_read(rows, word):\n    grid = [list(row) for row in rows]\n\n    def go(r, c, i):\n        if i == len(word):\n            return True\n        if not (0 <= r < len(grid) and 0 <= c < len(grid[0])) or grid[r][c] != word[i]:\n            return False\n        grid[r][c] = \"\"\n        found = (go(r + 1, c, i + 1) or go(r - 1, c, i + 1)\n                 or go(r, c + 1, i + 1) or go(r, c - 1, i + 1))\n        grid[r][c] = word[i]\n        return found\n\n    return any(go(r, c, 0) for r in range(len(grid)) for c in range(len(grid[0])))\n",
+      "javascript": "function canRead(rows, word) {\n  const grid = rows.map((row) => [...row]);\n  const go = (r, c, i) => {\n    if (i === word.length) return true;\n    if (grid[r]?.[c] !== word[i]) return false;\n    grid[r][c] = \"\";\n    const found = go(r + 1, c, i + 1) || go(r - 1, c, i + 1)\n      || go(r, c + 1, i + 1) || go(r, c - 1, i + 1);\n    grid[r][c] = word[i];\n    return found;\n  };\n  return grid.some((row, r) => row.some((_, c) => go(r, c, 0)));\n}\n"
+    }
+  },
+  {
+    "id": "hashtag-split",
+    "title": "Can the hashtag be split into words?",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "DP, one line",
+    "statement": [
+      "A hashtag such as \"goodmorningchennai\" has no spaces. Can it be cut into words that are all in `known`? A word may be used more than once. An empty tag counts as yes."
+    ],
+    "tamil": "Hashtag-ஐ known-ல இருக்கிற வார்த்தைகளா மட்டும் வெட்ட முடியுமா?",
+    "examples": [
+      {
+        "input": "tag = \"teatime\", known = [\"tea\", \"team\", \"time\"]",
+        "output": "true",
+        "why": "tea + time"
+      },
+      {
+        "input": "tag = \"teamtime\", known = [\"tea\", \"mt\", \"ime\", \"time\"]",
+        "output": "true",
+        "why": "Every cut leaves a letter over"
+      }
+    ],
+    "limits": [
+      "Up to 5,000 letters",
+      "Up to 1,000 words of up to 20 letters"
+    ],
+    "fn": {
+      "python": "can_split",
+      "javascript": "canSplit"
+    },
+    "params": [
+      "tag",
+      "known"
+    ],
+    "tests": [
+      {
+        "args": [
+          "teatime",
+          [
+            "tea",
+            "team",
+            "time"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "teamtime",
+          [
+            "tea",
+            "mt",
+            "ime",
+            "time"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "",
+          [
+            "a"
+          ]
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          "a",
+          []
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          "aaaa",
+          [
+            "aa"
+          ]
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          "aaaaa",
+          [
+            "aa"
+          ]
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          "catsanddog",
+          [
+            "cats",
+            "dog",
+            "sand",
+            "and",
+            "cat"
+          ]
+        ],
+        "expected": true,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n × L)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n × L)",
+      "fine": [
+        "O(n²)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Which cuts can be reached?",
+      "ta": "எந்த இடம் வரைக்கும் வெட்ட முடியும்?"
+    },
+    "hints": [
+      {
+        "en": "Always taking the longest word fails. Can you find an example?",
+        "ta": "நீளமான வார்த்தையை எடுக்கிறது தோற்கும். உதாரணம்?"
+      },
+      {
+        "en": "Let ok[i] say whether the first i letters can be split.",
+        "ta": "ok[i]: முதல் i எழுத்து வெட்ட முடியுமா?"
+      },
+      {
+        "en": "ok[i] is true if ok[j] is true and the letters from j to i are a known word.",
+        "ta": "ok[j] சரி, j-ல இருந்து i வரை known word-னா ok[i] சரி."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How do you return one way to split it?",
+        "ta": "வெட்டின ஒரு வழியை எப்படி தருவீங்க?"
+      },
+      {
+        "en": "Why can the inner loop stop after 20 letters?",
+        "ta": "உள் loop 20 எழுத்துல ஏன் நிக்கலாம்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "The empty beginning can always be split.",
+        "For each end i, look back at starts j that are fine, at most the longest word away.",
+        "If the piece in between is known, i is fine too. The answer is the last one. L is the longest word."
+      ],
+      "ta": [
+        "காலி ஆரம்பம் எப்பவும் சரி.",
+        "ஒவ்வொரு i-க்கும், சரியான j-ஐ பின்னாடி தேடுங்க, நீளமான word வரைக்கும்.",
+        "நடுவுல இருக்கிறது known-னா i-ம் சரி. L = நீளமான word."
+      ]
+    },
+    "solution": {
+      "python": "def can_split(tag, known):\n    words = set(known)\n    longest = max(map(len, words), default=0)\n    ok = [True] + [False] * len(tag)\n    for i in range(1, len(tag) + 1):\n        for j in range(max(0, i - longest), i):\n            if ok[j] and tag[j:i] in words:\n                ok[i] = True\n                break\n    return ok[-1]\n",
+      "javascript": "function canSplit(tag, known) {\n  const words = new Set(known);\n  const longest = Math.max(0, ...known.map((w) => w.length));\n  const ok = [true];\n  for (let i = 1; i <= tag.length; i++) {\n    ok[i] = false;\n    for (let j = Math.max(0, i - longest); j < i && !ok[i]; j++) {\n      ok[i] = ok[j] && words.has(tag.slice(j, i));\n    }\n  }\n  return ok[tag.length];\n}\n"
+    }
+  },
+  {
+    "id": "fewest-notes",
+    "title": "Pay with the fewest notes",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "DP, one line",
+    "statement": [
+      "You have as many notes of each value in `notes` as you like. Return the fewest notes that add up to exactly `amount`, or -1 if it can't be done."
+    ],
+    "tamil": "amount-ஐ சரியா கொடுக்க குறைஞ்சது எத்தனை notes? முடியாதுன்னா -1.",
+    "examples": [
+      {
+        "input": "notes = [1, 6, 10], amount = 12",
+        "output": "2",
+        "why": "6 + 6. Taking the 10 first would need three"
+      }
+    ],
+    "limits": [
+      "amount is 0 to 10,000",
+      "Up to 20 values, each 1 or more"
+    ],
+    "fn": {
+      "python": "fewest_notes",
+      "javascript": "fewestNotes"
+    },
+    "params": [
+      "notes",
+      "amount"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            6,
+            10
+          ],
+          12
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            5
+          ],
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          [
+            2
+          ],
+          0
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            3,
+            5
+          ],
+          11
+        ],
+        "expected": 3,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            7,
+            4
+          ],
+          10
+        ],
+        "expected": -1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          50
+        ],
+        "expected": 50,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            10,
+            20,
+            50
+          ],
+          110
+        ],
+        "expected": 3,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(notes)",
+        "O(amount)",
+        "O(amount × notes)",
+        "O(notes^amount)"
+      ],
+      "best": "O(amount × notes)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(notes)",
+        "O(amount)",
+        "O(amount × notes)"
+      ],
+      "best": "O(amount)",
+      "fine": [
+        "O(amount × notes)"
+      ]
+    },
+    "pattern": {
+      "en": "Answers for smaller amounts first",
+      "ta": "சின்ன amount-க்கு முதல்ல விடை"
+    },
+    "hints": [
+      {
+        "en": "Taking the biggest note first can fail. Look at 12 with 1, 6, 10.",
+        "ta": "பெரிய note-ஐ முதல்ல எடுத்தா தோற்கலாம்: 12-க்கு 1, 6, 10."
+      },
+      {
+        "en": "If the last note is x, what is left to pay?",
+        "ta": "கடைசி note x-னா, மீதி எவ்வளவு?"
+      },
+      {
+        "en": "fewest[a] = 1 + the smallest fewest[a - x].",
+        "ta": "fewest[a] = 1 + சின்ன fewest[a - x]."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How would you count the ways to pay instead?",
+        "ta": "எத்தனை வழியில கொடுக்கலாம்னு எப்படி எண்ணுவீங்க?"
+      },
+      {
+        "en": "What if you have only one note of each value?",
+        "ta": "ஒவ்வொண்ணும் ஒரே ஒரு note இருந்தா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Nothing is needed for 0.",
+        "For each amount up to the goal, try every note as the last one and take the best of what is left, plus one.",
+        "An amount that no note reaches stays impossible."
+      ],
+      "ta": [
+        "0-க்கு 0 notes.",
+        "ஒவ்வொரு amount-க்கும், ஒவ்வொரு note-ஐயும் கடைசியா வெச்சு பாருங்க.",
+        "எந்த note-ம் சேராத amount முடியாததாவே இருக்கும்."
+      ]
+    },
+    "solution": {
+      "python": "def fewest_notes(notes, amount):\n    none = amount + 1\n    fewest = [0] + [none] * amount\n    for a in range(1, amount + 1):\n        for x in notes:\n            if x <= a:\n                fewest[a] = min(fewest[a], fewest[a - x] + 1)\n    return fewest[amount] if fewest[amount] < none else -1\n",
+      "javascript": "function fewestNotes(notes, amount) {\n  const fewest = [0];\n  for (let a = 1; a <= amount; a++) {\n    fewest[a] = Infinity;\n    for (const x of notes) {\n      if (x <= a) fewest[a] = Math.min(fewest[a], fewest[a - x] + 1);\n    }\n  }\n  return fewest[amount] === Infinity ? -1 : fewest[amount];\n}\n"
+    }
+  },
+  {
+    "id": "longest-rise",
+    "title": "The longest rise with gaps",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "DP, one line",
+    "statement": [
+      "Take some of the numbers in `scores`, in the order given, so that each is larger than the one before. Return the most numbers you can take."
+    ],
+    "tamil": "வரிசை மாறாம, ஒவ்வொண்ணும் முந்தினதை விட பெரிசா, அதிகபட்சம் எத்தனை எடுக்கலாம்?",
+    "examples": [
+      {
+        "input": "scores = [7, 2, 5, 4, 8, 1]",
+        "output": "3",
+        "why": "For example 2, 5, 8"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 scores"
+    ],
+    "fn": {
+      "python": "longest_rise",
+      "javascript": "longestRise"
+    },
+    "params": [
+      "scores"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            7,
+            2,
+            5,
+            4,
+            8,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            3,
+            3,
+            3
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            10,
+            1,
+            11,
+            2,
+            12,
+            3,
+            4
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            8,
+            4,
+            12,
+            2,
+            10,
+            6,
+            14
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n log n)",
+      "fine": [
+        "O(n²)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Smallest end for each length",
+      "ta": "ஒவ்வொரு நீளத்துக்கும் சின்ன முடிவு"
+    },
+    "hints": [
+      {
+        "en": "For each score: the longest rise that ends there. That gives O(n²).",
+        "ta": "ஒவ்வொரு score-லயும் முடியுற நீளம். அது O(n²)."
+      },
+      {
+        "en": "Of two rises of the same length, which one is more useful?",
+        "ta": "ஒரே நீளத்துல எது பயனுள்ளது?"
+      },
+      {
+        "en": "Keep the smallest end for each length. That list is sorted, so binary search finds the place of a new score.",
+        "ta": "ஒவ்வொரு நீளத்துக்கும் சின்ன முடிவை வைங்க. அது sorted, அதனால binary search."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Is the list of ends itself a rise from the scores?",
+        "ta": "அந்த ends list உண்மையான rise தானா?"
+      },
+      {
+        "en": "How would you return the numbers taken?",
+        "ta": "எடுத்த எண்களை எப்படி தருவீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "`ends[k]` is the smallest number that a rise of k + 1 numbers can end with.",
+        "A new score replaces the first end that is not smaller than it, or makes the list one longer.",
+        "The length of the list is the answer. The list itself need not be a real rise."
+      ],
+      "ta": [
+        "ends[k]: k + 1 நீளத்துக்கு சின்ன கடைசி எண்.",
+        "புது score, தன்னை விட சின்னதா இல்லாத முதல் end-ஐ மாத்தும், இல்ல list நீளும்.",
+        "List நீளம் தான் விடை. அந்த list உண்மையான rise-ஆ இருக்க வேண்டியதில்ல."
+      ]
+    },
+    "solution": {
+      "python": "from bisect import bisect_left\n\ndef longest_rise(scores):\n    ends = []\n    for score in scores:\n        i = bisect_left(ends, score)\n        ends[i:i + 1] = [score]\n    return len(ends)\n",
+      "javascript": "function longestRise(scores) {\n  const ends = [];\n  for (const score of scores) {\n    let low = 0, high = ends.length;\n    while (low < high) {\n      const mid = (low + high) >> 1;\n      if (ends[mid] < score) low = mid + 1;\n      else high = mid;\n    }\n    ends[low] = score;\n  }\n  return ends.length;\n}\n"
+    }
+  },
+  {
+    "id": "shared-versions",
+    "title": "What two versions have in common",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "DP, two lines",
+    "statement": [
+      "`before` and `after` are the lines of a file before and after an edit. A tool that shows changes keeps as many lines as it can: lines that are in both, in the same order. Return how many lines it can keep."
+    ],
+    "tamil": "ரெண்டு versions-லயும் அதே வரிசையில இருக்கிற lines அதிகபட்சம் எத்தனை?",
+    "examples": [
+      {
+        "input": "before = [\"a\", \"b\", \"c\", \"d\"], after = [\"a\", \"c\", \"x\", \"d\"]",
+        "output": "3",
+        "why": "Keep a, c and d"
+      }
+    ],
+    "limits": [
+      "Up to 2,000 lines each"
+    ],
+    "fn": {
+      "python": "lines_kept",
+      "javascript": "linesKept"
+    },
+    "params": [
+      "before",
+      "after"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          [
+            "a",
+            "c",
+            "x",
+            "d"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [],
+          [
+            "a"
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "a"
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "x",
+            "x",
+            "y"
+          ],
+          [
+            "x",
+            "y",
+            "x"
+          ]
+        ],
+        "expected": 2,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "p",
+            "q",
+            "r"
+          ],
+          [
+            "p",
+            "q",
+            "r"
+          ]
+        ],
+        "expected": 3,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n + m)",
+        "O(n log m)",
+        "O(n × m)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n × m)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(m)",
+        "O(n × m)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(m)",
+      "fine": [
+        "O(n × m)"
+      ]
+    },
+    "pattern": {
+      "en": "Table of two beginnings",
+      "ta": "ரெண்டு ஆரம்பங்களோட table"
+    },
+    "hints": [
+      {
+        "en": "Look only at the last line of each version. What are the choices?",
+        "ta": "ரெண்டோட கடைசி line மட்டும் பாருங்க. என்ன வழிகள்?"
+      },
+      {
+        "en": "If they are equal, keep it. If not, one of the two last lines is dropped.",
+        "ta": "சமம்னா வைங்க. இல்லன்னா ரெண்டுல ஒண்ணு போகும்."
+      },
+      {
+        "en": "Fill a table for the first i and first j lines. One row is enough.",
+        "ta": "முதல் i, முதல் j lines-க்கு table. ஒரு row போதும்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How do you print which lines were added and removed?",
+        "ta": "எது சேர்ந்தது, எது போனதுன்னு எப்படி காட்டுவீங்க?"
+      },
+      {
+        "en": "Most files change very little. How can you use that?",
+        "ta": "பெரும்பாலும் சின்ன மாற்றம் தான். அதை எப்படி use பண்ணலாம்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "`row[j]` is the answer for the lines read so far and the first j lines of `after`.",
+        "Equal lines: one more than the answer without both of them. Different lines: the better of leaving one out.",
+        "Only the row before is needed."
+      ],
+      "ta": [
+        "row[j]: இது வரை படிச்சதுக்கும் after-ன் முதல் j-க்கும் விடை.",
+        "சமம்னா ரெண்டும் இல்லாத விடை + 1. இல்லன்னா பெரியது.",
+        "முந்தின row மட்டும் போதும்."
+      ]
+    },
+    "solution": {
+      "python": "def lines_kept(before, after):\n    row = [0] * (len(after) + 1)\n    for line in before:\n        old, row = row, [0]\n        for j, other in enumerate(after):\n            row.append(old[j] + 1 if line == other else max(old[j + 1], row[j]))\n    return row[-1]\n",
+      "javascript": "function linesKept(before, after) {\n  let row = Array(after.length + 1).fill(0);\n  for (const line of before) {\n    const old = row;\n    row = [0];\n    after.forEach((other, j) => {\n      row.push(line === other ? old[j] + 1 : Math.max(old[j + 1], row[j]));\n    });\n  }\n  return row.at(-1);\n}\n"
+    }
+  },
+  {
+    "id": "rate-limit",
+    "title": "Which calls get through?",
+    "about": "AI engineer",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Sliding window",
+    "statement": [
+      "Your AI service lets each user make at most `limit` calls in any `seconds` seconds. `calls` holds [time, user] in order of time. A call at time t gets through if fewer than `limit` calls of that user got through at times later than t - seconds. A refused call doesn't count. Return true or false for each call."
+    ],
+    "tamil": "ஒவ்வொரு user-க்கும் seconds-க்குள்ள limit calls. எந்த call போகும், எது மறுக்கப்படும்?",
+    "examples": [
+      {
+        "input": "calls = [[0, \"asha\"], [2, \"asha\"], [3, \"asha\"], [3, \"ravi\"], [10, \"asha\"]], limit = 2, seconds = 10",
+        "output": "[true, true, false, true, true]",
+        "why": "At 3, asha already has two; at 10, the call at 0 is out of the window"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 calls",
+      "limit and seconds are 1 or more"
+    ],
+    "fn": {
+      "python": "allowed_calls",
+      "javascript": "allowedCalls"
+    },
+    "params": [
+      "calls",
+      "limit",
+      "seconds"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              "asha"
+            ],
+            [
+              2,
+              "asha"
+            ],
+            [
+              3,
+              "asha"
+            ],
+            [
+              3,
+              "ravi"
+            ],
+            [
+              10,
+              "asha"
+            ]
+          ],
+          2,
+          10
+        ],
+        "expected": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "args": [
+          [],
+          1,
+          1
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "a"
+            ],
+            [
+              1,
+              "a"
+            ]
+          ],
+          1,
+          5
+        ],
+        "expected": [
+          true,
+          false
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              "a"
+            ],
+            [
+              4,
+              "a"
+            ],
+            [
+              5,
+              "a"
+            ]
+          ],
+          1,
+          5
+        ],
+        "expected": [
+          true,
+          false,
+          true
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              "a"
+            ],
+            [
+              1,
+              "a"
+            ],
+            [
+              5,
+              "a"
+            ],
+            [
+              6,
+              "a"
+            ]
+          ],
+          1,
+          5
+        ],
+        "expected": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              "a"
+            ],
+            [
+              0,
+              "b"
+            ],
+            [
+              0,
+              "c"
+            ]
+          ],
+          1,
+          60
+        ],
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n × limit)",
+        "O(n²)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n × limit)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "A queue of times for each user",
+      "ta": "ஒவ்வொரு user-க்கும் நேரங்களோட queue"
+    },
+    "hints": [
+      {
+        "en": "What do you have to remember for each user?",
+        "ta": "ஒவ்வொரு user-க்கும் என்ன நினைவு வைக்கணும்?"
+      },
+      {
+        "en": "The times of the calls that got through, oldest first.",
+        "ta": "போன calls-ன் நேரங்கள், பழையது முதல்ல."
+      },
+      {
+        "en": "Drop times that are too old, then compare the size with the limit.",
+        "ta": "ரொம்ப பழையதை எடுங்க, அப்புறம் அளவை limit-ஓட ஒப்பிடுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Three servers share the limit. Where do the times live?",
+        "ta": "3 servers-க்கு ஒரே limit. நேரங்களை எங்க வைப்பீங்க?"
+      },
+      {
+        "en": "How would you limit tokens and not calls?",
+        "ta": "Calls இல்லாம tokens-ஐ limit பண்ணணும்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Keep a queue of accepted times per user.",
+        "For a new call, remove times that are `seconds` or more in the past.",
+        "If there is room, accept it and add its time. Every time enters and leaves once, so the work is linear."
+      ],
+      "ta": [
+        "ஒவ்வொரு user-க்கும் accept ஆன நேரங்கள் queue.",
+        "seconds தாண்டினதை எடுங்க.",
+        "இடம் இருந்தா accept பண்ணி சேருங்க. ஒவ்வொரு நேரமும் ஒரு தடவை வந்து போகும்: O(n)."
+      ]
+    },
+    "solution": {
+      "python": "from collections import defaultdict, deque\n\ndef allowed_calls(calls, limit, seconds):\n    accepted = defaultdict(deque)\n    result = []\n    for time, user in calls:\n        times = accepted[user]\n        while times and times[0] <= time - seconds:\n            times.popleft()\n        result.append(len(times) < limit)\n        if result[-1]:\n            times.append(time)\n    return result\n",
+      "javascript": "function allowedCalls(calls, limit, seconds) {\n  const accepted = new Map();\n  return calls.map(([time, user]) => {\n    if (!accepted.has(user)) accepted.set(user, { times: [], first: 0 });\n    const mine = accepted.get(user);\n    while (mine.times[mine.first] <= time - seconds) mine.first++;\n    const fine = mine.times.length - mine.first < limit;\n    if (fine) mine.times.push(time);\n    return fine;\n  });\n}\n"
+    }
+  },
+  {
+    "id": "token-merges",
+    "title": "How a tokenizer joins letters",
+    "about": "AI engineer",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Strings",
+    "statement": [
+      "Many models split text into tokens like this. Start with single letters. `merges` lists pairs of tokens, best first. As long as some pair of neighbours is in the list, pick the pair that stands earliest in the list and join it everywhere in the word, from left to right. Return the tokens."
+    ],
+    "tamil": "எழுத்துக்கள்ல ஆரம்பிச்சு, list-ல முதல்ல இருக்கிற ஜோடியை சேர்த்துக்கிட்டே போகணும். கடைசி tokens என்ன?",
+    "examples": [
+      {
+        "input": "word = \"lower\", merges = [[\"l\", \"o\"], [\"lo\", \"w\"], [\"r\", \"s\"]]",
+        "output": "[\"low\", \"e\", \"r\"]",
+        "why": "l+o, then lo+w"
+      },
+      {
+        "input": "word = \"abc\", merges = []",
+        "output": "[\"a\", \"b\", \"c\"]",
+        "why": "No pair is listed"
+      }
+    ],
+    "limits": [
+      "The word has up to 1,000 letters",
+      "Up to 50,000 merges, all different"
+    ],
+    "fn": {
+      "python": "tokens_of",
+      "javascript": "tokensOf"
+    },
+    "params": [
+      "word",
+      "merges"
+    ],
+    "tests": [
+      {
+        "args": [
+          "lower",
+          [
+            [
+              "l",
+              "o"
+            ],
+            [
+              "lo",
+              "w"
+            ],
+            [
+              "r",
+              "s"
+            ]
+          ]
+        ],
+        "expected": [
+          "low",
+          "e",
+          "r"
+        ]
+      },
+      {
+        "args": [
+          "abc",
+          []
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      {
+        "args": [
+          "",
+          [
+            [
+              "a",
+              "b"
+            ]
+          ]
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          "aaa",
+          [
+            [
+              "a",
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          "aa",
+          "a"
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          "abab",
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "ab",
+              "ab"
+            ]
+          ]
+        ],
+        "expected": [
+          "abab"
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          "bcab",
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "b",
+              "c"
+            ]
+          ]
+        ],
+        "expected": [
+          "bc",
+          "ab"
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          "abc",
+          [
+            [
+              "b",
+              "c"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ]
+        ],
+        "expected": [
+          "a",
+          "bc"
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(n² × merges)"
+      ],
+      "best": "O(n²)",
+      "fine": [
+        "O(n log n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(n + merges)",
+        "O(n × merges)"
+      ],
+      "best": "O(n + merges)"
+    },
+    "pattern": {
+      "en": "Best pair first, again and again",
+      "ta": "சிறந்த ஜோடி முதல்ல, திரும்ப திரும்ப"
+    },
+    "hints": [
+      {
+        "en": "Give every pair its place in the list, so you can look it up at once.",
+        "ta": "ஒவ்வொரு ஜோடிக்கும் list-ல இடம் எண் கொடுங்க."
+      },
+      {
+        "en": "In each round, find the neighbours with the smallest number.",
+        "ta": "ஒவ்வொரு round-லயும் சின்ன எண் உள்ள ஜோடியை தேடுங்க."
+      },
+      {
+        "en": "Join that pair everywhere, going left to right. In 'aaa' only the first two join.",
+        "ta": "அதை எல்லா இடத்துலயும் இடமிருந்து சேருங்க. 'aaa'-ல முதல் ரெண்டு மட்டும் சேரும்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How does this make a rare name cost more tokens?",
+        "ta": "அரிதான பேருக்கு ஏன் அதிக tokens ஆகுது?"
+      },
+      {
+        "en": "Which structure would avoid looking at all pairs each round?",
+        "ta": "ஒவ்வொரு round-லயும் எல்லா ஜோடியையும் பாக்காம இருக்க எது உதவும்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Put each pair in a map with its place in the list.",
+        "Repeat: look at all neighbours, and take the listed pair with the smallest place.",
+        "Join it everywhere and go on until no neighbours are listed. Each round makes the list shorter, so there are fewer than n rounds."
+      ],
+      "ta": [
+        "ஒவ்வொரு ஜோடியையும் இட எண்ணோட map-ல வைங்க.",
+        "பக்கத்து ஜோடிகள்ல சின்ன எண் உள்ளதை எடுங்க.",
+        "எல்லா இடத்துலயும் சேருங்க. ஒவ்வொரு round-லயும் list குறையும், அதனால n-க்கு குறைவான rounds."
+      ]
+    },
+    "solution": {
+      "python": "def tokens_of(word, merges):\n    place = {tuple(pair): i for i, pair in enumerate(merges)}\n    tokens = list(word)\n    while True:\n        listed = [pair for pair in zip(tokens, tokens[1:]) if pair in place]\n        if not listed:\n            return tokens\n        best = min(listed, key=place.get)\n        joined = []\n        i = 0\n        while i < len(tokens):\n            if tuple(tokens[i:i + 2]) == best:\n                joined.append(best[0] + best[1])\n                i += 2\n            else:\n                joined.append(tokens[i])\n                i += 1\n        tokens = joined\n",
+      "javascript": "function tokensOf(word, merges) {\n  const place = new Map(merges.map(([a, b], i) => [a + \" \" + b, i]));\n  let tokens = [...word];\n  while (true) {\n    let best = Infinity;\n    for (let i = 0; i + 1 < tokens.length; i++) {\n      best = Math.min(best, place.get(tokens[i] + \" \" + tokens[i + 1]) ?? Infinity);\n    }\n    if (best === Infinity) return tokens;\n    const [a, b] = merges[best], joined = [];\n    for (let i = 0; i < tokens.length; i++) {\n      if (tokens[i] === a && tokens[i + 1] === b) {\n        joined.push(a + b);\n        i++;\n      } else joined.push(tokens[i]);\n    }\n    tokens = joined;\n  }\n}\n"
+    }
+  },
+  {
+    "id": "spiral-read",
+    "title": "Read the table in a spiral",
+    "about": "Core coding",
+    "level": "Medium",
+    "minutes": 25,
+    "group": "Matrix",
+    "statement": [
+      "Read the table from the top left corner: along the first row, down the last column, back along the last row, up the first column, and so on inwards. Return the numbers in that order."
+    ],
+    "tamil": "Table-ஐ வெளியில இருந்து உள்ள சுருள் மாதிரி படிக்கணும்.",
+    "examples": [
+      {
+        "input": "table = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+        "output": "[1, 2, 3, 6, 9, 8, 7, 4, 5]",
+        "why": "Around the edge, then 5"
+      }
+    ],
+    "limits": [
+      "Up to 1,000 rows and 1,000 columns",
+      "At least one number"
+    ],
+    "fn": {
+      "python": "spiral",
+      "javascript": "spiral"
+    },
+    "params": [
+      "table"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          6,
+          9,
+          8,
+          7,
+          4,
+          5
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          7
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          4,
+          6,
+          5,
+          3
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              5,
+              6,
+              7,
+              8
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          8,
+          7,
+          6,
+          5
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              5,
+              6,
+              7,
+              8
+            ],
+            [
+              9,
+              10,
+              11,
+              12
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          8,
+          12,
+          11,
+          10,
+          9,
+          5,
+          6,
+          7
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(rows + cols)",
+        "O(rows × cols)",
+        "O((rows × cols)²)"
+      ],
+      "best": "O(rows × cols)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(rows + cols)",
+        "O(rows × cols)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(rows × cols)"
+      ]
+    },
+    "pattern": {
+      "en": "Four borders that close in",
+      "ta": "உள்ள நகரும் நாலு எல்லைகள்"
+    },
+    "hints": [
+      {
+        "en": "Which numbers mark the part you haven't read yet?",
+        "ta": "இன்னும் படிக்காத பகுதியை எந்த எண்கள் காட்டும்?"
+      },
+      {
+        "en": "Keep four borders: top, bottom, left and right. Move one in after each side.",
+        "ta": "நாலு எல்லை: top, bottom, left, right. ஒவ்வொரு பக்கமும் படிச்சதும் ஒண்ணு நகரும்."
+      },
+      {
+        "en": "Before the way back and the way up, check that a row or a column is left.",
+        "ta": "திரும்பி வர்றதுக்கு முன்னாடி row, column மீதி இருக்கான்னு பாருங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Which table breaks the code if you forget that check?",
+        "ta": "அந்த check இல்லன்னா எந்த table-ல தப்பாகும்?"
+      },
+      {
+        "en": "How would you fill an empty table in a spiral?",
+        "ta": "காலி table-ஐ சுருளா எப்படி நிரப்புவீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Read the top row and move the top border down; read the right column and move the right border in.",
+        "If rows are left, read the bottom one backwards. If columns are left, read the left one upwards.",
+        "Go on while the borders haven't crossed."
+      ],
+      "ta": [
+        "மேல் row படிச்சு top-ஐ இறக்குங்க. வலது column படிச்சு right-ஐ உள்ள நகர்த்துங்க.",
+        "Row மீதி இருந்தா கீழ் row-ஐ திரும்பி, column இருந்தா இடது column-ஐ மேல படிங்க.",
+        "எல்லைகள் தாண்டுற வரை தொடருங்க."
+      ]
+    },
+    "solution": {
+      "python": "def spiral(table):\n    top, bottom = 0, len(table) - 1\n    left, right = 0, len(table[0]) - 1\n    read = []\n    while top <= bottom and left <= right:\n        read += [table[top][c] for c in range(left, right + 1)]\n        top += 1\n        read += [table[r][right] for r in range(top, bottom + 1)]\n        right -= 1\n        if top <= bottom:\n            read += [table[bottom][c] for c in range(right, left - 1, -1)]\n            bottom -= 1\n        if left <= right:\n            read += [table[r][left] for r in range(bottom, top - 1, -1)]\n            left += 1\n    return read\n",
+      "javascript": "function spiral(table) {\n  let top = 0, bottom = table.length - 1, left = 0, right = table[0].length - 1;\n  const read = [];\n  while (top <= bottom && left <= right) {\n    for (let c = left; c <= right; c++) read.push(table[top][c]);\n    top++;\n    for (let r = top; r <= bottom; r++) read.push(table[r][right]);\n    right--;\n    if (top <= bottom) {\n      for (let c = right; c >= left; c--) read.push(table[bottom][c]);\n      bottom--;\n    }\n    if (left <= right) {\n      for (let r = bottom; r >= top; r--) read.push(table[r][left]);\n      left++;\n    }\n  }\n  return read;\n}\n"
+    }
   }
 ]
