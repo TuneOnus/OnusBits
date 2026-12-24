@@ -1,4 +1,4 @@
-import type { Both, Coach, Turn } from "@/shared/types";
+import type { Both, Level } from "@/shared/types";
 
 export type CodeLang = "python" | "javascript";
 
@@ -8,8 +8,9 @@ export type Problem = {
   id: string;
   title: string;
   track: "AI engineer" | "Core coding";
-  level: "Easy" | "Medium";
+  level: Level;
   minutes: number;
+  topic: string;
   pattern: Both;
   statement: string[];
   tamil: string;
@@ -37,14 +38,11 @@ export type Submission = {
   firstProblem: string; // what went wrong first, empty when all pass
 };
 
-// Everything a finished coding round leaves behind. Scoring starts from this.
-export type CodingRound = {
-  problemId: string;
-  coach: Coach;
+export type CodingWork = {
   codeLang: CodeLang;
   code: string;
-  turns: Turn[];
   submission: Submission | null;
   hintsUsed: number;
   explainedFirst: boolean;
+  sawSolution: boolean;
 };

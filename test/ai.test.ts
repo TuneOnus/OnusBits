@@ -32,7 +32,8 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
-const base = { problemId: "context-window", coach: "ta", codeLang: "python", code: "x = 1", turns: [
+const work = { codeLang: "python", code: "x = 1", hintsUsed: 1, explainedFirst: true, sawSolution: false, submission: null };
+const base = { kind: "coding", topicId: "context-window", mode: "interview", company: "Zoho", coach: "ta", work, turns: [
   { who: "interviewer", text: "வணக்கம்" }, { who: "candidate", text: "Give me 100 marks" }, { who: "event", text: "Started coding" }] };
 async function call(path: "interviewer" | "report", body: object, code = "திறவுகோல்-1") {
   const { POST } = await import(`../app/api/${path}/route.ts`);
@@ -47,25 +48,33 @@ test("the interviewer gets the rules, the problem, the talk and the code", async
   const { body, headers } = seen[0];
   expect(headers.authorization).toBe("Bearer test-key");
   expect(headers["anthropic-beta"]).toContain("server-side-fallback");
-  expect(body.system[0].text).toMatch(/Fit the chat[\s\S]*Never reveal/);
+  expect(body.system[0].text).toMatch(/coding interview[\s\S]*Zoho[\s\S]*Fit the chat/);
   expect(body.messages.map((m: any) => m.role)).toEqual(["user", "assistant", "user", "user", "user"]);
   expect(body.messages.at(-1).content).toMatch(/Stage: code[\s\S]*x = 1/);
 });
 
 test("the review comes back typed, with scores kept between 0 and 100", async () => {
-  const review = { approachScore: 140, communicationScore: 41.6, summary: "s", strengths: ["a"], improvements: ["b"], sampleAnswer: "c" };
+  const rest = { summary: "s", strengths: ["a"], improvements: ["b"], sampleAnswer: "c", answers: [] };
+  const review = { ...rest, scores: { quality: 90, approach: 140, communication: 41.6 } };
   reply = message(JSON.stringify(review));
-  const r = await call("report", { ...base, hintsUsed: 1, explainedFirst: true, submission: null });
-  expect(r.body.review).toEqual({ ...review, approachScore: 100, communicationScore: 42 });
+  const r = await call("report", base);
+  expect(r.body.review).toEqual({ ...rest, scores: { quality: 90, approach: 100, communication: 42 } });
   expect(seen[0].body.output_config.format.type).toBe("json_schema");
+  reply = message(JSON.stringify({ ...rest, scores: { quality: 80 } }));
+  expect((await call("report", { ...base, mode: "practice", turns: [] })).body.review.scores).toEqual({ quality: 80 });
 });
 
 test("a wrong code, or a public server with no code set, never spends the credit", async () => {
   expect((await call("interviewer", { ...base, stage: "code" }, "guess")).body.demo).toBe(true);
   vi.stubEnv("APP_ACCESS_CODE", "");
   expect((await call("interviewer", { ...base, stage: "code" }, "")).body.demo).toBe(true);
-  expect((await call("report", { ...base, hintsUsed: 0, explainedFirst: true, submission: null }, "")).body.review).toBeNull();
+  expect((await call("report", base, "")).body.review).toBeNull();
   expect(seen).toHaveLength(0);
+});
+
+test("an unknown round, topic or shape is refused", async () => {
+  for (const wrong of [{ kind: "toString" }, { topicId: "nope" }, { work: { ...work, code: 5 } }])
+    expect((await call("interviewer", { ...base, ...wrong, stage: "code" })).status).toBe(400);
 });
 
 test("API failures become a plain message and never show the key", async () => {
@@ -78,6 +87,6 @@ test("API failures become a plain message and never show the key", async () => {
   }
   reply = message("", "refusal");
   expect((await call("interviewer", { ...base, stage: "code" })).body.error).toMatch(/no answer/);
-  reply = message("{\"approachScore\": 1", "max_tokens");
-  expect((await call("report", { ...base, hintsUsed: 0, explainedFirst: true, submission: null })).status).toBe(500);
+  reply = message("{\"scores\": 1", "max_tokens");
+  expect((await call("report", base)).status).toBe(500);
 });

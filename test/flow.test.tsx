@@ -4,9 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { EditorView } from "@codemirror/view";
 import { POST as interviewer } from "../app/api/interviewer/route";
 import { POST as report } from "../app/api/report/route";
-import { Interview } from "../app/interview/[id]/Interview";
-import { getProblem } from "../features/coding/server";
-import { ReportView } from "../features/score";
+import { Room } from "../app/[mode]/[kind]/[id]/Room";
+import { Report } from "../app/report/[id]/Report";
+import { getProblem } from "../features/coding/problems";
+import { getHistory } from "../features/progress";
 import { BrowserWorker } from "./browser-worker";
 
 const push = vi.hoisted(() => vi.fn());
@@ -50,8 +51,8 @@ const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("butto
 const editor = () => EditorView.findFromDOM(document.querySelector(".cm-editor")!)!;
 
 test("a whole interview by voice, in Tamil: explain, code, submit, discuss, score", async () => {
-  render(<Interview id={p.id} />);
-  fireEvent.click(screen.getByLabelText("தமிழ்"));
+  render(<Room kind="coding" mode="interview" id={p.id} />);
+  fireEvent.click(await screen.findByLabelText("தமிழ்"));
   expect(editor().state.readOnly).toBe(true);
   click("Start interview");
   await screen.findByText(/வணக்கம்/);
@@ -87,19 +88,34 @@ test("a whole interview by voice, in Tamil: explain, code, submit, discuss, scor
   const id = push.mock.calls[0][0].split("/").pop();
   cleanup();
 
-  render(<ReportView id={id} />);
-  await screen.findByText("This is a demo score, from your tests and complexity only.");
+  render(<Report id={id} />);
+  await screen.findByText("This is a demo score, from the parts the app can check by itself.");
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("97 out of 100");
-  expect(screen.getAllByText("Needs AI")).toHaveLength(2);
+  expect(screen.getAllByText("Needs AI")).toHaveLength(3);
   expect(screen.getByText(/Pattern: Sliding window/)).toBeTruthy();
   expect(within(screen.getByRole("main")).getByText(/எல்லா count-ம் positive/)).toBeTruthy();
+});
+
+test("practice: the editor opens at once, and opening the solution costs points and isn't a solve", async () => {
+  render(<Room kind="coding" mode="practice" id={p.id} />);
+  await screen.findByText("Before you start");
+  click("Start practice");
+  await waitFor(() => expect(editor().state.readOnly).toBe(false));
+  click(/Show the solution/);
+  expect(screen.getByText(/Pattern: Sliding window/)).toBeTruthy();
+  click("Finish");
+  const id = push.mock.calls[0][0].split("/").pop();
+  cleanup();
+  render(<Report id={id} />);
+  await screen.findByText("solution opened: −50 points");
+  expect(getHistory()[0]).toMatchObject({ topicId: p.id, mode: "practice", level: "Medium", solved: false, score: 0 });
 });
 
 test("typing works when the browser can't listen or speak", async () => {
   delete (window as any).webkitSpeechRecognition;
   (window.speechSynthesis as any).getVoices = () => [];
-  render(<Interview id={p.id} />);
-  expect(screen.getByText(/can't turn speech into text/)).toBeTruthy();
+  render(<Room kind="coding" mode="interview" id={p.id} />);
+  expect(await screen.findByText(/can't turn speech into text/)).toBeTruthy();
   expect(screen.getByText(/no English voice/)).toBeTruthy();
   click("Start interview");
   await screen.findByText(/Hello, welcome/);
@@ -113,7 +129,8 @@ test("typing works when the browser can't listen or speak", async () => {
 test("when the server fails, the page says so and can try again", async () => {
   const real = globalThis.fetch;
   vi.stubGlobal("fetch", async () => Response.json({ error: "The AI service is busy." }, { status: 503 }));
-  render(<Interview id={p.id} />);
+  render(<Room kind="coding" mode="interview" id={p.id} />);
+  await screen.findByText("Before you start");
   click("Start interview");
   await screen.findByText(/The AI service is busy/);
   vi.stubGlobal("fetch", real);

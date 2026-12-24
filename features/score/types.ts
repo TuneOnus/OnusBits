@@ -1,17 +1,9 @@
-import type { CodingRound } from "@/features/coding";
+import type { Review } from "@/features/interviewer";
+import type { Finished } from "@/shared/types";
 
-export type AiReview = {
-  approachScore: number;
-  communicationScore: number;
-  summary: string;
-  strengths: string[];
-  improvements: string[];
-  sampleAnswer: string;
-};
-
-export type Report = CodingRound & {
+export type Report = Finished<any> & {
   id: string;
   at: string;
-  review: AiReview | null;
+  review: Review | null;
   reviewState: "pending" | "done" | "none"; // none = demo, there is no AI to review it
 };

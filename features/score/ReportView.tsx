@@ -1,76 +1,83 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getProblem, POINTS_PER_HINT, problems } from "@/features/coding";
+import type { Review } from "@/features/interviewer";
+import { getHistory, pickNext, roomPath } from "@/features/progress";
 import { api, ApiError } from "@/shared/api";
 import { Header } from "@/shared/Header";
-import type { Coach } from "@/shared/types";
+import type { RoundInfo } from "@/shared/types";
 import { getReport, saveReport } from "./reports";
 import { overall, scoreParts } from "./score";
-import type { AiReview, Report } from "./types";
+import type { Report } from "./types";
 
-export function ReportView({ id }: { id: string }) {
+export function ReportView({ id, rounds }: { id: string; rounds: Record<string, RoundInfo<any>> }) {
   const [report, setReport] = useState<Report | null | undefined>(undefined);
   const [error, setError] = useState("");
-  const [lang, setLang] = useState<Coach>("en");
   const asked = useRef(false);
 
   const review = useCallback(async (r: Report) => {
     setError("");
     try {
-      const { problemId, coach, codeLang, code, turns, hintsUsed, explainedFirst, submission } = r;
-      const { review } = await api<{ review: AiReview | null }>("/api/report", {
-        problemId, coach, codeLang, code, turns, hintsUsed, explainedFirst, submission,
-      });
+      const { kind, topicId, coach, company, mode, turns, work } = r;
+      const { review } = await api<{ review: Review | null }>("/api/report", { kind, topicId, coach, company, mode, turns, work });
       const next: Report = { ...r, review, reviewState: review ? "done" : "none" };
-      saveReport(next);
+      saveReport(rounds[r.kind], next);
       setReport(next);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The review didn't load.");
     }
-  }, []);
+  }, [rounds]);
 
   useEffect(() => {
     if (asked.current) return;
     asked.current = true;
     const r = getReport(id) ?? null;
     setReport(r);
-    if (r) setLang(r.coach);
     if (r?.reviewState === "pending") void review(r);
   }, [id, review]);
 
   if (report === undefined) return <Header />;
-  const p = report && getProblem(report.problemId);
-  if (!report || !p)
+  const info = report && rounds[report.kind];
+  if (!report || !info)
     return (
       <>
         <Header />
-        <main className="home">
+        <main className="page">
           <h1>This report isn't in this browser</h1>
-          <p>Reports are kept only on the device where you did the interview.</p>
-          <Link className="button main" href="/">Choose a problem</Link>
+          <p>Reports are kept only on the device where you did the round. The oldest are removed after 60.</p>
+          <Link className="button main" href="/interview">Choose a round</Link>
         </main>
       </>
     );
 
-  const { submission: s, review: r } = report;
+  const r = report.review;
   const waiting = report.reviewState === "pending" && !error;
-  const next = problems[(problems.indexOf(p) + 1) % problems.length];
+  const score = overall(info, report);
+  const minus = info.minus?.(report.work);
+  const next = info.topics.length > 1 ? pickNext(report.kind, info.topics, getHistory(), report.topicId) : null;
 
   return (
     <>
       <Header />
-      <main className="report">
+      <main className="page report">
         <section className="score">
           <div>
-            <p className="muted">{p.title}</p>
-            <h1>{waiting ? "Reading your interview…" : <><span className="number">{overall(p, report)}</span> out of 100</>}</h1>
-            {report.reviewState === "none" && <p>This is a demo score, from your tests and complexity only.</p>}
+            <p className="muted">{info.name}: {report.title}</p>
+            <h1>
+              {waiting ? "Reading your work…" : score === null ? "Not scored" : <><span className="number">{score}</span> out of 100</>}
+            </h1>
+            {report.reviewState === "none" && (
+              <p>
+                {score === null
+                  ? "Only the AI can score this kind of round, and it is off. Compare your answers with the points below."
+                  : "This is a demo score, from the parts the app can check by itself."}
+              </p>
+            )}
             {error && <p role="alert" className="bad">{error} <button className="link" onClick={() => review(report)}>Try again</button></p>}
-            {report.hintsUsed > 0 && <p className="muted">{report.hintsUsed} {report.hintsUsed === 1 ? "hint" : "hints"} used: −{report.hintsUsed * POINTS_PER_HINT} points</p>}
+            {!!minus?.points && <p className="muted">{minus.why}: −{minus.points} points</p>}
           </div>
           <dl className="parts">
-            {scoreParts(p, report).map((x) => (
+            {scoreParts(info, report).map((x) => (
               <div key={x.key}>
                 <dt>{x.label}</dt>
                 <dd>
@@ -82,25 +89,6 @@ export function ReportView({ id }: { id: string }) {
           </dl>
         </section>
 
-        <section>
-          <h2>Your code</h2>
-          {s ? (
-            <>
-              <p>
-                <strong className={s.passed === s.total ? "good" : "bad"}>{s.passed} of {s.total} tests passed.</strong>{" "}
-                {s.firstProblem && <span>{s.firstProblem}</span>}
-              </p>
-              <p>
-                You said {s.time} time and {s.space} extra memory. The target is {p.time.best} and {p.space.best}
-                {(p.time.fine || p.space.fine) && `, and ${[...(p.time.fine ?? []).map((x) => `${x} time`), ...(p.space.fine ?? []).map((x) => `${x} memory`)].join(" or ")} is acceptable`}.
-              </p>
-            </>
-          ) : (
-            <p>You finished without submitting, so the code and complexity count as 0.</p>
-          )}
-          <details><summary>Show what you wrote</summary><pre>{report.code}</pre></details>
-        </section>
-
         {r && (
           <section lang={report.coach}>
             <h2 lang="en">Feedback</h2>
@@ -110,35 +98,40 @@ export function ReportView({ id }: { id: string }) {
             <h3 lang="en">Do this next time</h3>
             <ul>{r.improvements.map((x) => <li key={x}>{x}</li>)}</ul>
             <h3 lang="en">How a strong candidate would say it</h3>
-            <p className="sample">{r.sampleAnswer}</p>
+            <p>{r.sampleAnswer}</p>
+          </section>
+        )}
+        {!!r?.answers.length && (
+          <section lang={report.coach}>
+            <h2 lang="en">Answer by answer</h2>
+            {r.answers.map((a) => (
+              <details key={a.question}>
+                <summary>{a.question}</summary>
+                <p>{a.feedback}</p>
+                <p><strong lang="en">A stronger answer:</strong> {a.better}</p>
+              </details>
+            ))}
           </section>
         )}
 
-        <section>
-          <div className="bar">
-            <h2>How it works</h2>
-            <button className="quiet" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
-            <button className="quiet" aria-pressed={lang === "ta"} onClick={() => setLang("ta")} lang="ta">தமிழ்</button>
-          </div>
-          <p lang={lang}><strong>Pattern: {p.pattern[lang]}</strong></p>
-          <ol lang={lang}>{p.explain[lang].map((x) => <li key={x}>{x}</li>)}</ol>
-          <details><summary>Show a full solution</summary><pre>{p.solution[report.codeLang]}</pre></details>
-        </section>
+        <info.Details topicId={report.topicId} work={report.work} coach={report.coach} />
 
-        <section>
-          <details>
-            <summary>Everything that was said</summary>
-            <ol className="script">
-              {report.turns.map((t, i) => (
-                <li key={i}><strong>{t.who === "interviewer" ? "Interviewer" : t.who === "candidate" ? "You" : "App"}:</strong> {t.text}</li>
-              ))}
-            </ol>
-          </details>
-        </section>
+        {report.turns.length > 0 && (
+          <section>
+            <details>
+              <summary>Everything that was said</summary>
+              <ol className="script">
+                {report.turns.map((t, i) => (
+                  <li key={i}><strong>{t.who === "interviewer" ? "Interviewer" : t.who === "candidate" ? "You" : "App"}:</strong> {t.text}</li>
+                ))}
+              </ol>
+            </details>
+          </section>
+        )}
 
         <div className="bar">
-          <Link className="button main" href={`/interview/${next.id}`}>Next: {next.title}</Link>
-          <Link className="button quiet" href={`/interview/${p.id}`}>Try this one again</Link>
+          {next && <Link className="button main" href={roomPath(report.mode, report.kind, next.id)}>Next at your level: {next.title}</Link>}
+          <Link className="button quiet" href={roomPath(report.mode, report.kind, report.topicId)}>Do this one again</Link>
         </div>
       </main>
     </>

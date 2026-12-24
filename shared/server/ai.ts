@@ -2,9 +2,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
 import { ai } from "@/config/ai";
-import type { Coach, Turn } from "../types";
+import type { Turn } from "../types";
 
-// The only file that knows which AI company answers. Every kind of round goes through `say` and `judge`.
+// The only file that knows which AI company answers. Everything goes through `say` and `judge`.
 
 let client: Anthropic | undefined;
 const claude = () => (client ??= new Anthropic({ timeout: 60_000, maxRetries: 1 }));
@@ -14,14 +14,9 @@ const fallback = ai.model.includes("haiku")
   ? {}
   : { betas: ["server-side-fallback-2026-07-01" as const], fallbacks: "default" as const };
 
-export const language = (coach: Coach) =>
-  coach === "ta"
-    ? "Speak simple everyday spoken Tamil in Tamil script, the way a friendly senior engineer in Chennai talks. Keep technical words in English letters (array, hash map, time complexity). The candidate may answer in Tamil, English or a mix."
-    : "Speak simple, clear English suited to an Indian engineer. The candidate may mix in Tamil.";
-
 function toMessages(turns: Turn[]): Anthropic.Beta.BetaMessageParam[] {
   const messages: Anthropic.Beta.BetaMessageParam[] = [
-    { role: "user", content: "<event>The candidate joined the interview and can see the problem.</event>" },
+    { role: "user", content: "<event>The candidate joined the interview and can see the screen.</event>" },
   ];
   for (const t of turns)
     messages.push(

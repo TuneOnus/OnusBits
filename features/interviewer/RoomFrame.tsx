@@ -1,0 +1,55 @@
+"use client";
+import { type ReactNode, useState } from "react";
+import { Header } from "@/shared/Header";
+import { Lobby } from "./Lobby";
+import { TalkPane } from "./TalkPane";
+import type { Interview } from "./useInterview";
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+type Pane = { label: string; className: string; body: ReactNode };
+
+/** The room around every round: header, clock, the round's own panes and the interviewer beside them. */
+export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, busy = false }: {
+  iv: Interview;
+  steps: [string, string][];
+  minutes: number;
+  panes: Pane[];
+  onStart: () => void;
+  setup?: ReactNode;
+  busy?: boolean;
+}) {
+  const [tab, setTab] = useState(0);
+  const talk: Pane = {
+    label: iv.live ? "Interviewer" : "Start",
+    className: "talk",
+    body: iv.live ? <TalkPane iv={iv} /> : <Lobby iv={iv} onStart={onStart}>{setup}</Lobby>,
+  };
+  const all = iv.live && iv.mode === "practice" ? panes : [...panes, talk];
+  const open = Math.min(tab, all.length - 1);
+  return (
+    <div className="room">
+      <Header>
+        {iv.live && (
+          <>
+            <ol className="steps">
+              {iv.mode === "interview" && steps.map(([key, label]) => (
+                <li key={key} aria-current={iv.stage === key ? "step" : undefined}>{label}</li>
+              ))}
+            </ol>
+            <span className="clock" title={`Suggested: ${minutes} minutes`}>{clock(iv.seconds)} / {minutes}:00</span>
+            <button className="quiet" onClick={iv.finish} disabled={busy}>Finish</button>
+          </>
+        )}
+      </Header>
+      <nav className="tabs" aria-label="Parts of the interview">
+        {all.map((p, i) => <button key={p.label} aria-pressed={open === i} onClick={() => setTab(i)}>{p.label}</button>)}
+      </nav>
+      <main className="panes" data-count={all.length}>
+        {all.map((p, i) => (
+          <section key={p.className} className={`pane ${p.className}`} data-open={open === i} aria-label={p.label}>{p.body}</section>
+        ))}
+      </main>
+    </div>
+  );
+}

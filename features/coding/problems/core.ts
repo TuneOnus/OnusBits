@@ -7,6 +7,7 @@ export const core: Problem[] = [
     track: "Core coding",
     level: "Easy",
     minutes: 20,
+    topic: "Hashing",
     pattern: { en: "Hash map lookup", ta: "Hash map-ல தேடுறது" },
     statement: [
       "A payments app refunded a customer for exactly two of their orders, but the support ticket only shows the total. You have the order amounts in rupees, in the order they were placed.",
@@ -99,6 +100,7 @@ export const core: Problem[] = [
     track: "Core coding",
     level: "Medium",
     minutes: 30,
+    topic: "Graphs",
     pattern: { en: "Breadth-first search on a grid", ta: "Grid-ல BFS (breadth-first search)" },
     statement: [
       "After heavy rain, a delivery rider has a map of the area as a grid. 0 is a street block that is clear, 1 is a block under water.",

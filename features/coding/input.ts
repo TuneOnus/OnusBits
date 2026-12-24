@@ -1,13 +1,19 @@
 import { z } from "zod";
+import type { CodingWork } from "./types";
 
-export const RoundInput = z.object({
-  problemId: z.string().max(60),
-  coach: z.enum(["en", "ta"]),
+export const shape: z.ZodType<CodingWork> = z.object({
   codeLang: z.enum(["python", "javascript"]),
   code: z.string().max(20_000),
-  turns: z
-    .array(z.object({ who: z.enum(["interviewer", "candidate", "event"]), text: z.string().max(4_000) }))
-    .max(120),
+  hintsUsed: z.number().int().min(0).max(3),
+  explainedFirst: z.boolean(),
+  sawSolution: z.boolean(),
+  submission: z
+    .object({
+      passed: z.number().int().min(0),
+      total: z.number().int().min(1),
+      time: z.string().max(40),
+      space: z.string().max(40),
+      firstProblem: z.string().max(1_000),
+    })
+    .nullable(),
 });
-
-export const InterviewerInput = RoundInput.extend({ stage: z.enum(["explain", "code", "discuss"]) });

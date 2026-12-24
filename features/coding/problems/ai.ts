@@ -7,6 +7,7 @@ export const aiEngineer: Problem[] = [
     track: "AI engineer",
     level: "Medium",
     minutes: 25,
+    topic: "Sliding window",
     pattern: { en: "Sliding window", ta: "Sliding window" },
     statement: [
       "You are building a chat assistant. Every message has a token count, and the model accepts at most `limit` tokens in one request.",
@@ -98,6 +99,7 @@ export const aiEngineer: Problem[] = [
     track: "AI engineer",
     level: "Easy",
     minutes: 20,
+    topic: "Stack",
     pattern: { en: "Stack", ta: "Stack" },
     statement: [
       "Your team writes prompt templates that use three kinds of brackets: ( ), [ ] and { }. A template with a broken bracket confuses the model, so you want to point the writer to the exact spot.",
@@ -193,6 +195,7 @@ export const aiEngineer: Problem[] = [
     track: "AI engineer",
     level: "Medium",
     minutes: 25,
+    topic: "Intervals",
     pattern: { en: "Sort, then merge intervals", ta: "Sort பண்ணி intervals-ஐ சேர்க்கிறது" },
     statement: [
       "Your search step returns pieces of one document as [start, end] character positions. The pieces come in any order and often overlap, so sending them as they are would repeat text and waste tokens.",
@@ -283,6 +286,7 @@ export const aiEngineer: Problem[] = [
     track: "AI engineer",
     level: "Medium",
     minutes: 25,
+    topic: "Heap",
     pattern: { en: "Heap of size k", ta: "k அளவு heap" },
     statement: [
       "A vector search gave every document a relevance score. `ids[i]` is a document's number and `scores[i]` is its score. You only want to send the best k documents to the model.",
@@ -377,6 +381,7 @@ def best_documents(ids, scores, k):
     track: "AI engineer",
     level: "Medium",
     minutes: 30,
+    topic: "Binary search",
     pattern: { en: "Binary search on the answer", ta: "Answer மேல binary search" },
     statement: [
       "A nightly job turns documents into embeddings, one folder at a time. In each minute the job works on a single folder and embeds up to `speed` documents from it. If the folder finishes early, the rest of that minute is lost.",
@@ -472,6 +477,7 @@ def best_documents(ids, scores, k):
     track: "AI engineer",
     level: "Medium",
     minutes: 30,
+    topic: "Graphs",
     pattern: { en: "Topological sort", ta: "Topological sort" },
     statement: [
       "A machine learning pipeline has `n` steps numbered 0 to n - 1. Some steps need the result of another step: `needs` holds pairs [step, before], which means `before` must finish before `step` can start.",
