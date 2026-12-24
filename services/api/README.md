@@ -2,11 +2,31 @@
 
 The questions and accounts of OnusBits, in its own database (Neon), as its own service (Render).
 
-- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions. `account/*` is register, login, logout, me, recovery, reset and delete. `/health` and `/ready` are for Render.
-- Only the web server calls it, so there is no CORS. It sends `WEB_SECRET` with the visitor's address, for the rate limits.
+- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render.
+- The web server calls it, with `WEB_SECRET` and the visitor's address, for the rate limits. Browsers call only `admin/*`, from the admin's address.
 - An account is a username and a password, with no email. A one-time recovery code, shown at sign-up, resets a forgotten password.
 - A question is one row: the columns every kind shares, and `body` for the rest, in the shape of the app's `features/<kind>/types.ts`. `status` is `draft`, `published` or `hidden`.
+- A finished round is one row in `rounds`: its line in the history (newest 3000) and its full report (newest 60). Rounds about a resume keep no report, because it quotes the resume. All of it is deleted with the account.
 - `seed/` holds the starter questions. The web app uses the same files when it runs without this API.
+
+## For the admin (Central Admin in TuneOnus-Platform)
+
+Base: `/onusbits/v1/admin/questions`. Called from the browser at `ADMIN_ORIGINS`, with the staff member's core access token as `Authorization: Bearer`. Each request is checked with core's `GET /api/auth/me`. Superadmins get in; an admin needs `products.onusbits` there.
+
+| Request | Body | Answer |
+| --- | --- | --- |
+| `GET /` | | `{ questions: [{ kind, id, title, about, level, minutes, group, status, version, updatedAt }] }`, all statuses, in order |
+| `GET /:kind/:id` | | `{ question, status, version, updatedAt }` |
+| `POST /` | `{ kind, questions: [...] }`, 1 to 200 | `201 { added }`. New ones are drafts, at the end. Saves all or none |
+| `PUT /:kind/:id` | `{ version, question }` (whole, same id) | `{ status, version, updatedAt }` |
+| `POST /:kind/:id/status` | `{ version, status }`: `draft`, `published`, `hidden` | `{ status, version, updatedAt }` |
+
+- Kinds: `coding`, `low-level-design`, `system-design`, `tech-talk`, `behavioral`, `ai-build`, `code-review`, and `resume` (only its card).
+- Shapes: `src/questions/shapes.ts`. For an example of a kind, read any question of that kind, or `seed/<kind>.json`.
+- Send back the `version` you read. `409` with `{ version }` means that someone else saved first.
+- Errors: `{ error }`, plus `problems: ["tests.0.args: ..."]` for one question, `questions: [{ index, id, problems }]` for a list, or `taken: [ids]`.
+- There is no delete: hide a question instead. Editing a published one goes live within a minute.
+- The API does not run code, so try a new coding question in the app before publishing it.
 
 ## Local checks
 
@@ -20,4 +40,4 @@ Tests use a throwaway database in memory and open no Neon connection.
 
 `npm run db:setup` creates the tables and adds the starter questions. It needs `DATABASE_URL`, works only on a database named `onusbits`, is safe to run again, and never changes a question that is there. (One that was deleted comes back: hide it instead.)
 
-On Render, set `SETUP_DATABASE` to `yes` for one deploy instead. No terminal is needed.
+On Render, set `SETUP_DATABASE` to `yes` for one deploy instead, also after an update that adds a migration. No terminal is needed. Until then `/ready` fails, and Render keeps the old version running.

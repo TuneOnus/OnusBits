@@ -2,9 +2,11 @@ import express from 'express';
 import helmet from 'helmet';
 import { accounts } from './accounts/routes';
 import { clientIp } from './accounts/clientIp';
+import { admin } from './admin/routes';
 import { config } from './config';
 import { sql } from './db';
 import { questions } from './questions/routes';
+import { rounds } from './rounds/routes';
 
 // The same public path on Render's address and behind api.tuneonus.com.
 export const BASE = '/onusbits/v1';
@@ -15,7 +17,6 @@ export function createApp() {
   app.disable('x-powered-by');
   app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } } }));
   app.use(clientIp(config.webSecret));
-  app.use(express.json({ limit: '20kb' }));
 
   // /health: the process is up. /ready: it can serve, so the settings and the schema are there.
   app.get('/health', (_req, res) => { res.json({ status: 'ok' }); });
@@ -23,7 +24,8 @@ export function createApp() {
     res.set('Cache-Control', 'no-store');
     try {
       const [row] = await sql`SELECT to_regclass('public.sessions') IS NOT NULL
-        AND to_regclass('public.questions') IS NOT NULL AS ok`;
+        AND to_regclass('public.questions') IS NOT NULL
+        AND to_regclass('public.rounds') IS NOT NULL AS ok`;
       if (row?.ok === true && (config.webSecret || process.env.NODE_ENV !== 'production')) {
         return res.json({ status: 'ready' });
       }
@@ -33,9 +35,12 @@ export function createApp() {
     return res.status(503).json({ status: 'not ready' });
   });
 
-  // Browsers never call this service: the web server does. So there is no CORS.
+  // Browsers call only the admin part, from the admin's address. The rest is called by the web server, so it has no CORS.
   app.use(`${BASE}/questions`, questions);
-  app.use(`${BASE}/account`, accounts);
+  // These two read larger bodies, after they know who is asking.
+  app.use(`${BASE}/admin`, admin);
+  app.use(`${BASE}/account/rounds`, rounds);
+  app.use(`${BASE}/account`, express.json({ limit: '20kb' }), accounts);
   app.use((_req, res) => { res.status(404).json({ error: 'Not found.' }); });
 
   // Bad JSON and other errors: never leak internals.

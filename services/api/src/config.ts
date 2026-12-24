@@ -5,6 +5,11 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL ?? '',
   // Shared with the OnusBits web server only. It proves that a forwarded visitor address is real.
   webSecret: process.env.WEB_SECRET ?? '',
+  // TuneOnus core, where staff sign in, and the admin's address. Public addresses, not secrets.
+  coreApiUrl: (process.env.CORE_API_URL || 'https://api.tuneonus.com').replace(/\/+$/, ''),
+  adminOrigins: (process.env.ADMIN_ORIGINS || (process.env.NODE_ENV === 'production'
+    ? 'https://admin.tuneonus.com'
+    : 'https://admin.tuneonus.com,http://localhost:3001')).split(',').map((o) => o.trim()).filter(Boolean),
   // Render sits behind one proxy, so set TRUST_PROXY=1 there to get the real client IP.
   trustProxy: Number(process.env.TRUST_PROXY ?? 0),
 };

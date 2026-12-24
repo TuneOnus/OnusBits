@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import type { Server } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
 import { BASE, createApp } from '../app';
 import { config } from '../config';
+import { check } from '../questions/shapes';
 import { migrateDb } from '../scripts/migrate';
 import { seedDb } from '../scripts/seed';
 import { setupDb } from '../scripts/setup';
@@ -14,6 +15,7 @@ import { openIsolatedDb } from './isolatedDb';
 
 let db: PGlite;
 let server: Server;
+let core: Server;
 let visitor = 0;
 const seeds = path.join(__dirname, '..', '..', 'seed');
 const starter = (kind: string) => JSON.parse(readFileSync(path.join(seeds, `${kind}.json`), 'utf8')) as Record<string, unknown>[];
@@ -23,21 +25,33 @@ before(async () => {
   config.webSecret = 'test-secret';
   db = await openIsolatedDb();
   server = createApp().listen(0);
+  // A stand-in for TuneOnus core: the token names who is asking.
+  const staff: Record<string, [number, object]> = {
+    boss: [200, { user: { id: 1, role: 'superadmin' } }], editor: [200, { user: { id: 2, role: 'admin', products: { onusbits: 'editor' } } }],
+    other: [200, { user: { id: 3, role: 'admin', products: { skillonus: 'editor' } } }], early: [200, { user: { id: 4, role: 'admin' } }],
+    odd: [200, { hello: 1 }], down: [500, {}], client: [403, {}],
+  };
+  core = createServer((req, res) => {
+    const [status, body] = (req.url === '/api/auth/me' && staff[req.headers.authorization?.slice(7) ?? '']) || [401, {}];
+    res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+  });
+  await new Promise<void>((r) => core.listen(0, () => r()));
+  config.coreApiUrl = `http://127.0.0.1:${(core.address() as AddressInfo).port}`;
 });
-after(async () => { server.close(); await db.close(); });
+after(async () => { server.close(); core.close(); await db.close(); });
 
 // Each call comes from a new address unless one is given, so the limits don't mix.
-async function call(route: string, body?: unknown, o: { session?: string; ip?: string; secret?: string; root?: boolean } = {}) {
+async function call(route: string, body?: unknown, o: { session?: string; ip?: string; secret?: string; root?: boolean; method?: string; origin?: string } = {}) {
   const res = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}${o.root ? '' : BASE}${route}`, {
-    method: body ? 'POST' : 'GET',
+    method: o.method ?? (body ? 'POST' : 'GET'),
     headers: {
       'content-type': 'application/json', 'x-onusbits-web': o.secret ?? 'test-secret',
       'x-onusbits-client-ip': o.ip ?? `10.0.${++visitor >> 8}.${visitor & 255}`,
-      ...(o.session && { authorization: `Bearer ${o.session}` }),
+      ...(o.origin && { origin: o.origin }), ...(o.session && { authorization: `Bearer ${o.session}` }),
     },
     body: body ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined,
   });
-  return { status: res.status, body: await res.json() as any, headers: res.headers };
+  return { status: res.status, body: (await res.json().catch(() => null)) as any, headers: res.headers };
 }
 const password = 'a long enough one';
 const join = async (username: string) => (await call('/account/register', { username, password })).body as { session: string; recovery: string };
@@ -171,4 +185,121 @@ test('guessing is slowed down by address, by name, and a made-up address without
   const last = [];
   for (let i = 0; i < 16; i++) last.push(await tryIt({ secret: 'wrong' }, `other_${i}`));
   assert.equal(last.at(-1), 429);
+});
+
+const boss = { session: 'boss' };
+const adminOf = (o: object = boss) => (route: string, body?: unknown, method?: string) => call(`/admin/questions${route}`, body, { ...o, ...(method && { method }) });
+const asBoss = adminOf();
+const fresh = (kind: string, id: string) => ({ ...starter(kind)[0]!, id });
+
+test('admin: only TuneOnus staff with OnusBits access get in, and only from the admin address', async () => {
+  for (const [who, status] of [['boss', 200], ['editor', 200], ['other', 403], ['early', 403], ['client', 403], ['nobody', 401], ['odd', 503], ['down', 503]] as const)
+    assert.equal((await adminOf({ session: who })('')).status, status, who);
+  assert.equal((await call('/admin/questions')).status, 401);
+  const { session } = await join('just_a_user');
+  assert.equal((await adminOf({ session })('', { kind: 'coding', questions: [fresh('coding', 'sneaky')] })).status, 401);
+  const at = 'https://admin.tuneonus.com';
+  const ask = await call('/admin/questions', undefined, { method: 'OPTIONS', origin: at });
+  assert.deepEqual([ask.status, ask.headers.get('access-control-allow-origin')], [204, at]);
+  assert.equal((await call('/admin/questions', undefined, { ...boss, origin: at })).headers.get('access-control-allow-origin'), at);
+  assert.equal((await call('/admin/questions', undefined, { ...boss, origin: 'https://evil.example' })).status, 403);
+  assert.equal((await call('/questions', undefined, { origin: at })).headers.get('access-control-allow-origin'), null);
+});
+
+test('admin: every starter question has the shape that is asked for', () => {
+  for (const file of readdirSync(seeds)) for (const q of starter(path.basename(file, '.json'))) assert.deepEqual(check(path.basename(file, '.json'), q), { question: q });
+});
+
+test('admin: a new question is a draft at the end; publish, edit and hide it', async () => {
+  const q = fresh('tech-talk', 'new-talk');
+  assert.equal((await asBoss('', { kind: 'tech-talk', questions: [q] })).status, 201);
+  assert.equal((await call('/questions/tech-talk/new-talk')).status, 404);
+  const mine = (await asBoss('')).body.questions.filter((x: any) => x.kind === 'tech-talk');
+  assert.deepEqual([mine.at(-1).id, mine.at(-1).status, mine.at(-1).version], ['new-talk', 'draft', 1]);
+  assert.deepEqual((await asBoss('/tech-talk/new-talk')).body.question, q);
+  assert.equal((await asBoss('/tech-talk/new-talk/status', { version: 1, status: 'published' })).body.version, 2);
+  assert.deepEqual((await call('/questions/tech-talk/new-talk')).body, q);
+  // Two people have it open: the second to save is told.
+  const edited = { ...q, title: 'Better', count: 2 };
+  assert.deepEqual((await asBoss('/tech-talk/new-talk', { version: 2, question: edited }, 'PUT')).body.version, 3);
+  const late = await asBoss('/tech-talk/new-talk', { version: 2, question: q }, 'PUT');
+  assert.deepEqual([late.status, late.body.version], [409, 3]);
+  assert.equal((await asBoss('/tech-talk/new-talk/status', { version: 2, status: 'hidden' })).status, 409);
+  assert.deepEqual((await call('/questions/tech-talk/new-talk')).body, edited);
+  assert.equal((await asBoss('/tech-talk/new-talk/status', { version: 3, status: 'hidden' })).status, 200);
+  assert.equal((await call('/questions/tech-talk/new-talk')).status, 404);
+  assert.equal((await asBoss('/tech-talk/new-talk', { version: 4, question: { ...edited, id: 'renamed' } }, 'PUT')).status, 400);
+  assert.equal((await asBoss('/tech-talk/nope', { version: 1, question: { ...edited, id: 'nope' } }, 'PUT')).status, 404);
+  // Setting the database up again leaves an admin's work alone.
+  await migrateDb();
+  await seedDb();
+  assert.deepEqual([(await asBoss('/tech-talk/new-talk')).body.question.title, (await asBoss('/tech-talk/new-talk')).body.version], ['Better', 4]);
+});
+
+test('admin: a list is saved whole or not at all, and every problem is named', async () => {
+  const many = Array.from({ length: 30 }, (_, i) => fresh('coding', `many-${i}`));
+  const bad = await asBoss('', { kind: 'coding', questions: [...many, { ...fresh('coding', 'bad-one'), tests: [], titel: 'x' }, many[0]] });
+  assert.equal(bad.status, 400);
+  assert.deepEqual(bad.body.questions.map((q: any) => [q.index, q.id]), [[30, 'bad-one'], [31, 'many-0']]);
+  assert.match(bad.body.questions[0].problems.join(' '), /tests:.*titel/s);
+  const taken = await asBoss('', { kind: 'coding', questions: [...many, fresh('coding', 'context-window')] });
+  assert.deepEqual([taken.status, taken.body.taken], [409, ['context-window']]);
+  assert.equal((await asBoss('/coding/many-0')).status, 404);
+  assert.deepEqual((await asBoss('', { kind: 'coding', questions: many })).body, { added: 30 });
+  assert.equal((await asBoss('', { kind: 'nope', questions: [{}] })).status, 400);
+});
+
+test('admin: mistakes that would break a round are caught', () => {
+  const wrong = (kind: string, change: object) => check(kind, { ...starter(kind)[0]!, ...change }).problems?.join(' ') ?? 'accepted';
+  const coding = starter('coding')[0] as any;
+  assert.match(wrong('coding', { time: { ...coding.time, best: 'O(42)' } }), /among the options/);
+  assert.match(wrong('coding', { params: [...coding.params, 'extra'] }), /one value for each argument/);
+  assert.match(wrong('coding', { tests: coding.tests.map((t: any) => ({ ...t, hidden: true })) }), /must be visible/);
+  assert.match(wrong('system-design', { checks: [{ say: 'a', why: 'b', has: ['teleporter'] }] }), /checks\.0\.has/);
+  assert.match(wrong('code-review', { bugs: [{ lines: [400, 401], severity: 'must', say: 'a', ta: 'b' }] }), /not in the code/);
+  assert.match(wrong('behavioral', { count: 8, pool: (starter('behavioral')[0] as any).pool.slice(0, 1) }), /fewer questions/);
+  assert.match(wrong('ai-build', { id: 'other' }), /agent-/);
+});
+
+const line = (id: string, more: object = {}) => ({
+  id, kind: 'coding', topicId: 'context-window', title: 'Title', mode: 'practice', level: 'Easy', at: '2026-12-24T10:00:00.000Z', score: 80, solved: true, ...more,
+});
+
+test('finished rounds follow the account to another device, and nobody else sees them', async () => {
+  const { session } = await join('two_places');
+  const report = { id: 'r1', work: { code: 'print("தமிழ்\u0000 \ud83d")' } };
+  assert.deepEqual((await call('/account/rounds', { rounds: [{ entry: line('r1', { at: '2026-12-24T11:00:00.000Z' }), report }, { entry: line('r2'), report: null }] }, { session })).body, { saved: 2 });
+  const phone = (await call('/account/login', { username: 'two_places', password })).body.session;
+  assert.deepEqual((await call('/account/rounds', undefined, { session: phone })).body.entries.map((e: any) => e.id), ['r1', 'r2']);
+  assert.deepEqual((await call('/account/rounds/r1', undefined, { session: phone })).body, { id: 'r1', work: { code: 'print("தமிழ் \ufffd")' } });
+  assert.equal((await call('/account/rounds/r2', undefined, { session: phone })).status, 404);
+  const other = (await join('someone_else')).session;
+  assert.deepEqual((await call('/account/rounds', undefined, { session: other })).body, { entries: [] });
+  assert.equal((await call('/account/rounds/r1', undefined, { session: other })).status, 404);
+  for (const r of [await call('/account/rounds'), await call('/account/rounds', { rounds: [] })]) assert.equal(r.status, 401);
+  // A later review replaces the line, and a line sent without its report keeps the report.
+  await call('/account/rounds', { rounds: [{ entry: line('r1', { score: 90 }), report: null }] }, { session });
+  assert.equal((await call('/account/rounds', undefined, { session })).body.entries.find((e: any) => e.id === 'r1').score, 90);
+  assert.equal((await call('/account/rounds/r1', undefined, { session })).status, 200);
+  assert.equal((await call('/account/rounds', { rounds: [{ entry: line('bad', { score: 900 }), report: null }] }, { session })).status, 400);
+});
+
+test('a round about a resume keeps its score and never its text', async () => {
+  const { session } = await join('has_resume');
+  await call('/account/rounds', { rounds: [{ entry: line('cv', { kind: 'resume' }), report: { work: { context: 'my private resume' } } }] }, { session });
+  assert.equal((await call('/account/rounds/cv', undefined, { session })).status, 404);
+  assert.equal((await call('/account/rounds', undefined, { session })).body.entries.length, 1);
+  assert.ok(!JSON.stringify((await db.query('SELECT * FROM rounds')).rows).includes('private resume'));
+});
+
+test('the newest 60 reports are kept, the history longer, and all of it goes with the account', async () => {
+  const { session } = await join('busy_one');
+  const at = (i: number) => new Date(Date.UTC(2026, 0, 1) + i * 60_000).toISOString();
+  await call('/account/rounds', { rounds: Array.from({ length: 70 }, (_, i) => ({ entry: line(`n${i}`, { at: at(i) }), report: { i } })) }, { session });
+  assert.equal((await call('/account/rounds', undefined, { session })).body.entries.length, 70);
+  assert.deepEqual([(await call('/account/rounds/n9', undefined, { session })).status, (await call('/account/rounds/n10', undefined, { session })).status], [404, 200]);
+  const count = async () => Number((await db.query<{ n: string }>("SELECT count(*) AS n FROM rounds r WHERE id LIKE 'n%'")).rows[0]!.n);
+  assert.equal(await count(), 70);
+  await call('/account/delete', { password }, { session });
+  assert.equal(await count(), 0);
 });
