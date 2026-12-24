@@ -35,6 +35,14 @@ export function Catalogue({ kind, mode, topics }: { kind: string; mode: Mode; to
           <span className="muted">Your level now: {levelFor(kind, history).toLowerCase()}. It moves with your scores.</span>
         </div>
       )}
+      {history && topics.length > 6 && (
+        <p className="muted">
+          Solved: {["Easy", "Medium", "Hard"].map((l) => {
+            const some = topics.filter((t) => t.level === l);
+            return `${l.toLowerCase()} ${some.filter((t) => isSolved(kind, t.id, history)).length} of ${some.length}`;
+          }).join(", ")}
+        </p>
+      )}
       {topics.length > 6 && (
         <div className="bar filters">
           <input type="search" aria-label="Search" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />

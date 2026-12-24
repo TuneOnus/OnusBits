@@ -3,10 +3,12 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { EditorView } from "@codemirror/view";
 import { POST as interviewer } from "../app/api/interviewer/route";
+import { POST as assistant } from "../app/api/assistant/route";
 import { POST as report } from "../app/api/report/route";
 import { Room } from "../app/[mode]/[kind]/[id]/Room";
 import { Report } from "../app/report/[id]/Report";
 import { getProblem } from "../features/coding/problems";
+import { getReview } from "../features/ai-skills/reviews";
 import { getHistory } from "../features/progress";
 import { BrowserWorker } from "./browser-worker";
 
@@ -28,7 +30,7 @@ beforeEach(() => {
   // The page talks to the real route handlers.
   vi.stubGlobal("fetch", (path: string, init: RequestInit) => {
     const req = new Request(`http://app.test${path}`, init);
-    return path === "/api/interviewer" ? interviewer(req) : report(req);
+    return (path === "/api/interviewer" ? interviewer : path === "/api/assistant" ? assistant : report)(req);
   });
   vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(public text: string) {} });
   Object.defineProperty(window, "speechSynthesis", {
@@ -174,6 +176,58 @@ test("low-level design: part 2 opens after a first version, and both are kept", 
   await waitFor(() => expect(editor().state.readOnly).toBe(false));
   expect(editor().state.doc.toString()).toBe("class B {} class A {}");
   window.history.pushState({}, "", "/");
+});
+
+test("reviewing AI code: comments on lines, a decision, then a fix that is tested", async () => {
+  render(<Room kind="code-review" mode="practice" id="refund-batch" />);
+  await screen.findByText("Before you start");
+  click("Start practice");
+  for (const [line, severity] of [[6, "must"], [9, "should"], [1, "small"]] as const) {
+    click(`Comment on line ${line}`);
+    fireEvent.change(screen.getByLabelText("Your comment"), { target: { value: `about line ${line}` } });
+    fireEvent.change(screen.getByLabelText("How serious is it?"), { target: { value: severity } });
+    click("Add comment");
+  }
+  click("Ask for changes");
+  await waitFor(() => expect((screen.getByRole("button", { name: "Run all tests" }) as HTMLButtonElement).disabled).toBe(false), { timeout: 30_000 });
+  act(() => editor().dispatch({ changes: { from: 0, to: editor().state.doc.length, insert: getReview("refund-batch")!.solution } }));
+  click("Run all tests");
+  await screen.findByText("6 of 6 tests passed", {}, { timeout: 15_000 });
+  click("Finish");
+  const id = push.mock.calls[0][0].split("/").pop();
+  cleanup();
+  render(<Report id={id} />);
+  await screen.findByText("What was wrong in it");
+  expect(screen.getAllByText(/^Found, line/)).toHaveLength(2);
+  expect(screen.getAllByText(/^Missed, line/)).toHaveLength(1);
+  // 2 of 3 serious ones found (67) less 10 for noise = 57; half the severities right; decision and fix full
+  expect(getHistory()[0].score).toBe(Math.round((57 * 35 + 50 * 10 + 100 * 10 + 100 * 20) / 75));
+});
+
+test("building with the assistant: plan, take one change and refuse another, then submit", async () => {
+  render(<Room kind="ai-build" mode="practice" id="agent-usage-report" />);
+  await screen.findByText("Before you start");
+  click("Start practice");
+  fireEvent.change(screen.getByLabelText("Your plan first"), { target: { value: "First totals, then percents, then odd cases" } });
+  click("Open the assistant");
+  const ask = async (text: string) => {
+    fireEvent.change(screen.getByLabelText("Ask the assistant"), { target: { value: text } });
+    click("Ask");
+    await screen.findByRole("button", { name: "Refuse all" });
+  };
+  await ask("Write the report");
+  expect(screen.getByText(/The assistant follows a script/)).toBeTruthy();
+  click("Refuse all");
+  expect(editor().state.doc.toString()).toContain("return []");
+  await ask("List teams with failed calls too");
+  click("Continue with the ticked ones");
+  await ask("Percents must add up to 100");
+  click("Continue with the ticked ones");
+  await waitFor(() => expect((screen.getByRole("button", { name: "Submit" }) as HTMLButtonElement).disabled).toBe(false), { timeout: 30_000 });
+  click("Submit");
+  await screen.findByText("7 of 7 tests passed", {}, { timeout: 15_000 });
+  click("Finish");
+  expect(getHistory()[0]).toMatchObject({ kind: "ai-build", solved: true });
 });
 
 test("typing works when the browser can't listen or speak", async () => {

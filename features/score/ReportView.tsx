@@ -57,6 +57,8 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
   const waiting = report.reviewState === "pending" && !error;
   const score = overall(info, report);
   const minus = info.minus?.(report.work);
+  const tries = getHistory().filter((e) => e.kind === report.kind && e.topicId === report.topicId && e.at <= report.at);
+  const before = Math.max(-1, ...tries.filter((e) => e.id !== report.id).map((e) => e.score ?? -1));
   const next = info.topics.length > 1 ? pickNext(report.kind, info.topics, getHistory(), report.topicId) : null;
 
   return (
@@ -69,7 +71,7 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
             <h1>
               {waiting ? "Reading your work…" : score === null ? "Not scored" : <><span className="number">{score}</span> out of 100</>}
             </h1>
-            {!waiting && score !== null && <p>{word(score)}</p>}
+            {!waiting && score !== null && <p>{word(score)}{tries.length > 1 && before >= 0 && (score > before ? ` Your best so far, up from ${before}.` : ` Your best is ${before}.`)}</p>}
             {report.reviewState === "none" && (
               <p>
                 {score === null
@@ -78,7 +80,7 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
               </p>
             )}
             {error && <p role="alert" className="bad">{error} <button className="link" onClick={() => review(report)}>Try again</button></p>}
-            <p className="muted">{Math.max(1, Math.round(report.seconds / 60))} minutes{report.company && `, preparing for ${report.company}`}</p>
+            <p className="muted">{Math.max(1, Math.round(report.seconds / 60))} minutes, try {tries.length}{report.company && `, preparing for ${report.company}`}</p>
             {!!minus?.points && <p className="muted">{minus.why}: −{minus.points} points</p>}
           </div>
           <dl className="parts">
