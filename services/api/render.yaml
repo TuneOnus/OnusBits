@@ -1,0 +1,20 @@
+# The OnusBits API. Import by hand: New > Blueprint, Blueprint Path services/api/render.yaml.
+# Nothing deploys by itself. Paths are relative to the repository root.
+services:
+  - type: web
+    name: onusbits-api
+    runtime: docker
+    region: singapore
+    plan: free               # sleeps after 15 minutes without visitors; waking takes about a minute
+    branch: development
+    autoDeployTrigger: "off"
+    dockerfilePath: ./services/api/Dockerfile
+    dockerContext: ./services/api
+    healthCheckPath: /ready
+    envVars:
+      - key: DATABASE_URL    # entered by the owner in Render, never kept in git
+        sync: false
+      - key: WEB_SECRET      # copy this value to the web app's API_SECRET
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "1"

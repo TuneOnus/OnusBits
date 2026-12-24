@@ -1,0 +1,1123 @@
+[
+  {
+    "id": "first-job",
+    "title": "First job",
+    "about": "3 questions, drawn fresh each time",
+    "level": "Easy",
+    "minutes": 18,
+    "group": "By role",
+    "count": 3,
+    "pool": [
+      {
+        "skill": "Motivation",
+        "ask": {
+          "en": "Why do you want to work in software, and why now?",
+          "ta": "Software வேலைக்கு ஏன் வரணும்னு நினைக்கிறீங்க? ஏன் இப்ப?"
+        },
+        "points": [
+          "One true reason that fits this role",
+          "Something you have built or learned that shows it",
+          "What you want to be better at in two years"
+        ],
+        "ta": "இந்த வேலைக்கு பொருந்துற ஒரு உண்மையான காரணம், அதை காட்டுற நீங்க செஞ்ச ஒரு விஷயம், அடுத்து என்ன கத்துக்கணும்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Motivation",
+        "ask": {
+          "en": "Walk me through your background, and stop at the work you are proudest of.",
+          "ta": "உங்களை பத்தி சொல்லுங்க. உங்களுக்கு ரொம்ப பெருமையான வேலையில நிறுத்துங்க."
+        },
+        "points": [
+          "One true reason that fits this role",
+          "Something you have built or learned that shows it",
+          "What you want to be better at in two years"
+        ],
+        "ta": "இந்த வேலைக்கு பொருந்துற ஒரு உண்மையான காரணம், அதை காட்டுற நீங்க செஞ்ச ஒரு விஷயம், அடுத்து என்ன கத்துக்கணும்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Learning",
+        "ask": {
+          "en": "Tell me about a project you built outside your syllabus. What was the hardest part?",
+          "ta": "பாடத்துக்கு வெளியே நீங்க செஞ்ச ஒரு project பத்தி சொல்லுங்க. எது ரொம்ப கஷ்டமா இருந்தது?"
+        },
+        "points": [
+          "Why you needed it, and by when",
+          "How you learned: a small build, docs, asking someone",
+          "The proof you had learned it: something that shipped"
+        ],
+        "ta": "ஏன் கத்துக்க வேண்டி வந்தது, எப்படி கத்துக்கிட்டீங்க, அதை வெச்சு என்ன செஞ்சு முடிச்சீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Learning",
+        "ask": {
+          "en": "Tell me about a time you had to become useful with something new within days.",
+          "ta": "சில நாட்கள்லயே புதுசா ஒண்ணை கத்துக்கிட்டு வேலை செய்ய வேண்டிய சூழ்நிலை பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "Why you needed it, and by when",
+          "How you learned: a small build, docs, asking someone",
+          "The proof you had learned it: something that shipped"
+        ],
+        "ta": "ஏன் கத்துக்க வேண்டி வந்தது, எப்படி கத்துக்கிட்டீங்க, அதை வெச்சு என்ன செஞ்சு முடிச்சீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Failure",
+        "ask": {
+          "en": "Tell me about something you broke. How did you find out, and what did you do next?",
+          "ta": "நீங்க உடைச்ச ஒரு விஷயம் பத்தி சொல்லுங்க. எப்படி தெரிஞ்சது, அடுத்து என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "A real mistake of yours, said plainly",
+          "What you did in the first hours to limit the damage",
+          "The habit or check that stops it from happening again"
+        ],
+        "ta": "உண்மையான ஒரு தப்பை நேரா ஒத்துக்கோங்க. உடனே என்ன செஞ்சீங்க, மறுபடி நடக்காம என்ன மாத்தினீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Conflict",
+        "ask": {
+          "en": "In a team project, somebody didn't do their share. What did you do?",
+          "ta": "ஒரு team project-ல ஒருத்தர் அவர் பங்கை செய்யல. நீங்க என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "The other person's view, told fairly",
+          "How you talked it out: facts, a small test, or a third opinion",
+          "The decision, and how you worked together after it"
+        ],
+        "ta": "மத்தவங்க பக்கத்தையும் நியாயமா சொல்லுங்க. எப்படி பேசி தீர்த்தீங்க, அதுக்கப்புறம் எப்படி சேர்ந்து வேலை பண்ணீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Pressure",
+        "ask": {
+          "en": "Tell me about a week when exams, a project and something else all landed together.",
+          "ta": "Exam, project, வேற வேலை எல்லாம் ஒரே வாரத்துல வந்தப்ப எப்படி சமாளிச்சீங்க?"
+        },
+        "points": [
+          "What was at stake, and the real deadline",
+          "What you put first, and what you chose to leave out",
+          "When you raised the risk, and to whom"
+        ],
+        "ta": "எவ்வளவு நேரம் இருந்தது, எதை முதல்ல எடுத்தீங்க, எதை விட்டீங்க, risk-ஐ எப்ப சொன்னீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Using AI",
+        "ask": {
+          "en": "Tell me about a piece of work where AI helped you, and a moment when it misled you.",
+          "ta": "AI உதவின ஒரு வேலையையும், அது உங்களை தப்பா கொண்டு போன ஒரு தருணத்தையும் சொல்லுங்க."
+        },
+        "points": [
+          "The task, and why AI suited it or didn't",
+          "How you checked its output: tests, reading, a second source",
+          "What you kept in your own hands: private data, the final decision"
+        ],
+        "ta": "எந்த வேலைக்கு AI use பண்ணீங்க, அது சொன்னதை எப்படி சரிபார்த்தீங்க, எதை AI-கிட்ட விடலன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "mid",
+    "title": "Mid-level engineer",
+    "about": "3 questions, drawn fresh each time",
+    "level": "Medium",
+    "minutes": 18,
+    "group": "By role",
+    "count": 3,
+    "pool": [
+      {
+        "skill": "Motivation",
+        "ask": {
+          "en": "Walk me through your background, and stop at the work you are proudest of.",
+          "ta": "உங்களை பத்தி சொல்லுங்க. உங்களுக்கு ரொம்ப பெருமையான வேலையில நிறுத்துங்க."
+        },
+        "points": [
+          "One true reason that fits this role",
+          "Something you have built or learned that shows it",
+          "What you want to be better at in two years"
+        ],
+        "ta": "இந்த வேலைக்கு பொருந்துற ஒரு உண்மையான காரணம், அதை காட்டுற நீங்க செஞ்ச ஒரு விஷயம், அடுத்து என்ன கத்துக்கணும்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Learning",
+        "ask": {
+          "en": "Tell me about a time you had to become useful with something new within days.",
+          "ta": "சில நாட்கள்லயே புதுசா ஒண்ணை கத்துக்கிட்டு வேலை செய்ய வேண்டிய சூழ்நிலை பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "Why you needed it, and by when",
+          "How you learned: a small build, docs, asking someone",
+          "The proof you had learned it: something that shipped"
+        ],
+        "ta": "ஏன் கத்துக்க வேண்டி வந்தது, எப்படி கத்துக்கிட்டீங்க, அதை வெச்சு என்ன செஞ்சு முடிச்சீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Failure",
+        "ask": {
+          "en": "Tell me about something you broke. How did you find out, and what did you do next?",
+          "ta": "நீங்க உடைச்ச ஒரு விஷயம் பத்தி சொல்லுங்க. எப்படி தெரிஞ்சது, அடுத்து என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "A real mistake of yours, said plainly",
+          "What you did in the first hours to limit the damage",
+          "The habit or check that stops it from happening again"
+        ],
+        "ta": "உண்மையான ஒரு தப்பை நேரா ஒத்துக்கோங்க. உடனே என்ன செஞ்சீங்க, மறுபடி நடக்காம என்ன மாத்தினீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Ownership",
+        "ask": {
+          "en": "Tell me about a bug or gap nobody was assigned to, that you closed anyway.",
+          "ta": "யாருக்கும் ஒதுக்காத ஒரு bug-ஐ நீங்களா எடுத்து முடிச்ச அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "A problem that was yours, or that you chose to make yours",
+          "What you did yourself, step by step, with 'I'",
+          "What changed afterwards, with a number if you have one"
+        ],
+        "ta": "யாரும் சொல்லாமலே நீங்க எடுத்து செஞ்ச வேலை. 'நாங்க' இல்ல, 'நான்' என்ன செஞ்சேன்னு சொல்லுங்க. முடிவை ஒரு number-ஓட சொல்லுங்க."
+      },
+      {
+        "skill": "Adapting",
+        "ask": {
+          "en": "Tell me about a feature whose requirements changed after you had started building it.",
+          "ta": "பாதி build பண்ணின பிறகு requirements மாறின ஒரு feature பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "What changed and when you learned it",
+          "What you stopped, kept or cut, and who you told",
+          "The result, and what you would do sooner next time"
+        ],
+        "ta": "என்ன மாறுச்சு, எதை நிறுத்தினீங்க, எதை வெச்சீங்க, யார்கிட்ட சொன்னீங்கன்னு வரிசையா சொல்லுங்க."
+      },
+      {
+        "skill": "Conflict",
+        "ask": {
+          "en": "A reviewer kept rejecting your approach. How did it end?",
+          "ta": "Reviewer உங்க approach-ஐ திரும்ப திரும்ப reject பண்ணினார். கடைசியா எப்படி முடிஞ்சது?"
+        },
+        "points": [
+          "The other person's view, told fairly",
+          "How you talked it out: facts, a small test, or a third opinion",
+          "The decision, and how you worked together after it"
+        ],
+        "ta": "மத்தவங்க பக்கத்தையும் நியாயமா சொல்லுங்க. எப்படி பேசி தீர்த்தீங்க, அதுக்கப்புறம் எப்படி சேர்ந்து வேலை பண்ணீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Pressure",
+        "ask": {
+          "en": "Tell me about a release you were not sure would be ready. What did you do about it?",
+          "ta": "சரியான நேரத்துக்கு முடியுமான்னு சந்தேகமா இருந்த ஒரு release பத்தி சொல்லுங்க. என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "What was at stake, and the real deadline",
+          "What you put first, and what you chose to leave out",
+          "When you raised the risk, and to whom"
+        ],
+        "ta": "எவ்வளவு நேரம் இருந்தது, எதை முதல்ல எடுத்தீங்க, எதை விட்டீங்க, risk-ஐ எப்ப சொன்னீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Judgement",
+        "ask": {
+          "en": "Tell me about a technical choice you made without enough information.",
+          "ta": "போதுமான தகவல் இல்லாம நீங்க எடுத்த ஒரு technical முடிவு பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "What you knew, and what you didn't",
+          "The options you compared, and why you chose one",
+          "How you kept a way back if it went wrong"
+        ],
+        "ta": "தெரிஞ்சது எது, தெரியாதது எது, என்ன options இருந்தது, ஏன் ஒண்ணை தேர்ந்தெடுத்தீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Using AI",
+        "ask": {
+          "en": "Tell me about a piece of work where AI helped you, and a moment when it misled you.",
+          "ta": "AI உதவின ஒரு வேலையையும், அது உங்களை தப்பா கொண்டு போன ஒரு தருணத்தையும் சொல்லுங்க."
+        },
+        "points": [
+          "The task, and why AI suited it or didn't",
+          "How you checked its output: tests, reading, a second source",
+          "What you kept in your own hands: private data, the final decision"
+        ],
+        "ta": "எந்த வேலைக்கு AI use பண்ணீங்க, அது சொன்னதை எப்படி சரிபார்த்தீங்க, எதை AI-கிட்ட விடலன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Using AI",
+        "ask": {
+          "en": "When do you decide not to use an AI tool, even though it would be faster?",
+          "ta": "வேகமா முடியும்னாலும், எப்ப AI tool வேண்டாம்னு முடிவு பண்ணுவீங்க?"
+        },
+        "points": [
+          "The task, and why AI suited it or didn't",
+          "How you checked its output: tests, reading, a second source",
+          "What you kept in your own hands: private data, the final decision"
+        ],
+        "ta": "எந்த வேலைக்கு AI use பண்ணீங்க, அது சொன்னதை எப்படி சரிபார்த்தீங்க, எதை AI-கிட்ட விடலன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "senior",
+    "title": "Senior engineer",
+    "about": "4 questions, drawn fresh each time",
+    "level": "Medium",
+    "minutes": 24,
+    "group": "By role",
+    "count": 4,
+    "pool": [
+      {
+        "skill": "Motivation",
+        "ask": {
+          "en": "Walk me through your background, and stop at the work you are proudest of.",
+          "ta": "உங்களை பத்தி சொல்லுங்க. உங்களுக்கு ரொம்ப பெருமையான வேலையில நிறுத்துங்க."
+        },
+        "points": [
+          "One true reason that fits this role",
+          "Something you have built or learned that shows it",
+          "What you want to be better at in two years"
+        ],
+        "ta": "இந்த வேலைக்கு பொருந்துற ஒரு உண்மையான காரணம், அதை காட்டுற நீங்க செஞ்ச ஒரு விஷயம், அடுத்து என்ன கத்துக்கணும்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Adapting",
+        "ask": {
+          "en": "Tell me about a feature whose requirements changed after you had started building it.",
+          "ta": "பாதி build பண்ணின பிறகு requirements மாறின ஒரு feature பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "What changed and when you learned it",
+          "What you stopped, kept or cut, and who you told",
+          "The result, and what you would do sooner next time"
+        ],
+        "ta": "என்ன மாறுச்சு, எதை நிறுத்தினீங்க, எதை வெச்சீங்க, யார்கிட்ட சொன்னீங்கன்னு வரிசையா சொல்லுங்க."
+      },
+      {
+        "skill": "Pressure",
+        "ask": {
+          "en": "Tell me about a release you were not sure would be ready. What did you do about it?",
+          "ta": "சரியான நேரத்துக்கு முடியுமான்னு சந்தேகமா இருந்த ஒரு release பத்தி சொல்லுங்க. என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "What was at stake, and the real deadline",
+          "What you put first, and what you chose to leave out",
+          "When you raised the risk, and to whom"
+        ],
+        "ta": "எவ்வளவு நேரம் இருந்தது, எதை முதல்ல எடுத்தீங்க, எதை விட்டீங்க, risk-ஐ எப்ப சொன்னீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Judgement",
+        "ask": {
+          "en": "Tell me about a technical choice you made without enough information.",
+          "ta": "போதுமான தகவல் இல்லாம நீங்க எடுத்த ஒரு technical முடிவு பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "What you knew, and what you didn't",
+          "The options you compared, and why you chose one",
+          "How you kept a way back if it went wrong"
+        ],
+        "ta": "தெரிஞ்சது எது, தெரியாதது எது, என்ன options இருந்தது, ஏன் ஒண்ணை தேர்ந்தெடுத்தீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Using AI",
+        "ask": {
+          "en": "Tell me about a piece of work where AI helped you, and a moment when it misled you.",
+          "ta": "AI உதவின ஒரு வேலையையும், அது உங்களை தப்பா கொண்டு போன ஒரு தருணத்தையும் சொல்லுங்க."
+        },
+        "points": [
+          "The task, and why AI suited it or didn't",
+          "How you checked its output: tests, reading, a second source",
+          "What you kept in your own hands: private data, the final decision"
+        ],
+        "ta": "எந்த வேலைக்கு AI use பண்ணீங்க, அது சொன்னதை எப்படி சரிபார்த்தீங்க, எதை AI-கிட்ட விடலன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Using AI",
+        "ask": {
+          "en": "When do you decide not to use an AI tool, even though it would be faster?",
+          "ta": "வேகமா முடியும்னாலும், எப்ப AI tool வேண்டாம்னு முடிவு பண்ணுவீங்க?"
+        },
+        "points": [
+          "The task, and why AI suited it or didn't",
+          "How you checked its output: tests, reading, a second source",
+          "What you kept in your own hands: private data, the final decision"
+        ],
+        "ta": "எந்த வேலைக்கு AI use பண்ணீங்க, அது சொன்னதை எப்படி சரிபார்த்தீங்க, எதை AI-கிட்ட விடலன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Failure",
+        "ask": {
+          "en": "Tell me about an incident in production that you led. What did you change after it?",
+          "ta": "Production-ல நீங்க முன்னின்று சரி செஞ்ச ஒரு incident பத்தி சொல்லுங்க. அதுக்கப்புறம் என்ன மாத்தினீங்க?"
+        },
+        "points": [
+          "A real mistake of yours, said plainly",
+          "What you did in the first hours to limit the damage",
+          "The habit or check that stops it from happening again"
+        ],
+        "ta": "உண்மையான ஒரு தப்பை நேரா ஒத்துக்கோங்க. உடனே என்ன செஞ்சீங்க, மறுபடி நடக்காம என்ன மாத்தினீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Influence",
+        "ask": {
+          "en": "Tell me about a time you changed a decision made by someone more senior.",
+          "ta": "உங்களை விட senior ஒருத்தர் எடுத்த முடிவை நீங்க மாத்தின அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "Who had to agree, and what they cared about",
+          "The evidence you brought: a demo, numbers, a user's words",
+          "What they decided, even if it wasn't your idea"
+        ],
+        "ta": "யார் ஒத்துக்கணும், அவங்களுக்கு என்ன முக்கியம், நீங்க என்ன ஆதாரம் காட்டினீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Mentoring",
+        "ask": {
+          "en": "Tell me about someone who became better at their work because of you.",
+          "ta": "உங்களால வேலையில முன்னேறின ஒருத்தர் பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "What the person found hard",
+          "What you did over weeks, not one talk",
+          "What they can now do without you"
+        ],
+        "ta": "அவங்களுக்கு எது கஷ்டமா இருந்தது, நீங்க எப்படி உதவினீங்க, இப்ப அவங்க தனியா என்ன செய்றாங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Ownership",
+        "ask": {
+          "en": "Tell me about old code you made healthier while still shipping features.",
+          "ta": "Features-ஐயும் கொடுத்துக்கிட்டே பழைய code-ஐ நீங்க சீர் பண்ணின அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "A problem that was yours, or that you chose to make yours",
+          "What you did yourself, step by step, with 'I'",
+          "What changed afterwards, with a number if you have one"
+        ],
+        "ta": "யாரும் சொல்லாமலே நீங்க எடுத்து செஞ்ச வேலை. 'நாங்க' இல்ல, 'நான்' என்ன செஞ்சேன்னு சொல்லுங்க. முடிவை ஒரு number-ஓட சொல்லுங்க."
+      },
+      {
+        "skill": "Conflict",
+        "ask": {
+          "en": "Two teams wanted opposite things from your system. How did you settle it?",
+          "ta": "உங்க system-ல ரெண்டு team எதிர் எதிரா கேட்டாங்க. எப்படி தீர்த்தீங்க?"
+        },
+        "points": [
+          "The other person's view, told fairly",
+          "How you talked it out: facts, a small test, or a third opinion",
+          "The decision, and how you worked together after it"
+        ],
+        "ta": "மத்தவங்க பக்கத்தையும் நியாயமா சொல்லுங்க. எப்படி பேசி தீர்த்தீங்க, அதுக்கப்புறம் எப்படி சேர்ந்து வேலை பண்ணீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "staff",
+    "title": "Staff engineer",
+    "about": "5 questions, drawn fresh each time",
+    "level": "Hard",
+    "minutes": 30,
+    "group": "By role",
+    "count": 5,
+    "pool": [
+      {
+        "skill": "Using AI",
+        "ask": {
+          "en": "Tell me about a piece of work where AI helped you, and a moment when it misled you.",
+          "ta": "AI உதவின ஒரு வேலையையும், அது உங்களை தப்பா கொண்டு போன ஒரு தருணத்தையும் சொல்லுங்க."
+        },
+        "points": [
+          "The task, and why AI suited it or didn't",
+          "How you checked its output: tests, reading, a second source",
+          "What you kept in your own hands: private data, the final decision"
+        ],
+        "ta": "எந்த வேலைக்கு AI use பண்ணீங்க, அது சொன்னதை எப்படி சரிபார்த்தீங்க, எதை AI-கிட்ட விடலன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Influence",
+        "ask": {
+          "en": "Tell me about a time you changed a decision made by someone more senior.",
+          "ta": "உங்களை விட senior ஒருத்தர் எடுத்த முடிவை நீங்க மாத்தின அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "Who had to agree, and what they cared about",
+          "The evidence you brought: a demo, numbers, a user's words",
+          "What they decided, even if it wasn't your idea"
+        ],
+        "ta": "யார் ஒத்துக்கணும், அவங்களுக்கு என்ன முக்கியம், நீங்க என்ன ஆதாரம் காட்டினீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Mentoring",
+        "ask": {
+          "en": "Tell me about someone who became better at their work because of you.",
+          "ta": "உங்களால வேலையில முன்னேறின ஒருத்தர் பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "What the person found hard",
+          "What you did over weeks, not one talk",
+          "What they can now do without you"
+        ],
+        "ta": "அவங்களுக்கு எது கஷ்டமா இருந்தது, நீங்க எப்படி உதவினீங்க, இப்ப அவங்க தனியா என்ன செய்றாங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Conflict",
+        "ask": {
+          "en": "Two teams wanted opposite things from your system. How did you settle it?",
+          "ta": "உங்க system-ல ரெண்டு team எதிர் எதிரா கேட்டாங்க. எப்படி தீர்த்தீங்க?"
+        },
+        "points": [
+          "The other person's view, told fairly",
+          "How you talked it out: facts, a small test, or a third opinion",
+          "The decision, and how you worked together after it"
+        ],
+        "ta": "மத்தவங்க பக்கத்தையும் நியாயமா சொல்லுங்க. எப்படி பேசி தீர்த்தீங்க, அதுக்கப்புறம் எப்படி சேர்ந்து வேலை பண்ணீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Direction",
+        "ask": {
+          "en": "Tell me about a direction you set that several teams followed.",
+          "ta": "பல teams பின்பற்றின ஒரு technical direction-ஐ நீங்க எப்படி உருவாக்கினீங்க?"
+        },
+        "points": [
+          "The problem behind the plan, not only the plan",
+          "How you split the work and made trade-offs across teams",
+          "How you measured whether it worked"
+        ],
+        "ta": "திட்டத்துக்கு பின்னாடி இருக்கிற பிரச்சினை, வேலையை எப்படி பிரிச்சீங்க, வெற்றியை எப்படி அளந்தீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Direction",
+        "ask": {
+          "en": "Tell me about something you persuaded people to stop building.",
+          "ta": "எல்லாரும் build பண்ணிட்டு இருந்த ஒண்ணை நிறுத்த வெச்ச அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "The problem behind the plan, not only the plan",
+          "How you split the work and made trade-offs across teams",
+          "How you measured whether it worked"
+        ],
+        "ta": "திட்டத்துக்கு பின்னாடி இருக்கிற பிரச்சினை, வேலையை எப்படி பிரிச்சீங்க, வெற்றியை எப்படி அளந்தீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Judgement",
+        "ask": {
+          "en": "Tell me about a bet that looked wrong for months. Why did you stay, or leave?",
+          "ta": "பல மாசம் தப்பா தெரிஞ்ச ஒரு முடிவுல ஏன் தொடர்ந்தீங்க, இல்ல ஏன் விட்டீங்க?"
+        },
+        "points": [
+          "What you knew, and what you didn't",
+          "The options you compared, and why you chose one",
+          "How you kept a way back if it went wrong"
+        ],
+        "ta": "தெரிஞ்சது எது, தெரியாதது எது, என்ன options இருந்தது, ஏன் ஒண்ணை தேர்ந்தெடுத்தீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Failure",
+        "ask": {
+          "en": "Tell me about an architecture you designed that you would not design again.",
+          "ta": "நீங்க design பண்ணின, ஆனா மறுபடி அப்படி பண்ண மாட்டீங்கங்கிற ஒரு architecture பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "A real mistake of yours, said plainly",
+          "What you did in the first hours to limit the damage",
+          "The habit or check that stops it from happening again"
+        ],
+        "ta": "உண்மையான ஒரு தப்பை நேரா ஒத்துக்கோங்க. உடனே என்ன செஞ்சீங்க, மறுபடி நடக்காம என்ன மாத்தினீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "manager",
+    "title": "Engineering manager",
+    "about": "4 questions, drawn fresh each time",
+    "level": "Hard",
+    "minutes": 24,
+    "group": "By role",
+    "count": 4,
+    "pool": [
+      {
+        "skill": "Using AI",
+        "ask": {
+          "en": "Tell me about a piece of work where AI helped you, and a moment when it misled you.",
+          "ta": "AI உதவின ஒரு வேலையையும், அது உங்களை தப்பா கொண்டு போன ஒரு தருணத்தையும் சொல்லுங்க."
+        },
+        "points": [
+          "The task, and why AI suited it or didn't",
+          "How you checked its output: tests, reading, a second source",
+          "What you kept in your own hands: private data, the final decision"
+        ],
+        "ta": "எந்த வேலைக்கு AI use பண்ணீங்க, அது சொன்னதை எப்படி சரிபார்த்தீங்க, எதை AI-கிட்ட விடலன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "People",
+        "ask": {
+          "en": "Tell me about a hard conversation with someone on your team about their work.",
+          "ta": "உங்க team-ல ஒருத்தர்கிட்ட அவர் வேலை பத்தி கஷ்டமான ஒரு பேச்சு பேசின அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "What you saw, with an example and not a label",
+          "The conversation itself: what you said and heard",
+          "The follow-up, and how it ended for the person and the team"
+        ],
+        "ta": "என்ன கவனிச்சீங்கன்னு ஒரு உதாரணத்தோட சொல்லுங்க. நேரா என்ன பேசினீங்க, அதுக்கப்புறம் என்ன ஆச்சுன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "People",
+        "ask": {
+          "en": "Tell me about a strong engineer you were about to lose. What did you do?",
+          "ta": "நல்ல engineer ஒருத்தர் வேலையை விட இருந்தப்ப நீங்க என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "What you saw, with an example and not a label",
+          "The conversation itself: what you said and heard",
+          "The follow-up, and how it ended for the person and the team"
+        ],
+        "ta": "என்ன கவனிச்சீங்கன்னு ஒரு உதாரணத்தோட சொல்லுங்க. நேரா என்ன பேசினீங்க, அதுக்கப்புறம் என்ன ஆச்சுன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "People",
+        "ask": {
+          "en": "Tell me about a hire that didn't work out. What do you check now?",
+          "ta": "சரியா அமையாத ஒரு hiring பத்தி சொல்லுங்க. இப்ப என்ன சரிபார்ப்பீங்க?"
+        },
+        "points": [
+          "What you saw, with an example and not a label",
+          "The conversation itself: what you said and heard",
+          "The follow-up, and how it ended for the person and the team"
+        ],
+        "ta": "என்ன கவனிச்சீங்கன்னு ஒரு உதாரணத்தோட சொல்லுங்க. நேரா என்ன பேசினீங்க, அதுக்கப்புறம் என்ன ஆச்சுன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Direction",
+        "ask": {
+          "en": "How did you decide what your team would not do last quarter?",
+          "ta": "போன quarter-ல உங்க team எதை செய்யக்கூடாதுன்னு எப்படி முடிவு பண்ணீங்க?"
+        },
+        "points": [
+          "The problem behind the plan, not only the plan",
+          "How you split the work and made trade-offs across teams",
+          "How you measured whether it worked"
+        ],
+        "ta": "திட்டத்துக்கு பின்னாடி இருக்கிற பிரச்சினை, வேலையை எப்படி பிரிச்சீங்க, வெற்றியை எப்படி அளந்தீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Pressure",
+        "ask": {
+          "en": "Your team is late and leadership wants the date. Tell me about a time like that.",
+          "ta": "Team தாமதம், மேல இருந்து தேதி கேக்கிறாங்க. அப்படி ஒரு சூழ்நிலையை சொல்லுங்க."
+        },
+        "points": [
+          "What was at stake, and the real deadline",
+          "What you put first, and what you chose to leave out",
+          "When you raised the risk, and to whom"
+        ],
+        "ta": "எவ்வளவு நேரம் இருந்தது, எதை முதல்ல எடுத்தீங்க, எதை விட்டீங்க, risk-ஐ எப்ப சொன்னீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "ownership",
+    "title": "Ownership",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Ownership",
+        "ask": {
+          "en": "Tell me about a bug or gap nobody was assigned to, that you closed anyway.",
+          "ta": "யாருக்கும் ஒதுக்காத ஒரு bug-ஐ நீங்களா எடுத்து முடிச்ச அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "A problem that was yours, or that you chose to make yours",
+          "What you did yourself, step by step, with 'I'",
+          "What changed afterwards, with a number if you have one"
+        ],
+        "ta": "யாரும் சொல்லாமலே நீங்க எடுத்து செஞ்ச வேலை. 'நாங்க' இல்ல, 'நான்' என்ன செஞ்சேன்னு சொல்லுங்க. முடிவை ஒரு number-ஓட சொல்லுங்க."
+      },
+      {
+        "skill": "Ownership",
+        "ask": {
+          "en": "Tell me about old code you made healthier while still shipping features.",
+          "ta": "Features-ஐயும் கொடுத்துக்கிட்டே பழைய code-ஐ நீங்க சீர் பண்ணின அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "A problem that was yours, or that you chose to make yours",
+          "What you did yourself, step by step, with 'I'",
+          "What changed afterwards, with a number if you have one"
+        ],
+        "ta": "யாரும் சொல்லாமலே நீங்க எடுத்து செஞ்ச வேலை. 'நாங்க' இல்ல, 'நான்' என்ன செஞ்சேன்னு சொல்லுங்க. முடிவை ஒரு number-ஓட சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "conflict",
+    "title": "Conflict",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Conflict",
+        "ask": {
+          "en": "In a team project, somebody didn't do their share. What did you do?",
+          "ta": "ஒரு team project-ல ஒருத்தர் அவர் பங்கை செய்யல. நீங்க என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "The other person's view, told fairly",
+          "How you talked it out: facts, a small test, or a third opinion",
+          "The decision, and how you worked together after it"
+        ],
+        "ta": "மத்தவங்க பக்கத்தையும் நியாயமா சொல்லுங்க. எப்படி பேசி தீர்த்தீங்க, அதுக்கப்புறம் எப்படி சேர்ந்து வேலை பண்ணீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Conflict",
+        "ask": {
+          "en": "A reviewer kept rejecting your approach. How did it end?",
+          "ta": "Reviewer உங்க approach-ஐ திரும்ப திரும்ப reject பண்ணினார். கடைசியா எப்படி முடிஞ்சது?"
+        },
+        "points": [
+          "The other person's view, told fairly",
+          "How you talked it out: facts, a small test, or a third opinion",
+          "The decision, and how you worked together after it"
+        ],
+        "ta": "மத்தவங்க பக்கத்தையும் நியாயமா சொல்லுங்க. எப்படி பேசி தீர்த்தீங்க, அதுக்கப்புறம் எப்படி சேர்ந்து வேலை பண்ணீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Conflict",
+        "ask": {
+          "en": "Two teams wanted opposite things from your system. How did you settle it?",
+          "ta": "உங்க system-ல ரெண்டு team எதிர் எதிரா கேட்டாங்க. எப்படி தீர்த்தீங்க?"
+        },
+        "points": [
+          "The other person's view, told fairly",
+          "How you talked it out: facts, a small test, or a third opinion",
+          "The decision, and how you worked together after it"
+        ],
+        "ta": "மத்தவங்க பக்கத்தையும் நியாயமா சொல்லுங்க. எப்படி பேசி தீர்த்தீங்க, அதுக்கப்புறம் எப்படி சேர்ந்து வேலை பண்ணீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "failure",
+    "title": "Failure",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Failure",
+        "ask": {
+          "en": "Tell me about something you broke. How did you find out, and what did you do next?",
+          "ta": "நீங்க உடைச்ச ஒரு விஷயம் பத்தி சொல்லுங்க. எப்படி தெரிஞ்சது, அடுத்து என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "A real mistake of yours, said plainly",
+          "What you did in the first hours to limit the damage",
+          "The habit or check that stops it from happening again"
+        ],
+        "ta": "உண்மையான ஒரு தப்பை நேரா ஒத்துக்கோங்க. உடனே என்ன செஞ்சீங்க, மறுபடி நடக்காம என்ன மாத்தினீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Failure",
+        "ask": {
+          "en": "Tell me about an incident in production that you led. What did you change after it?",
+          "ta": "Production-ல நீங்க முன்னின்று சரி செஞ்ச ஒரு incident பத்தி சொல்லுங்க. அதுக்கப்புறம் என்ன மாத்தினீங்க?"
+        },
+        "points": [
+          "A real mistake of yours, said plainly",
+          "What you did in the first hours to limit the damage",
+          "The habit or check that stops it from happening again"
+        ],
+        "ta": "உண்மையான ஒரு தப்பை நேரா ஒத்துக்கோங்க. உடனே என்ன செஞ்சீங்க, மறுபடி நடக்காம என்ன மாத்தினீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Failure",
+        "ask": {
+          "en": "Tell me about an architecture you designed that you would not design again.",
+          "ta": "நீங்க design பண்ணின, ஆனா மறுபடி அப்படி பண்ண மாட்டீங்கங்கிற ஒரு architecture பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "A real mistake of yours, said plainly",
+          "What you did in the first hours to limit the damage",
+          "The habit or check that stops it from happening again"
+        ],
+        "ta": "உண்மையான ஒரு தப்பை நேரா ஒத்துக்கோங்க. உடனே என்ன செஞ்சீங்க, மறுபடி நடக்காம என்ன மாத்தினீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "adapting",
+    "title": "Adapting",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Adapting",
+        "ask": {
+          "en": "Tell me about a feature whose requirements changed after you had started building it.",
+          "ta": "பாதி build பண்ணின பிறகு requirements மாறின ஒரு feature பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "What changed and when you learned it",
+          "What you stopped, kept or cut, and who you told",
+          "The result, and what you would do sooner next time"
+        ],
+        "ta": "என்ன மாறுச்சு, எதை நிறுத்தினீங்க, எதை வெச்சீங்க, யார்கிட்ட சொன்னீங்கன்னு வரிசையா சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "learning",
+    "title": "Learning",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Learning",
+        "ask": {
+          "en": "Tell me about a project you built outside your syllabus. What was the hardest part?",
+          "ta": "பாடத்துக்கு வெளியே நீங்க செஞ்ச ஒரு project பத்தி சொல்லுங்க. எது ரொம்ப கஷ்டமா இருந்தது?"
+        },
+        "points": [
+          "Why you needed it, and by when",
+          "How you learned: a small build, docs, asking someone",
+          "The proof you had learned it: something that shipped"
+        ],
+        "ta": "ஏன் கத்துக்க வேண்டி வந்தது, எப்படி கத்துக்கிட்டீங்க, அதை வெச்சு என்ன செஞ்சு முடிச்சீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Learning",
+        "ask": {
+          "en": "Tell me about a time you had to become useful with something new within days.",
+          "ta": "சில நாட்கள்லயே புதுசா ஒண்ணை கத்துக்கிட்டு வேலை செய்ய வேண்டிய சூழ்நிலை பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "Why you needed it, and by when",
+          "How you learned: a small build, docs, asking someone",
+          "The proof you had learned it: something that shipped"
+        ],
+        "ta": "ஏன் கத்துக்க வேண்டி வந்தது, எப்படி கத்துக்கிட்டீங்க, அதை வெச்சு என்ன செஞ்சு முடிச்சீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "pressure",
+    "title": "Pressure",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Pressure",
+        "ask": {
+          "en": "Tell me about a week when exams, a project and something else all landed together.",
+          "ta": "Exam, project, வேற வேலை எல்லாம் ஒரே வாரத்துல வந்தப்ப எப்படி சமாளிச்சீங்க?"
+        },
+        "points": [
+          "What was at stake, and the real deadline",
+          "What you put first, and what you chose to leave out",
+          "When you raised the risk, and to whom"
+        ],
+        "ta": "எவ்வளவு நேரம் இருந்தது, எதை முதல்ல எடுத்தீங்க, எதை விட்டீங்க, risk-ஐ எப்ப சொன்னீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Pressure",
+        "ask": {
+          "en": "Tell me about a release you were not sure would be ready. What did you do about it?",
+          "ta": "சரியான நேரத்துக்கு முடியுமான்னு சந்தேகமா இருந்த ஒரு release பத்தி சொல்லுங்க. என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "What was at stake, and the real deadline",
+          "What you put first, and what you chose to leave out",
+          "When you raised the risk, and to whom"
+        ],
+        "ta": "எவ்வளவு நேரம் இருந்தது, எதை முதல்ல எடுத்தீங்க, எதை விட்டீங்க, risk-ஐ எப்ப சொன்னீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Pressure",
+        "ask": {
+          "en": "Your team is late and leadership wants the date. Tell me about a time like that.",
+          "ta": "Team தாமதம், மேல இருந்து தேதி கேக்கிறாங்க. அப்படி ஒரு சூழ்நிலையை சொல்லுங்க."
+        },
+        "points": [
+          "What was at stake, and the real deadline",
+          "What you put first, and what you chose to leave out",
+          "When you raised the risk, and to whom"
+        ],
+        "ta": "எவ்வளவு நேரம் இருந்தது, எதை முதல்ல எடுத்தீங்க, எதை விட்டீங்க, risk-ஐ எப்ப சொன்னீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "judgement",
+    "title": "Judgement",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Judgement",
+        "ask": {
+          "en": "Tell me about a technical choice you made without enough information.",
+          "ta": "போதுமான தகவல் இல்லாம நீங்க எடுத்த ஒரு technical முடிவு பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "What you knew, and what you didn't",
+          "The options you compared, and why you chose one",
+          "How you kept a way back if it went wrong"
+        ],
+        "ta": "தெரிஞ்சது எது, தெரியாதது எது, என்ன options இருந்தது, ஏன் ஒண்ணை தேர்ந்தெடுத்தீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Judgement",
+        "ask": {
+          "en": "Tell me about a bet that looked wrong for months. Why did you stay, or leave?",
+          "ta": "பல மாசம் தப்பா தெரிஞ்ச ஒரு முடிவுல ஏன் தொடர்ந்தீங்க, இல்ல ஏன் விட்டீங்க?"
+        },
+        "points": [
+          "What you knew, and what you didn't",
+          "The options you compared, and why you chose one",
+          "How you kept a way back if it went wrong"
+        ],
+        "ta": "தெரிஞ்சது எது, தெரியாதது எது, என்ன options இருந்தது, ஏன் ஒண்ணை தேர்ந்தெடுத்தீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "influence",
+    "title": "Influence",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Influence",
+        "ask": {
+          "en": "Tell me about a time you changed a decision made by someone more senior.",
+          "ta": "உங்களை விட senior ஒருத்தர் எடுத்த முடிவை நீங்க மாத்தின அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "Who had to agree, and what they cared about",
+          "The evidence you brought: a demo, numbers, a user's words",
+          "What they decided, even if it wasn't your idea"
+        ],
+        "ta": "யார் ஒத்துக்கணும், அவங்களுக்கு என்ன முக்கியம், நீங்க என்ன ஆதாரம் காட்டினீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "mentoring",
+    "title": "Mentoring",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Mentoring",
+        "ask": {
+          "en": "Tell me about someone who became better at their work because of you.",
+          "ta": "உங்களால வேலையில முன்னேறின ஒருத்தர் பத்தி சொல்லுங்க."
+        },
+        "points": [
+          "What the person found hard",
+          "What you did over weeks, not one talk",
+          "What they can now do without you"
+        ],
+        "ta": "அவங்களுக்கு எது கஷ்டமா இருந்தது, நீங்க எப்படி உதவினீங்க, இப்ப அவங்க தனியா என்ன செய்றாங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "direction",
+    "title": "Direction",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Direction",
+        "ask": {
+          "en": "Tell me about a direction you set that several teams followed.",
+          "ta": "பல teams பின்பற்றின ஒரு technical direction-ஐ நீங்க எப்படி உருவாக்கினீங்க?"
+        },
+        "points": [
+          "The problem behind the plan, not only the plan",
+          "How you split the work and made trade-offs across teams",
+          "How you measured whether it worked"
+        ],
+        "ta": "திட்டத்துக்கு பின்னாடி இருக்கிற பிரச்சினை, வேலையை எப்படி பிரிச்சீங்க, வெற்றியை எப்படி அளந்தீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Direction",
+        "ask": {
+          "en": "Tell me about something you persuaded people to stop building.",
+          "ta": "எல்லாரும் build பண்ணிட்டு இருந்த ஒண்ணை நிறுத்த வெச்ச அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "The problem behind the plan, not only the plan",
+          "How you split the work and made trade-offs across teams",
+          "How you measured whether it worked"
+        ],
+        "ta": "திட்டத்துக்கு பின்னாடி இருக்கிற பிரச்சினை, வேலையை எப்படி பிரிச்சீங்க, வெற்றியை எப்படி அளந்தீங்கன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Direction",
+        "ask": {
+          "en": "How did you decide what your team would not do last quarter?",
+          "ta": "போன quarter-ல உங்க team எதை செய்யக்கூடாதுன்னு எப்படி முடிவு பண்ணீங்க?"
+        },
+        "points": [
+          "The problem behind the plan, not only the plan",
+          "How you split the work and made trade-offs across teams",
+          "How you measured whether it worked"
+        ],
+        "ta": "திட்டத்துக்கு பின்னாடி இருக்கிற பிரச்சினை, வேலையை எப்படி பிரிச்சீங்க, வெற்றியை எப்படி அளந்தீங்கன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "people",
+    "title": "People",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "People",
+        "ask": {
+          "en": "Tell me about a hard conversation with someone on your team about their work.",
+          "ta": "உங்க team-ல ஒருத்தர்கிட்ட அவர் வேலை பத்தி கஷ்டமான ஒரு பேச்சு பேசின அனுபவம் சொல்லுங்க."
+        },
+        "points": [
+          "What you saw, with an example and not a label",
+          "The conversation itself: what you said and heard",
+          "The follow-up, and how it ended for the person and the team"
+        ],
+        "ta": "என்ன கவனிச்சீங்கன்னு ஒரு உதாரணத்தோட சொல்லுங்க. நேரா என்ன பேசினீங்க, அதுக்கப்புறம் என்ன ஆச்சுன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "People",
+        "ask": {
+          "en": "Tell me about a strong engineer you were about to lose. What did you do?",
+          "ta": "நல்ல engineer ஒருத்தர் வேலையை விட இருந்தப்ப நீங்க என்ன செஞ்சீங்க?"
+        },
+        "points": [
+          "What you saw, with an example and not a label",
+          "The conversation itself: what you said and heard",
+          "The follow-up, and how it ended for the person and the team"
+        ],
+        "ta": "என்ன கவனிச்சீங்கன்னு ஒரு உதாரணத்தோட சொல்லுங்க. நேரா என்ன பேசினீங்க, அதுக்கப்புறம் என்ன ஆச்சுன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "People",
+        "ask": {
+          "en": "Tell me about a hire that didn't work out. What do you check now?",
+          "ta": "சரியா அமையாத ஒரு hiring பத்தி சொல்லுங்க. இப்ப என்ன சரிபார்ப்பீங்க?"
+        },
+        "points": [
+          "What you saw, with an example and not a label",
+          "The conversation itself: what you said and heard",
+          "The follow-up, and how it ended for the person and the team"
+        ],
+        "ta": "என்ன கவனிச்சீங்கன்னு ஒரு உதாரணத்தோட சொல்லுங்க. நேரா என்ன பேசினீங்க, அதுக்கப்புறம் என்ன ஆச்சுன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "using-ai",
+    "title": "Using AI",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Using AI",
+        "ask": {
+          "en": "Tell me about a piece of work where AI helped you, and a moment when it misled you.",
+          "ta": "AI உதவின ஒரு வேலையையும், அது உங்களை தப்பா கொண்டு போன ஒரு தருணத்தையும் சொல்லுங்க."
+        },
+        "points": [
+          "The task, and why AI suited it or didn't",
+          "How you checked its output: tests, reading, a second source",
+          "What you kept in your own hands: private data, the final decision"
+        ],
+        "ta": "எந்த வேலைக்கு AI use பண்ணீங்க, அது சொன்னதை எப்படி சரிபார்த்தீங்க, எதை AI-கிட்ட விடலன்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Using AI",
+        "ask": {
+          "en": "When do you decide not to use an AI tool, even though it would be faster?",
+          "ta": "வேகமா முடியும்னாலும், எப்ப AI tool வேண்டாம்னு முடிவு பண்ணுவீங்க?"
+        },
+        "points": [
+          "The task, and why AI suited it or didn't",
+          "How you checked its output: tests, reading, a second source",
+          "What you kept in your own hands: private data, the final decision"
+        ],
+        "ta": "எந்த வேலைக்கு AI use பண்ணீங்க, அது சொன்னதை எப்படி சரிபார்த்தீங்க, எதை AI-கிட்ட விடலன்னு சொல்லுங்க."
+      }
+    ]
+  },
+  {
+    "id": "motivation",
+    "title": "Motivation",
+    "about": "One question on this skill alone",
+    "level": "Easy",
+    "minutes": 6,
+    "group": "One skill",
+    "count": 1,
+    "pool": [
+      {
+        "skill": "Motivation",
+        "ask": {
+          "en": "Why do you want to work in software, and why now?",
+          "ta": "Software வேலைக்கு ஏன் வரணும்னு நினைக்கிறீங்க? ஏன் இப்ப?"
+        },
+        "points": [
+          "One true reason that fits this role",
+          "Something you have built or learned that shows it",
+          "What you want to be better at in two years"
+        ],
+        "ta": "இந்த வேலைக்கு பொருந்துற ஒரு உண்மையான காரணம், அதை காட்டுற நீங்க செஞ்ச ஒரு விஷயம், அடுத்து என்ன கத்துக்கணும்னு சொல்லுங்க."
+      },
+      {
+        "skill": "Motivation",
+        "ask": {
+          "en": "Walk me through your background, and stop at the work you are proudest of.",
+          "ta": "உங்களை பத்தி சொல்லுங்க. உங்களுக்கு ரொம்ப பெருமையான வேலையில நிறுத்துங்க."
+        },
+        "points": [
+          "One true reason that fits this role",
+          "Something you have built or learned that shows it",
+          "What you want to be better at in two years"
+        ],
+        "ta": "இந்த வேலைக்கு பொருந்துற ஒரு உண்மையான காரணம், அதை காட்டுற நீங்க செஞ்ச ஒரு விஷயம், அடுத்து என்ன கத்துக்கணும்னு சொல்லுங்க."
+      }
+    ]
+  }
+]

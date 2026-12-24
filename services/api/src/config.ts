@@ -1,0 +1,10 @@
+import 'dotenv/config';
+
+export const config = {
+  port: Number(process.env.PORT) || 5000,
+  databaseUrl: process.env.DATABASE_URL ?? '',
+  // Shared with the OnusBits web server only. It proves that a forwarded visitor address is real.
+  webSecret: process.env.WEB_SECRET ?? '',
+  // Render sits behind one proxy, so set TRUST_PROXY=1 there to get the real client IP.
+  trustProxy: Number(process.env.TRUST_PROXY ?? 0),
+};
