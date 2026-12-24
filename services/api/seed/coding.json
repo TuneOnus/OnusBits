@@ -15949,5 +15949,1586 @@
       "python": "def spiral(table):\n    top, bottom = 0, len(table) - 1\n    left, right = 0, len(table[0]) - 1\n    read = []\n    while top <= bottom and left <= right:\n        read += [table[top][c] for c in range(left, right + 1)]\n        top += 1\n        read += [table[r][right] for r in range(top, bottom + 1)]\n        right -= 1\n        if top <= bottom:\n            read += [table[bottom][c] for c in range(right, left - 1, -1)]\n            bottom -= 1\n        if left <= right:\n            read += [table[r][left] for r in range(bottom, top - 1, -1)]\n            left += 1\n    return read\n",
       "javascript": "function spiral(table) {\n  let top = 0, bottom = table.length - 1, left = 0, right = table[0].length - 1;\n  const read = [];\n  while (top <= bottom && left <= right) {\n    for (let c = left; c <= right; c++) read.push(table[top][c]);\n    top++;\n    for (let r = top; r <= bottom; r++) read.push(table[r][right]);\n    right--;\n    if (top <= bottom) {\n      for (let c = right; c >= left; c--) read.push(table[bottom][c]);\n      bottom--;\n    }\n    if (left <= right) {\n      for (let r = bottom; r >= top; r--) read.push(table[r][left]);\n      left++;\n    }\n  }\n  return read;\n}\n"
     }
+  },
+  {
+    "id": "free-seat",
+    "title": "The first free seat number",
+    "about": "Core coding",
+    "level": "Hard",
+    "minutes": 35,
+    "group": "Arrays",
+    "statement": [
+      "`taken` holds seat numbers from many forms, in any order. Some are repeated, and some are wrong: 0 or negative. Seats are numbered from 1. Return the smallest seat number that isn't in the list.",
+      "Aim for O(n) time without a second list. You may change `taken`."
+    ],
+    "tamil": "1-ல இருந்து, list-ல இல்லாத சின்ன seat எண் எது? O(n), வேற list இல்லாம.",
+    "examples": [
+      {
+        "input": "taken = [4, 2, 1, -3, 2]",
+        "output": "3",
+        "why": "1 and 2 are taken, 3 isn't"
+      }
+    ],
+    "limits": [
+      "Up to 500,000 numbers"
+    ],
+    "fn": {
+      "python": "free_seat",
+      "javascript": "freeSeat"
+    },
+    "params": [
+      "taken"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            4,
+            2,
+            1,
+            -3,
+            2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            7,
+            8,
+            9
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 2,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            3,
+            4,
+            -1,
+            1
+          ]
+        ],
+        "expected": 2,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n log n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Use the list itself as the map",
+      "ta": "List-ஐயே map-ஆ use பண்ணுதல்"
+    },
+    "hints": [
+      {
+        "en": "With n numbers, between which values must the answer lie?",
+        "ta": "n எண்கள் இருந்தா விடை எதுக்குள்ள இருக்கும்?"
+      },
+      {
+        "en": "Between 1 and n + 1. So each useful number can have a place of its own in the list.",
+        "ta": "1-ல இருந்து n + 1. அதனால ஒவ்வொரு எண்ணுக்கும் list-லயே இடம் இருக்கு."
+      },
+      {
+        "en": "Swap seat x into place x - 1. Then look for the first place with the wrong number.",
+        "ta": "x-ஐ x - 1 இடத்துக்கு swap பண்ணுங்க. தப்பான முதல் இடம் தான் விடை."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "There is a while loop inside the for loop. Why is it still O(n)?",
+        "ta": "For-க்குள்ள while, ஆனாலும் ஏன் O(n)?"
+      },
+      {
+        "en": "What if you may not change the list?",
+        "ta": "List-ஐ மாத்தக்கூடாதுன்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Only the numbers 1 to n matter: n numbers can't fill more than the first n seats.",
+        "Swap each of them to its own place. Every swap puts one number right for good, so there are at most n swaps.",
+        "The first place that doesn't hold its own number is the free seat; if all do, it is n + 1."
+      ],
+      "ta": [
+        "1-ல இருந்து n வரை மட்டும் முக்கியம்.",
+        "ஒவ்வொண்ணையும் அதோட இடத்துக்கு swap பண்ணுங்க. அதிகபட்சம் n swaps.",
+        "சரியான எண் இல்லாத முதல் இடம் விடை. எல்லாம் சரின்னா n + 1."
+      ]
+    },
+    "solution": {
+      "python": "def free_seat(taken):\n    n = len(taken)\n    for i in range(n):\n        while 1 <= taken[i] <= n and taken[taken[i] - 1] != taken[i]:\n            home = taken[i] - 1\n            taken[i], taken[home] = taken[home], taken[i]\n    for i in range(n):\n        if taken[i] != i + 1:\n            return i + 1\n    return n + 1\n",
+      "javascript": "function freeSeat(taken) {\n  const n = taken.length;\n  for (let i = 0; i < n; i++) {\n    while (taken[i] >= 1 && taken[i] <= n && taken[taken[i] - 1] !== taken[i]) {\n      const home = taken[i] - 1;\n      [taken[i], taken[home]] = [taken[home], taken[i]];\n    }\n  }\n  for (let i = 0; i < n; i++) if (taken[i] !== i + 1) return i + 1;\n  return n + 1;\n}\n"
+    }
+  },
+  {
+    "id": "wall-water",
+    "title": "Rain between the walls",
+    "about": "Core coding",
+    "level": "Hard",
+    "minutes": 35,
+    "group": "Two pointers",
+    "statement": [
+      "`walls[i]` is the height of the wall at metre i; every wall is one metre wide. After heavy rain, water stands wherever there is a higher wall on both sides. Return how much water stays, in square metres seen from the side."
+    ],
+    "tamil": "மழைக்கு அப்புறம் சுவர்களுக்கு நடுவுல எவ்வளவு தண்ணி நிக்கும்?",
+    "examples": [
+      {
+        "input": "walls = [3, 1, 4, 2, 1, 2, 3]",
+        "output": "6",
+        "why": "2 over the first gap, 1 + 2 + 1 over the second"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 walls",
+      "Heights are 0 or more"
+    ],
+    "fn": {
+      "python": "water_left",
+      "javascript": "waterLeft"
+    },
+    "params": [
+      "walls"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            1,
+            4,
+            2,
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5,
+            0,
+            5
+          ]
+        ],
+        "expected": 5,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2,
+            0,
+            1,
+            0,
+            3
+          ]
+        ],
+        "expected": 5,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            3,
+            0,
+            2,
+            0,
+            4,
+            0
+          ]
+        ],
+        "expected": 7,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Two pointers with the highest so far",
+      "ta": "இது வரை உயரமானதோட two pointers"
+    },
+    "hints": [
+      {
+        "en": "How high does the water stand above one wall?",
+        "ta": "ஒரு சுவர் மேல தண்ணி எவ்வளவு உயரம் நிக்கும்?"
+      },
+      {
+        "en": "The lower of the highest wall on its left and on its right, minus its own height.",
+        "ta": "இடது, வலது உயரமானதுல சின்னது - அதோட உயரம்."
+      },
+      {
+        "en": "Come in from both ends. The side with the lower highest wall can be settled at once.",
+        "ta": "ரெண்டு முனையில இருந்து வாங்க. உயரம் குறைஞ்ச பக்கத்தை உடனே முடிக்கலாம்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why don't you need the exact highest wall on the other side?",
+        "ta": "மத்த பக்கத்து சரியான உயரம் ஏன் வேண்டாம்?"
+      },
+      {
+        "en": "How would you solve it for a field seen from above?",
+        "ta": "மேல இருந்து பார்க்கிற வயலுக்கு எப்படி?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Keep the highest wall seen from the left and from the right.",
+        "If the left one is lower, the water over the left pointer depends on it alone, as something at least as high stands on the right.",
+        "Add that water, move this pointer, and go on until they meet."
+      ],
+      "ta": [
+        "ரெண்டு பக்கத்துலயும் இது வரை உயரமானதை வைங்க.",
+        "இடது குறைவுன்னா, அங்க தண்ணி அதை மட்டும் பொறுத்தது: வலதுல உயரமானது இருக்கு.",
+        "அதை கூட்டி pointer-ஐ நகர்த்துங்க, சந்திக்கும் வரை."
+      ]
+    },
+    "solution": {
+      "python": "def water_left(walls):\n    i, j = 0, len(walls) - 1\n    left = right = water = 0\n    while i <= j:\n        left = max(left, walls[i])\n        right = max(right, walls[j])\n        if left <= right:\n            water += left - walls[i]\n            i += 1\n        else:\n            water += right - walls[j]\n            j -= 1\n    return water\n",
+      "javascript": "function waterLeft(walls) {\n  let i = 0, j = walls.length - 1;\n  let left = 0, right = 0, water = 0;\n  while (i <= j) {\n    left = Math.max(left, walls[i]);\n    right = Math.max(right, walls[j]);\n    if (left <= right) water += left - walls[i++];\n    else water += right - walls[j--];\n  }\n  return water;\n}\n"
+    }
+  },
+  {
+    "id": "window-peaks",
+    "title": "The peak of every window",
+    "about": "Core coding",
+    "level": "Hard",
+    "minutes": 35,
+    "group": "Sliding window",
+    "statement": [
+      "`load[i]` is the load of a server in second i. For every window of `size` seconds in a row, return the highest load, from the first window to the last."
+    ],
+    "tamil": "size நீளமுள்ள ஒவ்வொரு window-லயும் அதிகமான load எவ்வளவு?",
+    "examples": [
+      {
+        "input": "load = [2, 1, 5, 3, 4, 1], size = 3",
+        "output": "[5, 5, 5, 4]",
+        "why": "The windows are 2 1 5, 1 5 3, 5 3 4 and 3 4 1"
+      }
+    ],
+    "limits": [
+      "Up to 500,000 seconds",
+      "size is at least 1 and at most the number of seconds"
+    ],
+    "fn": {
+      "python": "window_peaks",
+      "javascript": "windowPeaks"
+    },
+    "params": [
+      "load",
+      "size"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            1,
+            5,
+            3,
+            4,
+            1
+          ],
+          3
+        ],
+        "expected": [
+          5,
+          5,
+          5,
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            4
+          ],
+          1
+        ],
+        "expected": [
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          1
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            3,
+            2,
+            1
+          ],
+          3
+        ],
+        "expected": [
+          3
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            7,
+            7,
+            7
+          ],
+          2
+        ],
+        "expected": [
+          7,
+          7
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            9,
+            8,
+            7,
+            6
+          ],
+          2
+        ],
+        "expected": [
+          9,
+          8,
+          7
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            1,
+            2,
+            0,
+            5
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          3,
+          2,
+          5
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n × size)",
+        "O(n²)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n log n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(size)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(size)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Queue that only falls",
+      "ta": "இறங்கு வரிசை queue"
+    },
+    "hints": [
+      {
+        "en": "5 comes after 2 and 1. Can 2 or 1 ever be a peak again?",
+        "ta": "2, 1-க்கு அப்புறம் 5 வந்தா, 2, 1 மறுபடி peak ஆக முடியுமா?"
+      },
+      {
+        "en": "Keep only the seconds that could still become a peak. Their loads fall from front to back.",
+        "ta": "Peak ஆகக்கூடியதை மட்டும் வைங்க. அது இறங்கு வரிசையில இருக்கும்."
+      },
+      {
+        "en": "Drop smaller ones from the back, too old ones from the front. The front is the peak.",
+        "ta": "பின்னாடி சின்னதை, முன்னாடி பழையதை எடுங்க. முன்னாடி இருக்கிறது தான் peak."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why does a heap give O(n log n)?",
+        "ta": "Heap use பண்ணினா ஏன் O(n log n)?"
+      },
+      {
+        "en": "How would you get the peak and the lowest load together?",
+        "ta": "அதிகமும் குறைவும் ஒண்ணா வேணும்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "The queue holds positions whose loads fall from front to back.",
+        "A new load removes every smaller or equal one at the back, since it stays longer and is higher.",
+        "Remove the front when it has left the window; then the front is the peak. Each position enters and leaves once."
+      ],
+      "ta": [
+        "Queue-ல positions, load இறங்கு வரிசையில.",
+        "புதுசு வந்தா பின்னாடி சின்னதெல்லாம் போகும்.",
+        "Window தாண்டின முன்னாடி இடத்தை எடுங்க. முன்னாடி இருக்கிறது peak."
+      ]
+    },
+    "solution": {
+      "python": "from collections import deque\n\ndef window_peaks(load, size):\n    queue = deque()\n    peaks = []\n    for i, x in enumerate(load):\n        while queue and load[queue[-1]] <= x:\n            queue.pop()\n        queue.append(i)\n        if queue[0] <= i - size:\n            queue.popleft()\n        if i >= size - 1:\n            peaks.append(load[queue[0]])\n    return peaks\n",
+      "javascript": "function windowPeaks(load, size) {\n  const queue = [], peaks = [];\n  let front = 0;\n  load.forEach((x, i) => {\n    while (queue.length > front && load[queue.at(-1)] <= x) queue.pop();\n    queue.push(i);\n    if (queue[front] <= i - size) front++;\n    if (i >= size - 1) peaks.push(load[queue[front]]);\n  });\n  return peaks;\n}\n"
+    }
+  },
+  {
+    "id": "two-list-middle",
+    "title": "The middle of two sorted lists",
+    "about": "Core coding",
+    "level": "Hard",
+    "minutes": 35,
+    "group": "Binary search",
+    "statement": [
+      "`a` and `b` are sorted, and at least one of them isn't empty. Think of them as one sorted list and return its middle number. If the count is even, return the smaller of the two middle ones.",
+      "Don't join the lists: aim for logarithmic time."
+    ],
+    "tamil": "ரெண்டு sorted list-ஐ சேர்த்தா நடு எண் எது? சேர்க்காம, log நேரத்துல.",
+    "examples": [
+      {
+        "input": "a = [1, 4, 9], b = [3, 7]",
+        "output": "4",
+        "why": "1 3 4 7 9: the middle is 4"
+      },
+      {
+        "input": "a = [1, 2], b = [3, 5]",
+        "output": "2",
+        "why": "1 2 3 5: the smaller middle is 2"
+      }
+    ],
+    "limits": [
+      "Up to 1,000,000 numbers each"
+    ],
+    "fn": {
+      "python": "middle_of_two",
+      "javascript": "middleOfTwo"
+    },
+    "params": [
+      "a",
+      "b"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            4,
+            9
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [],
+          [
+            6
+          ]
+        ],
+        "expected": 6,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2
+          ],
+          []
+        ],
+        "expected": 2,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5,
+            6,
+            7
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 3,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            10
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -3,
+            0
+          ],
+          [
+            -5,
+            8,
+            9
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(1)",
+        "O(log min(n, m))",
+        "O(log (n + m))",
+        "O(n + m)"
+      ],
+      "best": "O(log min(n, m))",
+      "fine": [
+        "O(log (n + m))"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n + m)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Binary search for the cut",
+      "ta": "வெட்டுற இடத்துக்கு binary search"
+    },
+    "hints": [
+      {
+        "en": "The left half has a fixed size. If i numbers of it come from a, how many come from b?",
+        "ta": "இடது பாதி அளவு தெரியும். a-ல இருந்து i-னா, b-ல இருந்து எத்தனை?"
+      },
+      {
+        "en": "A cut is right when nothing on the left is larger than anything on the right.",
+        "ta": "இடதுல இருக்கிறது எதுவும் வலதை விட பெரிசா இல்லன்னா வெட்டு சரி."
+      },
+      {
+        "en": "If the next number of a is smaller than the last one taken from b, take more from a. Binary search on i.",
+        "ta": "a-ன் அடுத்தது b-ல எடுத்த கடைசியை விட சின்னதுன்னா, a-ல அதிகம் எடுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why search in the shorter list?",
+        "ta": "ஏன் சின்ன list-ல தேடணும்?"
+      },
+      {
+        "en": "How would you find the k-th smallest number?",
+        "ta": "k-வது சின்ன எண் எப்படி?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "The left half holds half = (n + m + 1) // 2 numbers: i from `a` and half - i from `b`.",
+        "Search for the smallest i for which the next number of `a` is not smaller than the last number taken from `b`.",
+        "The answer is the larger of the last numbers taken from the two lists."
+      ],
+      "ta": [
+        "இடது பாதி half = (n + m + 1) // 2 எண்கள்: a-ல i, b-ல half - i.",
+        "a-ன் அடுத்தது, b-ல எடுத்த கடைசியை விட சின்னதா இல்லாத சின்ன i-ஐ தேடுங்க.",
+        "ரெண்டுலயும் எடுத்த கடைசி எண்கள்ல பெரியது விடை."
+      ]
+    },
+    "solution": {
+      "python": "def middle_of_two(a, b):\n    if len(a) > len(b):\n        a, b = b, a\n    half = (len(a) + len(b) + 1) // 2\n    low, high = 0, len(a)\n    while low < high:\n        i = (low + high) // 2\n        if a[i] < b[half - i - 1]:\n            low = i + 1\n        else:\n            high = i\n    return max(a[:low][-1:] + b[:half - low][-1:])\n",
+      "javascript": "function middleOfTwo(a, b) {\n  if (a.length > b.length) [a, b] = [b, a];\n  const half = (a.length + b.length + 1) >> 1;\n  let low = 0, high = a.length;\n  while (low < high) {\n    const i = (low + high) >> 1;\n    if (a[i] < b[half - i - 1]) low = i + 1;\n    else high = i;\n  }\n  return Math.max(a[low - 1] ?? -Infinity, b[half - low - 1] ?? -Infinity);\n}\n"
+    }
+  },
+  {
+    "id": "fence-poster",
+    "title": "The largest poster on an uneven fence",
+    "about": "Core coding",
+    "level": "Hard",
+    "minutes": 35,
+    "group": "Monotonic stack",
+    "statement": [
+      "A fence is made of boards one metre wide; `boards[i]` is the height of board i. A poster is a rectangle that stands on the ground and must lie fully on the fence. Return the area of the largest poster."
+    ],
+    "tamil": "உயரம் மாறுற வேலியில ஒட்டக்கூடிய பெரிய செவ்வக poster பரப்பளவு எவ்வளவு?",
+    "examples": [
+      {
+        "input": "boards = [2, 5, 6, 4, 1]",
+        "output": "12",
+        "why": "Height 4 over the boards 5, 6 and 4"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 boards",
+      "Heights are 0 or more"
+    ],
+    "fn": {
+      "python": "largest_poster",
+      "javascript": "largestPoster"
+    },
+    "params": [
+      "boards"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            5,
+            6,
+            4,
+            1
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            3
+          ]
+        ],
+        "expected": 3,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            4,
+            0,
+            4
+          ]
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 6,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 6,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        "expected": 3,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n log n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Stack of rising heights",
+      "ta": "ஏறு வரிசை stack"
+    },
+    "hints": [
+      {
+        "en": "Take board i as the lowest one under the poster. How far can the poster reach?",
+        "ta": "Board i தான் குறைவான உயரம்னா, poster எவ்வளவு தூரம் போகும்?"
+      },
+      {
+        "en": "To the first lower board on each side.",
+        "ta": "ரெண்டு பக்கமும் முதல் குறைவான board வரை."
+      },
+      {
+        "en": "Keep boards of rising height on a stack. A lower board settles all higher ones on it.",
+        "ta": "ஏறு வரிசையில stack-ல வைங்க. குறைவானது வந்தா மேல இருக்கிறதெல்லாம் முடிவாகும்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why add a board of height 0 at the end?",
+        "ta": "கடைசியில 0 உயர board ஏன்?"
+      },
+      {
+        "en": "How does this help to find the largest full rectangle in a grid of 0 and 1?",
+        "ta": "0, 1 grid-ல பெரிய செவ்வகம் தேட இது எப்படி உதவும்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "The stack holds positions whose heights rise.",
+        "When a board isn't higher than the top, the top is taken off: it reached from just after the new top to just before this board.",
+        "A board of height 0 at the end empties the stack."
+      ],
+      "ta": [
+        "Stack-ல உயரம் ஏறு வரிசையில positions.",
+        "உயரம் கூடாத board வந்தா மேல இருக்கிறதை எடுங்க: அதோட அகலம் இப்ப தெரியும்.",
+        "கடைசியில 0 உயரம் stack-ஐ காலி பண்ணும்."
+      ]
+    },
+    "solution": {
+      "python": "def largest_poster(boards):\n    stack = []\n    best = 0\n    for i, height in enumerate(boards + [0]):\n        while stack and boards[stack[-1]] >= height:\n            top = boards[stack.pop()]\n            start = stack[-1] + 1 if stack else 0\n            best = max(best, top * (i - start))\n        stack.append(i)\n    return best\n",
+      "javascript": "function largestPoster(boards) {\n  const stack = [];\n  let best = 0;\n  [...boards, 0].forEach((height, i) => {\n    while (stack.length && boards[stack.at(-1)] >= height) {\n      const top = boards[stack.pop()];\n      const start = stack.length ? stack.at(-1) + 1 : 0;\n      best = Math.max(best, top * (i - start));\n    }\n    stack.push(i);\n  });\n  return best;\n}\n"
+    }
+  },
+  {
+    "id": "split-documents",
+    "title": "Share the documents between workers",
+    "about": "AI engineer",
+    "level": "Hard",
+    "minutes": 35,
+    "group": "Binary search",
+    "statement": [
+      "Documents must be embedded in order; `sizes[i]` is the number of tokens in document i. Cut the list into at most `workers` parts, each made of documents next to each other, so that the largest part is as small as possible. Return the size of that largest part."
+    ],
+    "tamil": "Documents-ஐ வரிசை மாறாம workers-க்கு பிரிச்சா, பெரிய பங்கு குறைஞ்சபட்சம் எவ்வளவு?",
+    "examples": [
+      {
+        "input": "sizes = [6, 2, 3, 8, 1], workers = 2",
+        "output": "11",
+        "why": "6 2 3 | 8 1 gives 11 and 9"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 documents, each 1 token or more",
+      "workers is 1 or more"
+    ],
+    "fn": {
+      "python": "smallest_largest_part",
+      "javascript": "smallestLargestPart"
+    },
+    "params": [
+      "sizes",
+      "workers"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            6,
+            2,
+            3,
+            8,
+            1
+          ],
+          2
+        ],
+        "expected": 11
+      },
+      {
+        "args": [
+          [
+            5
+          ],
+          3
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          1
+        ],
+        "expected": 10,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          4
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            4,
+            4,
+            4,
+            4
+          ],
+          3
+        ],
+        "expected": 8,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            9,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 9,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2,
+            3,
+            1,
+            2,
+            4,
+            3
+          ],
+          3
+        ],
+        "expected": 6,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n log total)",
+        "O(n² × workers)"
+      ],
+      "best": "O(n log total)",
+      "fine": [
+        "O(n² × workers)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Binary search on the answer",
+      "ta": "விடையிலயே binary search"
+    },
+    "hints": [
+      {
+        "en": "If someone names a limit, can you check quickly that it works?",
+        "ta": "ஒரு limit சொன்னா, அது போதுமான்னு வேகமா பாக்க முடியுமா?"
+      },
+      {
+        "en": "Fill each worker up to the limit and count the workers.",
+        "ta": "ஒவ்வொருத்தரையும் limit வரை நிரப்பி எண்ணுங்க."
+      },
+      {
+        "en": "A larger limit never needs more workers, so binary search finds the smallest limit that works.",
+        "ta": "Limit கூடினா workers கூடாது, அதனால binary search பண்ணலாம்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Between which two values does the answer lie?",
+        "ta": "விடை எந்த ரெண்டு எண்ணுக்கு நடுவுல?"
+      },
+      {
+        "en": "What changes if the order of documents doesn't matter?",
+        "ta": "வரிசை முக்கியம் இல்லன்னா என்ன மாறும்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "The answer lies between the largest document and the sum of all.",
+        "For a limit, go through the documents and open a new part when the next one doesn't fit.",
+        "If at most `workers` parts are needed, try a smaller limit; if not, a larger one."
+      ],
+      "ta": [
+        "விடை பெரிய document-க்கும் மொத்தத்துக்கும் நடுவுல.",
+        "ஒரு limit-க்கு: அடுத்தது அடங்கலன்னா புது பங்கு.",
+        "workers-க்குள்ள முடிஞ்சா சின்ன limit, இல்லன்னா பெரிய limit."
+      ]
+    },
+    "solution": {
+      "python": "def smallest_largest_part(sizes, workers):\n    def parts(limit):\n        count, room = 1, limit\n        for size in sizes:\n            if size > room:\n                count += 1\n                room = limit\n            room -= size\n        return count\n\n    low, high = max(sizes), sum(sizes)\n    while low < high:\n        mid = (low + high) // 2\n        if parts(mid) <= workers:\n            high = mid\n        else:\n            low = mid + 1\n    return low\n",
+      "javascript": "function smallestLargestPart(sizes, workers) {\n  const parts = (limit) => {\n    let count = 1, room = limit;\n    for (const size of sizes) {\n      if (size > room) {\n        count++;\n        room = limit;\n      }\n      room -= size;\n    }\n    return count;\n  };\n  let low = 0, high = 0;\n  for (const size of sizes) {\n    low = Math.max(low, size);\n    high += size;\n  }\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (parts(mid) <= workers) high = mid;\n    else low = mid + 1;\n  }\n  return low;\n}\n"
+    }
+  },
+  {
+    "id": "richest-path",
+    "title": "The richest path in a tree",
+    "about": "Core coding",
+    "level": "Hard",
+    "minutes": 35,
+    "group": "Trees",
+    "statement": [
+      "Node i is worth `value[i]`, which may be negative, and has the children `left[i]` and `right[i]`; -1 means none, and node 0 is the top. A path goes from node to node along the lines, uses no node twice, and has at least one node. It need not pass the top. Return the largest total a path can have."
+    ],
+    "tamil": "Tree-ல எந்த node-ல இருந்தும் எந்த node வரைக்கும் போகலாம். அதிகபட்ச மொத்தம் எவ்வளவு?",
+    "examples": [
+      {
+        "input": "left = [1, 3, -1, -1, -1], right = [2, 4, -1, -1, -1], value = [-20, 2, 5, 9, 7]",
+        "output": "18",
+        "why": "From 9 through 2 to 7; the top would cost 20"
+      }
+    ],
+    "limits": [
+      "1 to 100,000 nodes"
+    ],
+    "fn": {
+      "python": "richest_path",
+      "javascript": "richestPath"
+    },
+    "params": [
+      "left",
+      "right",
+      "value"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            3,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            2,
+            4,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -20,
+            2,
+            5,
+            9,
+            7
+          ]
+        ],
+        "expected": 18
+      },
+      {
+        "args": [
+          [
+            -1
+          ],
+          [
+            -1
+          ],
+          [
+            -4
+          ]
+        ],
+        "expected": -4
+      },
+      {
+        "args": [
+          [
+            1,
+            -1,
+            -1
+          ],
+          [
+            2,
+            -1,
+            -1
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 6,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            5,
+            -2
+          ]
+        ],
+        "expected": 5,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            -1,
+            -1
+          ],
+          [
+            2,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -2,
+            -3
+          ]
+        ],
+        "expected": -1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1
+          ],
+          [
+            4,
+            -1,
+            6
+          ]
+        ],
+        "expected": 9,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Best arm from below",
+      "ta": "கீழ இருந்து சிறந்த கை"
+    },
+    "hints": [
+      {
+        "en": "Every path has one highest node. What does it look like from there?",
+        "ta": "ஒவ்வொரு path-க்கும் ஒரு உயரமான node. அங்க இருந்து எப்படி இருக்கும்?"
+      },
+      {
+        "en": "It has at most one arm going down left and one going down right.",
+        "ta": "இடது கீழ ஒரு கை, வலது கீழ ஒரு கை."
+      },
+      {
+        "en": "For each node work out its best single arm, and count an arm below 0 as 0.",
+        "ta": "ஒவ்வொரு node-க்கும் சிறந்த ஒரு கை. 0-க்கு கீழன்னா 0."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why can a node pass only one arm to its parent?",
+        "ta": "Parent-க்கு ஏன் ஒரு கை மட்டும் கொடுக்கலாம்?"
+      },
+      {
+        "en": "How would you return the path itself?",
+        "ta": "Path-ஐயே எப்படி தருவீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Work from the bottom up, so that the arms of both children are ready.",
+        "A path with its highest point here is worth the node plus both arms, where an arm that costs is left out.",
+        "Upwards, the node offers itself plus the better arm only. Going through a list of parents before children backwards avoids deep recursion."
+      ],
+      "ta": [
+        "கீழ இருந்து மேல போங்க, children கைகள் தயாரா இருக்கும்.",
+        "இங்க உயரமான path: node + ரெண்டு கை, நஷ்டமான கை வேண்டாம்.",
+        "மேல ஒரு நல்ல கை மட்டும் போகும். List-ஐ பின்னாடி இருந்து பார்த்தா ஆழமான recursion வேண்டாம்."
+      ]
+    },
+    "solution": {
+      "python": "def richest_path(left, right, value):\n    order = [0]\n    for node in order:\n        order += [child for child in (left[node], right[node]) if child != -1]\n    arm = [0] * (len(value) + 1)\n    best = value[0]\n    for node in reversed(order):\n        a = arm[left[node]]\n        b = arm[right[node]]\n        best = max(best, value[node] + a + b)\n        arm[node] = max(0, value[node] + max(a, b))\n    return best\n",
+      "javascript": "function richestPath(left, right, value) {\n  const order = [0];\n  for (const node of order) {\n    if (left[node] !== -1) order.push(left[node]);\n    if (right[node] !== -1) order.push(right[node]);\n  }\n  const arm = {};\n  let best = value[0];\n  for (const node of order.reverse()) {\n    const a = arm[left[node]] ?? 0;\n    const b = arm[right[node]] ?? 0;\n    best = Math.max(best, value[node] + a + b);\n    arm[node] = Math.max(0, value[node] + Math.max(a, b));\n  }\n  return best;\n}\n"
+    }
+  },
+  {
+    "id": "running-middle",
+    "title": "The middle answer time, live",
+    "about": "AI engineer",
+    "level": "Hard",
+    "minutes": 35,
+    "group": "Heap",
+    "statement": [
+      "`times` holds how many milliseconds each model answer took, in the order they came. After every answer, note the middle of all times so far; if their count is even, note the smaller of the two middle ones. Return all the notes."
+    ],
+    "tamil": "ஒவ்வொரு answer வந்ததும், இது வரைக்கும் வந்ததோட நடு எண் என்ன?",
+    "examples": [
+      {
+        "input": "times = [5, 2, 9, 4]",
+        "output": "[5, 2, 5, 4]",
+        "why": "The middle of 5; of 5 2; of 5 2 9; of 5 2 9 4"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 times"
+    ],
+    "fn": {
+      "python": "running_middle",
+      "javascript": "runningMiddle"
+    },
+    "params": [
+      "times"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            5,
+            2,
+            9,
+            4
+          ]
+        ],
+        "expected": [
+          5,
+          2,
+          5,
+          4
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            7
+          ]
+        ],
+        "expected": [
+          7
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          5,
+          4,
+          4,
+          3,
+          3
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            3,
+            3,
+            3
+          ]
+        ],
+        "expected": [
+          3,
+          3,
+          3
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            10,
+            1,
+            8,
+            2,
+            7
+          ]
+        ],
+        "expected": [
+          10,
+          1,
+          8,
+          2,
+          7
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n log n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Two heaps that face each other",
+      "ta": "எதிரெதிர் ரெண்டு heaps"
+    },
+    "hints": [
+      {
+        "en": "Do you need all numbers sorted, or only the ones near the middle?",
+        "ta": "எல்லாம் sorted-ஆ வேணுமா, நடுவுல மட்டுமா?"
+      },
+      {
+        "en": "Split them into a lower and an upper half. What must you know of each?",
+        "ta": "சின்ன பாதி, பெரிய பாதின்னு பிரிங்க. ஒவ்வொண்ணுலயும் எது தெரியணும்?"
+      },
+      {
+        "en": "The largest of the lower half and the smallest of the upper half: two heaps. Keep the lower one equal or one larger.",
+        "ta": "சின்ன பாதியில பெரியது, பெரிய பாதியில சின்னது: ரெண்டு heaps. சின்ன பாதி சமம், இல்ல ஒண்ணு அதிகம்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Times are whole numbers up to 60,000. Is there a simpler way?",
+        "ta": "நேரம் 60,000-க்குள்ள முழு எண்னா சுலபமான வழி இருக்கா?"
+      },
+      {
+        "en": "Why do teams watch the middle and the 95th percentile, not the average?",
+        "ta": "சராசரி இல்லாம நடு, 95th percentile-ஐ ஏன் பார்ப்பாங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "`low` gives its largest number at once and `high` its smallest.",
+        "A new time goes through `low` into `high`; if `high` gets larger than `low`, its smallest moves back.",
+        "So `low` has the same size or one more, and its top is the middle."
+      ],
+      "ta": [
+        "low-ல பெரியது, high-ல சின்னது உடனே கிடைக்கும்.",
+        "புதுசு low வழியா high-க்கு போகும். high பெரிசானா அதோட சின்னது திரும்ப வரும்.",
+        "low எப்பவும் சமம், இல்ல ஒண்ணு அதிகம். அதோட மேல் எண் தான் நடு."
+      ]
+    },
+    "solution": {
+      "python": "from heapq import heappush, heappop, heappushpop\n\ndef running_middle(times):\n    low, high = [], []\n    notes = []\n    for time in times:\n        heappush(high, -heappushpop(low, -time))\n        if len(high) > len(low):\n            heappush(low, -heappop(high))\n        notes.append(-low[0])\n    return notes\n",
+      "javascript": "function runningMiddle(times) {\n  const heap = (first) => {\n    const a = [];\n    const swap = (i, j) => ([a[i], a[j]] = [a[j], a[i]]);\n    return {\n      a,\n      push(x) {\n        let i = a.push(x) - 1;\n        while (i && first(a[i], a[(i - 1) >> 1])) {\n          swap(i, (i - 1) >> 1);\n          i = (i - 1) >> 1;\n        }\n      },\n      pop() {\n        swap(0, a.length - 1);\n        const top = a.pop();\n        for (let i = 0; ; ) {\n          let next = i;\n          for (const j of [2 * i + 1, 2 * i + 2]) {\n            if (j < a.length && first(a[j], a[next])) next = j;\n          }\n          if (next === i) return top;\n          swap(i, next);\n          i = next;\n        }\n      },\n    };\n  };\n  const low = heap((x, y) => x > y), high = heap((x, y) => x < y);\n  return times.map((time) => {\n    low.push(time);\n    high.push(low.pop());\n    if (high.a.length > low.a.length) low.push(high.pop());\n    return low.a[0];\n  });\n}\n"
+    }
   }
 ]
