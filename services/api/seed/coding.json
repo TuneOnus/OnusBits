@@ -4255,5 +4255,2323 @@
       "python": "import heapq\n\n\ndef first_posts(sources, count):\n    heap = [(posts[0], s, 0) for s, posts in enumerate(sources) if posts]\n    heapq.heapify(heap)\n    feed = []\n    while heap and len(feed) < count:\n        time, s, i = heapq.heappop(heap)\n        feed.append(time)\n        if i + 1 < len(sources[s]):\n            heapq.heappush(heap, (sources[s][i + 1], s, i + 1))\n    return feed\n",
       "javascript": "function firstPosts(sources, count) {\n  const heap = [];\n  const less = (a, b) => heap[a][0] < heap[b][0];\n  const swap = (a, b) => ([heap[a], heap[b]] = [heap[b], heap[a]]);\n  const push = (x) => {\n    let i = heap.push(x) - 1;\n    for (let up = (i - 1) >> 1; i > 0 && less(i, up); up = (i - 1) >> 1) (swap(i, up), (i = up));\n  };\n  const pop = () => {\n    swap(0, heap.length - 1);\n    const top = heap.pop();\n    for (let i = 0; ; ) {\n      let small = i;\n      for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && less(c, small)) small = c;\n      if (small === i) return top;\n      swap(i, small);\n      i = small;\n    }\n  };\n  sources.forEach((posts, s) => posts.length && push([posts[0], s, 0]));\n  const feed = [];\n  while (heap.length && feed.length < count) {\n    const [time, s, i] = pop();\n    feed.push(time);\n    if (i + 1 < sources[s].length) push([sources[s][i + 1], s, i + 1]);\n  }\n  return feed;\n}\n"
     }
+  },
+  {
+    "id": "badge-soon",
+    "title": "Same badge, too soon",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Hashing",
+    "statement": [
+      "`scans` lists badge numbers in the order they passed a gate. Return true if some badge passed twice with at most `gap` places between the two positions (position difference ≤ gap)."
+    ],
+    "tamil": "ஒரே badge `gap` இடத்துக்குள்ள மறுபடி scan ஆச்சான்னு சொல்லணும்.",
+    "examples": [
+      {
+        "input": "scans = [7, 3, 7], gap = 2",
+        "output": "true",
+        "why": "7 is at 0 and 2"
+      },
+      {
+        "input": "scans = [7, 3, 4, 7], gap = 2",
+        "output": "false",
+        "why": "The two 7s are 3 places apart"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 scans",
+      "gap is 0 or more"
+    ],
+    "fn": {
+      "python": "badge_too_soon",
+      "javascript": "badgeTooSoon"
+    },
+    "params": [
+      "scans",
+      "gap"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            7,
+            3,
+            7
+          ],
+          2
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          [
+            7,
+            3,
+            4,
+            7
+          ],
+          2
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          [],
+          3
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5,
+            5
+          ],
+          0
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          10
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            9,
+            1,
+            9,
+            2,
+            9
+          ],
+          2
+        ],
+        "expected": true,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Hash map of last positions",
+      "ta": "கடைசி இடத்தை நினைவில் வைக்கும் map"
+    },
+    "hints": [
+      {
+        "en": "Only the latest position of a badge matters.",
+        "ta": "ஒரு badge-ன் கடைசி இடம் மட்டும் முக்கியம்."
+      },
+      {
+        "en": "A map from badge to its last position.",
+        "ta": "Badge → கடைசி position-ன்னு ஒரு map."
+      },
+      {
+        "en": "For each scan, compare with the stored position, then overwrite it.",
+        "ta": "ஒவ்வொரு scan-லயும் பழைய position-ஓட ஒப்பிட்டு, புதுசை எழுதுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why is it safe to forget older positions?",
+        "ta": "பழைய positions-ஐ ஏன் மறக்கலாம்?"
+      },
+      {
+        "en": "Could you keep only `gap` badges in memory?",
+        "ta": "`gap` அளவு badges மட்டும் வெச்சு செய்ய முடியுமா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Walk through the scans and remember where each badge was last seen.",
+        "If the badge is in the map and close enough, the answer is true.",
+        "The latest position is always the closest one, so older ones can go."
+      ],
+      "ta": [
+        "ஒவ்வொரு badge-ஐயும் கடைசியா எங்க பார்த்தோம்னு வெச்சுக்கோங்க.",
+        "Map-ல இருந்து, தூரம் gap-க்குள்ள இருந்தா true.",
+        "கடைசி இடம் தான் எப்பவும் பக்கத்துல இருக்கும், பழையது வேண்டாம்."
+      ]
+    },
+    "solution": {
+      "python": "def badge_too_soon(scans, gap):\n    last = {}\n    for i, badge in enumerate(scans):\n        if badge in last and i - last[badge] <= gap:\n            return True\n        last[badge] = i\n    return False\n",
+      "javascript": "function badgeTooSoon(scans, gap) {\n  const last = new Map();\n  for (let i = 0; i < scans.length; i++) {\n    if (last.has(scans[i]) && i - last.get(scans[i]) <= gap) return true;\n    last.set(scans[i], i);\n  }\n  return false;\n}\n"
+    }
+  },
+  {
+    "id": "shuffled-tags",
+    "title": "Shuffled name tags",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Hashing",
+    "statement": [
+      "Letters fell off two name tags and were put back in any order. Return true if `second` uses exactly the letters of `first`, each the same number of times. Capital and small letters are different."
+    ],
+    "tamil": "ரெண்டு வார்த்தையும் அதே எழுத்துக்கள், அதே எண்ணிக்கையில இருக்கான்னு பாக்கணும்.",
+    "examples": [
+      {
+        "input": "first = \"listen\", second = \"silent\"",
+        "output": "true",
+        "why": "Same letters, other order"
+      },
+      {
+        "input": "first = \"cat\", second = \"tat\"",
+        "output": "false",
+        "why": "The second has two t's"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 letters each",
+      "English letters only"
+    ],
+    "fn": {
+      "python": "same_letters",
+      "javascript": "sameLetters"
+    },
+    "params": [
+      "first",
+      "second"
+    ],
+    "tests": [
+      {
+        "args": [
+          "listen",
+          "silent"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "cat",
+          "tat"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "",
+          ""
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          "a",
+          "aa"
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          "Tea",
+          "eat"
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          "aabb",
+          "abab"
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          "ab",
+          "cd"
+        ],
+        "expected": false,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n log n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Count the letters",
+      "ta": "எழுத்துக்களை எண்ணுதல்"
+    },
+    "hints": [
+      {
+        "en": "The order doesn't matter, only how many of each letter.",
+        "ta": "வரிசை முக்கியம் இல்ல, எண்ணிக்கை தான்."
+      },
+      {
+        "en": "A map of letter counts.",
+        "ta": "எழுத்து → எண்ணிக்கை map."
+      },
+      {
+        "en": "Count up with the first word and down with the second. Any miss means false.",
+        "ta": "முதல் வார்த்தைக்கு கூட்டி, ரெண்டாவதுக்கு கழிங்க. குறைஞ்சா false."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why can the memory be called constant here?",
+        "ta": "இங்க memory ஏன் constant-னு சொல்லலாம்?"
+      },
+      {
+        "en": "What changes with emoji or Tamil letters?",
+        "ta": "Emoji, தமிழ் எழுத்துன்னா என்ன மாறும்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Different lengths can't match, so check that first.",
+        "Count each letter of the first word.",
+        "Take one off for each letter of the second. If a count is missing, stop."
+      ],
+      "ta": [
+        "நீளம் வேற வேறன்னா உடனே false.",
+        "முதல் வார்த்தையோட எழுத்துக்களை எண்ணுங்க.",
+        "ரெண்டாவதுக்கு ஒண்ணொண்ணா கழிங்க. இல்லாத எழுத்து வந்தா நிறுத்துங்க."
+      ]
+    },
+    "solution": {
+      "python": "def same_letters(first, second):\n    if len(first) != len(second):\n        return False\n    count = {}\n    for c in first:\n        count[c] = count.get(c, 0) + 1\n    for c in second:\n        if not count.get(c):\n            return False\n        count[c] -= 1\n    return True\n",
+      "javascript": "function sameLetters(first, second) {\n  if (first.length !== second.length) return false;\n  const count = new Map();\n  for (const c of first) count.set(c, (count.get(c) ?? 0) + 1);\n  for (const c of second) {\n    if (!count.get(c)) return false;\n    count.set(c, count.get(c) - 1);\n  }\n  return true;\n}\n"
+    }
+  },
+  {
+    "id": "majority-answer",
+    "title": "The answer most models gave",
+    "about": "AI engineer",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Arrays",
+    "statement": [
+      "You ask several models the same question and collect their answers. One answer was given by more than half of them. Return it.",
+      "Try to do it without counting every answer in a map."
+    ],
+    "tamil": "பாதிக்கு மேல வந்த answer எதுன்னு கண்டுபிடிக்கணும். Map இல்லாம செய்ய முயற்சி பண்ணுங்க.",
+    "examples": [
+      {
+        "input": "answers = [\"yes\", \"no\", \"yes\", \"yes\", \"no\"]",
+        "output": "\"yes\"",
+        "why": "Three of five say yes"
+      }
+    ],
+    "limits": [
+      "1 to 100,000 answers",
+      "One answer always has more than half"
+    ],
+    "fn": {
+      "python": "most_given",
+      "javascript": "mostGiven"
+    },
+    "params": [
+      "answers"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "no"
+          ]
+        ],
+        "expected": "yes"
+      },
+      {
+        "args": [
+          [
+            "42"
+          ]
+        ],
+        "expected": "42"
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "b"
+          ]
+        ],
+        "expected": "b",
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "x",
+            "x",
+            "y",
+            "y",
+            "x"
+          ]
+        ],
+        "expected": "x",
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "n",
+            "y",
+            "y",
+            "n",
+            "y",
+            "y",
+            "y"
+          ]
+        ],
+        "expected": "y",
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            "b",
+            "a",
+            "a",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": "a",
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Majority vote",
+      "ta": "Majority vote (ஜோடி சேர்த்து நீக்குதல்)"
+    },
+    "hints": [
+      {
+        "en": "Pair up two different answers and throw both away. What is left?",
+        "ta": "வேற வேற ரெண்டு answers-ஐ ஜோடியா நீக்கினா என்ன மிஞ்சும்?"
+      },
+      {
+        "en": "Keep one candidate and a counter.",
+        "ta": "ஒரு candidate, ஒரு counter போதும்."
+      },
+      {
+        "en": "Same answer: +1. Different: -1. At zero, take the next answer as the candidate.",
+        "ta": "அதே answer-னா +1, வேறன்னா -1. 0 ஆனா அடுத்ததை candidate ஆக்குங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "What if no answer has more than half?",
+        "ta": "யாருக்கும் பாதிக்கு மேல இல்லன்னா?"
+      },
+      {
+        "en": "How would you find answers given by more than a third?",
+        "ta": "மூணுல ஒரு பங்குக்கு மேல வந்ததை எப்படி கண்டுபிடிப்பீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Each different answer cancels one vote of the candidate.",
+        "The majority has more votes than all others together, so it can't be cancelled out.",
+        "Whoever is the candidate at the end is the answer."
+      ],
+      "ta": [
+        "வேற answer வந்தா candidate-ன் ஒரு vote போகும்.",
+        "Majority-க்கு மத்த எல்லாத்தையும் விட அதிகம், அதனால முழுசா போகாது.",
+        "கடைசியா இருக்கிற candidate தான் answer."
+      ]
+    },
+    "solution": {
+      "python": "def most_given(answers):\n    votes = 0\n    for a in answers:\n        if votes == 0:\n            pick = a\n        votes += 1 if a == pick else -1\n    return pick\n",
+      "javascript": "function mostGiven(answers) {\n  let votes = 0, pick;\n  for (const a of answers) {\n    if (votes === 0) pick = a;\n    votes += a === pick ? 1 : -1;\n  }\n  return pick;\n}\n"
+    }
+  },
+  {
+    "id": "ticket-profit",
+    "title": "Best day to buy, best day to sell",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Arrays",
+    "statement": [
+      "`price[i]` is the resale price of a ticket on day i. Buy one ticket on one day and sell it on a later day. Return the largest profit, or 0 if no deal makes money."
+    ],
+    "tamil": "ஒரு நாள் வாங்கி, பின்னாடி ஒரு நாள் விக்கணும். அதிகபட்ச லாபம் எவ்வளவு?",
+    "examples": [
+      {
+        "input": "price = [6, 2, 5, 9, 4]",
+        "output": "7",
+        "why": "Buy at 2, sell at 9"
+      },
+      {
+        "input": "price = [8, 6, 3]",
+        "output": "0",
+        "why": "It only gets cheaper"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 days",
+      "Prices are 0 or more"
+    ],
+    "fn": {
+      "python": "best_profit",
+      "javascript": "bestProfit"
+    },
+    "params": [
+      "price"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            6,
+            2,
+            5,
+            9,
+            4
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "args": [
+          [
+            8,
+            6,
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            3,
+            8,
+            1,
+            5
+          ]
+        ],
+        "expected": 5,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            4,
+            4,
+            4
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "One pass with the lowest so far",
+      "ta": "இதுவரை குறைவானதை வெச்சு ஒரே pass"
+    },
+    "hints": [
+      {
+        "en": "To sell today, which earlier day would you have liked to buy on?",
+        "ta": "இன்னைக்கு வித்தா, எந்த நாள் வாங்கியிருந்தா நல்லது?"
+      },
+      {
+        "en": "Remember the lowest price so far.",
+        "ta": "இதுவரை வந்ததுல குறைவான விலையை வெச்சுக்கோங்க."
+      },
+      {
+        "en": "Each day: profit = price - lowest. Keep the best, then update the lowest.",
+        "ta": "ஒவ்வொரு நாளும் price - lowest. பெரிசை வெச்சு, lowest-ஐ மாத்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "What if you may buy and sell as often as you like?",
+        "ta": "எத்தனை தடவை வேணா வாங்கி விக்கலாம்னா?"
+      },
+      {
+        "en": "How would you return the two days as well?",
+        "ta": "எந்த ரெண்டு நாள்னு எப்படி சொல்வீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "The best buy for a sale today is the lowest price before today.",
+        "So one number, the lowest so far, is enough.",
+        "Check the profit of each day against it and keep the largest."
+      ],
+      "ta": [
+        "இன்னைக்கு விக்க, முன்னாடி இருந்த குறைவான விலை தான் சிறந்தது.",
+        "அதனால lowest-ஐ மட்டும் வெச்சா போதும்.",
+        "ஒவ்வொரு நாளும் லாபத்தை பாத்து பெரிசை வைங்க."
+      ]
+    },
+    "solution": {
+      "python": "def best_profit(price):\n    best, lowest = 0, float(\"inf\")\n    for p in price:\n        best = max(best, p - lowest)\n        lowest = min(lowest, p)\n    return best\n",
+      "javascript": "function bestProfit(price) {\n  let best = 0, lowest = Infinity;\n  for (const p of price) {\n    best = Math.max(best, p - lowest);\n    lowest = Math.min(lowest, p);\n  }\n  return best;\n}\n"
+    }
+  },
+  {
+    "id": "empty-seats",
+    "title": "Empty seats to the back",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Two pointers",
+    "statement": [
+      "`seats` holds ticket numbers, with 0 for an empty seat. Move every empty seat to the end and keep the people in the same order. Return the list.",
+      "Try to do it inside the same list."
+    ],
+    "tamil": "0 எல்லாம் கடைசிக்கு போகணும், மத்தவங்க வரிசை மாறக்கூடாது.",
+    "examples": [
+      {
+        "input": "seats = [0, 4, 0, 7, 1]",
+        "output": "[4, 7, 1, 0, 0]",
+        "why": "4, 7, 1 keep their order"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 seats"
+    ],
+    "fn": {
+      "python": "seats_to_back",
+      "javascript": "seatsToBack"
+    },
+    "params": [
+      "seats"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            0,
+            4,
+            0,
+            7,
+            1
+          ]
+        ],
+        "expected": [
+          4,
+          7,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            3,
+            2
+          ]
+        ],
+        "expected": [
+          3,
+          2
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            5
+          ]
+        ],
+        "expected": [
+          5,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            0,
+            2,
+            0,
+            0,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          0,
+          0,
+          0
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Read and write pointers",
+      "ta": "படிக்க ஒண்ணு, எழுத ஒண்ணு"
+    },
+    "hints": [
+      {
+        "en": "Where does the first person end up? And the second?",
+        "ta": "முதல் ஆள் எங்க வருவார்? ரெண்டாவது?"
+      },
+      {
+        "en": "Two pointers: one reads, one marks the next free front place.",
+        "ta": "ஒண்ணு படிக்கும், இன்னொண்ணு அடுத்து எழுதுற இடம்."
+      },
+      {
+        "en": "When you read a person, swap them into the write place and move it on.",
+        "ta": "ஆள் வந்தா write இடத்தோட swap பண்ணி, அதை நகர்த்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How many writes does your way make?",
+        "ta": "உங்க வழியில எத்தனை தடவை எழுதுறீங்க?"
+      },
+      {
+        "en": "What if the order of people didn't matter?",
+        "ta": "வரிசை முக்கியம் இல்லன்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Keep a write place that starts at 0.",
+        "Every non-zero is swapped into it, and the place moves on.",
+        "Zeros drift to the back by themselves."
+      ],
+      "ta": [
+        "write-ஐ 0-ல ஆரம்பிங்க.",
+        "0 இல்லாததை அங்க swap பண்ணி, write-ஐ நகர்த்துங்க.",
+        "0 எல்லாம் தானா பின்னாடி போயிடும்."
+      ]
+    },
+    "solution": {
+      "python": "def seats_to_back(seats):\n    write = 0\n    for i in range(len(seats)):\n        if seats[i] != 0:\n            seats[write], seats[i] = seats[i], seats[write]\n            write += 1\n    return seats\n",
+      "javascript": "function seatsToBack(seats) {\n  let write = 0;\n  for (let i = 0; i < seats.length; i++) {\n    if (seats[i] !== 0) {\n      [seats[write], seats[i]] = [seats[i], seats[write]];\n      write++;\n    }\n  }\n  return seats;\n}\n"
+    }
+  },
+  {
+    "id": "two-queues",
+    "title": "Two sorted queues into one",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Two pointers",
+    "statement": [
+      "Two counters each have a queue sorted by token number. Join them into one sorted list and return it."
+    ],
+    "tamil": "ரெண்டு sorted list-ஐ ஒரே sorted list ஆக்கணும்.",
+    "examples": [
+      {
+        "input": "first = [1, 4, 6], second = [2, 3, 9]",
+        "output": "[1, 2, 3, 4, 6, 9]",
+        "why": "Taken from the smaller front each time"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 tokens in each",
+      "Tokens can repeat"
+    ],
+    "fn": {
+      "python": "join_queues",
+      "javascript": "joinQueues"
+    },
+    "params": [
+      "first",
+      "second"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            4,
+            6
+          ],
+          [
+            2,
+            3,
+            9
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          9
+        ]
+      },
+      {
+        "args": [
+          [],
+          [
+            5
+          ]
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            7,
+            8
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          7,
+          8
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2
+          ],
+          []
+        ],
+        "expected": [
+          2
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -3,
+            0
+          ],
+          [
+            -5,
+            4
+          ]
+        ],
+        "expected": [
+          -5,
+          -3,
+          0,
+          4
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)",
+      "fine": [
+        "O(n log n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Merge with two pointers",
+      "ta": "ரெண்டு pointers-ஆல merge"
+    },
+    "hints": [
+      {
+        "en": "The next token is always at the front of one queue.",
+        "ta": "அடுத்த token எப்பவும் ஒரு queue-ன் முதல்ல இருக்கும்."
+      },
+      {
+        "en": "One pointer for each list.",
+        "ta": "ஒவ்வொரு list-க்கும் ஒரு pointer."
+      },
+      {
+        "en": "Take the smaller front and move that pointer. When one ends, add the rest of the other.",
+        "ta": "சின்னதை எடுத்து அந்த pointer-ஐ நகர்த்துங்க. ஒண்ணு முடிஞ்சா மீதியை சேருங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How would you merge into the first list if it has room at the end?",
+        "ta": "முதல் list-ன் பின்னாடி இடம் இருந்தா அதுலயே எப்படி merge பண்ணுவீங்க?"
+      },
+      {
+        "en": "Where is this step used in merge sort?",
+        "ta": "Merge sort-ல இது எங்க வருது?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Compare the two fronts and take the smaller.",
+        "Move only the pointer you took from.",
+        "When one list is empty, the rest of the other is already sorted."
+      ],
+      "ta": [
+        "ரெண்டு முன்னாடியும் ஒப்பிட்டு சின்னதை எடுங்க.",
+        "எடுத்த list-ன் pointer மட்டும் நகரும்.",
+        "ஒண்ணு முடிஞ்சா மீதி ஏற்கனவே sorted."
+      ]
+    },
+    "solution": {
+      "python": "def join_queues(first, second):\n    joined = []\n    i = j = 0\n    while i < len(first) and j < len(second):\n        if first[i] <= second[j]:\n            joined.append(first[i])\n            i += 1\n        else:\n            joined.append(second[j])\n            j += 1\n    return joined + first[i:] + second[j:]\n",
+      "javascript": "function joinQueues(first, second) {\n  const joined = [];\n  let i = 0, j = 0;\n  while (i < first.length && j < second.length) {\n    joined.push(first[i] <= second[j] ? first[i++] : second[j++]);\n  }\n  return [...joined, ...first.slice(i), ...second.slice(j)];\n}\n"
+    }
+  },
+  {
+    "id": "both-ways",
+    "title": "Reads the same both ways",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Two pointers",
+    "statement": [
+      "Return true if `line` reads the same forwards and backwards. Look only at English letters and digits, and treat capital and small letters as the same."
+    ],
+    "tamil": "Letters, digits மட்டும் பாத்து, முன்னாடியும் பின்னாடியும் ஒரே மாதிரி படிக்குதான்னு சொல்லணும்.",
+    "examples": [
+      {
+        "input": "line = \"No lemon, no melon\"",
+        "output": "true",
+        "why": "Without the signs: nolemonnomelon"
+      },
+      {
+        "input": "line = \"ab\"",
+        "output": "false",
+        "why": "ab is not ba"
+      }
+    ],
+    "limits": [
+      "Up to 200,000 characters"
+    ],
+    "fn": {
+      "python": "reads_both_ways",
+      "javascript": "readsBothWays"
+    },
+    "params": [
+      "line"
+    ],
+    "tests": [
+      {
+        "args": [
+          "No lemon, no melon"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "ab"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          "?!"
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          "0P"
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          "Race-car"
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          "1a2"
+        ],
+        "expected": false,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Two pointers from the ends",
+      "ta": "ரெண்டு முனையில இருந்து pointers"
+    },
+    "hints": [
+      {
+        "en": "Which pairs of letters must be equal?",
+        "ta": "எந்த ஜோடி எழுத்துக்கள் ஒண்ணா இருக்கணும்?"
+      },
+      {
+        "en": "One pointer at each end, moving in.",
+        "ta": "ரெண்டு முனையிலும் ஒவ்வொரு pointer."
+      },
+      {
+        "en": "Skip signs on both sides, then compare in small letters.",
+        "ta": "குறிகளை தாண்டி, small letters-ஆ ஒப்பிடுங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "What if you may delete one character?",
+        "ta": "ஒரு எழுத்தை நீக்கலாம்னா?"
+      },
+      {
+        "en": "How much memory does reversing the text need?",
+        "ta": "Reverse பண்ணினா எவ்வளவு memory?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Start at both ends.",
+        "Move past anything that isn't a letter or digit.",
+        "Compare the two. A difference ends it; when the pointers meet, it's true."
+      ],
+      "ta": [
+        "ரெண்டு முனையிலும் ஆரம்பிங்க.",
+        "Letter, digit இல்லாததை தாண்டுங்க.",
+        "வேறன்னா false. சந்திச்சா true."
+      ]
+    },
+    "solution": {
+      "python": "def reads_both_ways(line):\n    i, j = 0, len(line) - 1\n    while i < j:\n        if not line[i].isalnum():\n            i += 1\n        elif not line[j].isalnum():\n            j -= 1\n        elif line[i].lower() != line[j].lower():\n            return False\n        else:\n            i, j = i + 1, j - 1\n    return True\n",
+      "javascript": "function readsBothWays(line) {\n  const plain = (c) => /[a-z0-9]/i.test(c);\n  let i = 0, j = line.length - 1;\n  while (i < j) {\n    if (!plain(line[i])) i++;\n    else if (!plain(line[j])) j--;\n    else if (line[i++].toLowerCase() !== line[j--].toLowerCase()) return false;\n  }\n  return true;\n}\n"
+    }
+  },
+  {
+    "id": "busiest-minutes",
+    "title": "The busiest minutes of an API",
+    "about": "AI engineer",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Sliding window",
+    "statement": [
+      "`calls[i]` is how many requests your model API got in minute i. Return the largest number of requests in any `k` minutes in a row. There are always at least k minutes."
+    ],
+    "tamil": "தொடர்ச்சியா k நிமிஷத்துல அதிகபட்சம் எத்தனை calls வந்ததுன்னு சொல்லணும்.",
+    "examples": [
+      {
+        "input": "calls = [2, 5, 1, 6, 0], k = 3",
+        "output": "12",
+        "why": "5 + 1 + 6"
+      }
+    ],
+    "limits": [
+      "1 ≤ k ≤ minutes ≤ 200,000"
+    ],
+    "fn": {
+      "python": "busiest",
+      "javascript": "busiest"
+    },
+    "params": [
+      "calls",
+      "k"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            5,
+            1,
+            6,
+            0
+          ],
+          3
+        ],
+        "expected": 12
+      },
+      {
+        "args": [
+          [
+            4
+          ],
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          4
+        ],
+        "expected": 10,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            9,
+            0,
+            0,
+            9
+          ],
+          2
+        ],
+        "expected": 9,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            0
+          ],
+          2
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            3,
+            8,
+            8,
+            1
+          ],
+          1
+        ],
+        "expected": 8,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            5,
+            1,
+            1,
+            5
+          ],
+          3
+        ],
+        "expected": 7,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n × k)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Fixed-size window",
+      "ta": "ஒரே அளவு window"
+    },
+    "hints": [
+      {
+        "en": "Two neighbouring windows share almost everything.",
+        "ta": "பக்கத்து windows ரெண்டும் கிட்டத்தட்ட ஒண்ணு தான்."
+      },
+      {
+        "en": "Slide a window of size k.",
+        "ta": "k அளவு window-ஐ நகர்த்துங்க."
+      },
+      {
+        "en": "Add the minute that enters, take off the one that leaves.",
+        "ta": "உள்ள வர்றதை கூட்டி, வெளிய போறதை கழிங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How would you say when the busiest stretch began?",
+        "ta": "அது எப்ப ஆரம்பிச்சதுன்னு எப்படி சொல்வீங்க?"
+      },
+      {
+        "en": "The numbers arrive live and never end. What do you keep?",
+        "ta": "Numbers முடிவில்லாம வந்தா எதை வெச்சுப்பீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Add up the first k minutes.",
+        "For each next minute, add it and subtract the one k places back.",
+        "The largest sum seen is the answer."
+      ],
+      "ta": [
+        "முதல் k நிமிஷத்தை கூட்டுங்க.",
+        "அடுத்ததை கூட்டி, k இடம் பின்னாடி இருந்ததை கழிங்க.",
+        "வந்ததுல பெரிய sum தான் answer."
+      ]
+    },
+    "solution": {
+      "python": "def busiest(calls, k):\n    total = best = sum(calls[:k])\n    for i in range(k, len(calls)):\n        total += calls[i] - calls[i - k]\n        best = max(best, total)\n    return best\n",
+      "javascript": "function busiest(calls, k) {\n  let total = 0, best = 0;\n  for (let i = 0; i < calls.length; i++) {\n    total += calls[i] - (i >= k ? calls[i - k] : 0);\n    best = Math.max(best, total);\n  }\n  return best;\n}\n"
+    }
+  },
+  {
+    "id": "version-slot",
+    "title": "Where the new version fits",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Binary search",
+    "statement": [
+      "`versions` is a sorted list of different version numbers. Return the position of `wanted` in it, or the position where it should go to keep the list sorted."
+    ],
+    "tamil": "Sorted list-ல wanted இருக்கிற இடம், இல்லன்னா எங்க வரணும்னு சொல்லணும்.",
+    "examples": [
+      {
+        "input": "versions = [1, 3, 5, 8], wanted = 5",
+        "output": "2",
+        "why": "5 is at position 2"
+      },
+      {
+        "input": "versions = [1, 3, 5, 8], wanted = 4",
+        "output": "2",
+        "why": "4 goes before 5"
+      }
+    ],
+    "limits": [
+      "Up to 1,000,000 versions",
+      "Faster than reading them all"
+    ],
+    "fn": {
+      "python": "find_slot",
+      "javascript": "findSlot"
+    },
+    "params": [
+      "versions",
+      "wanted"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            3,
+            5,
+            8
+          ],
+          5
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            5,
+            8
+          ],
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [],
+          7
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2
+          ],
+          1
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            2
+          ],
+          3
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            5,
+            8
+          ],
+          9
+        ],
+        "expected": 4,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            5,
+            8
+          ],
+          0
+        ],
+        "expected": 0,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(log n)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Binary search",
+      "ta": "Binary search"
+    },
+    "hints": [
+      {
+        "en": "Look at the middle. Which half can you forget?",
+        "ta": "நடுவுல பாருங்க. எந்த பாதியை விடலாம்?"
+      },
+      {
+        "en": "Binary search for the first number that is not smaller.",
+        "ta": "சின்னதா இல்லாத முதல் number-ஐ binary search பண்ணுங்க."
+      },
+      {
+        "en": "If the middle is smaller, go right of it; if not, keep it as a possible answer.",
+        "ta": "நடு சின்னதுன்னா அதுக்கு வலது பக்கம், இல்லன்னா அதையும் வெச்சு இடது பக்கம்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Which mistake makes binary search run forever?",
+        "ta": "எந்த தப்பால binary search முடியாம ஓடும்?"
+      },
+      {
+        "en": "What if versions could repeat?",
+        "ta": "Versions திரும்ப வந்தா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Keep a range that must hold the answer, from 0 to the length.",
+        "If the middle is smaller than `wanted`, the answer is after it. Otherwise it is there or before.",
+        "When the range is one place, that is it."
+      ],
+      "ta": [
+        "Answer இருக்கக்கூடிய range-ஐ வைங்க, 0 முதல் நீளம் வரை.",
+        "நடு சின்னதுன்னா அதுக்கு பின்னாடி, இல்லன்னா அங்க, இல்ல முன்னாடி.",
+        "ஒரே இடம் மிஞ்சினா அது தான்."
+      ]
+    },
+    "solution": {
+      "python": "def find_slot(versions, wanted):\n    low, high = 0, len(versions)\n    while low < high:\n        mid = (low + high) // 2\n        if versions[mid] < wanted:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+      "javascript": "function findSlot(versions, wanted) {\n  let low = 0, high = versions.length;\n  while (low < high) {\n    const mid = (low + high) >> 1;\n    if (versions[mid] < wanted) low = mid + 1;\n    else high = mid;\n  }\n  return low;\n}\n"
+    }
+  },
+  {
+    "id": "square-floor",
+    "title": "The largest square garden",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Binary search",
+    "statement": [
+      "You have `tiles` square tiles. Return the side of the largest square garden you can cover. Don't use a built-in square root."
+    ],
+    "tamil": "tiles வெச்சு போடக்கூடிய பெரிய சதுரத்தோட பக்கம் எவ்வளவு? Built-in sqrt வேண்டாம்.",
+    "examples": [
+      {
+        "input": "tiles = 20",
+        "output": "4",
+        "why": "4 × 4 = 16 fits, 5 × 5 = 25 doesn't"
+      }
+    ],
+    "limits": [
+      "0 ≤ tiles ≤ 1,000,000,000"
+    ],
+    "fn": {
+      "python": "garden_side",
+      "javascript": "gardenSide"
+    },
+    "params": [
+      "tiles"
+    ],
+    "tests": [
+      {
+        "args": [
+          20
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          25
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          0
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          3
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          999999999
+        ],
+        "expected": 31622,
+        "hidden": true
+      },
+      {
+        "args": [
+          1000000000
+        ],
+        "expected": 31622,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(√n)",
+        "O(n)"
+      ],
+      "best": "O(log n)",
+      "fine": [
+        "O(√n)"
+      ]
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Binary search on the answer",
+      "ta": "விடை மேலயே binary search"
+    },
+    "hints": [
+      {
+        "en": "If a side of 6 is too big, what about 7?",
+        "ta": "6 பெரிசுன்னா 7 என்ன ஆகும்?"
+      },
+      {
+        "en": "Sides go from 'fits' to 'too big' once: binary search.",
+        "ta": "Fits → too big ஒரு தடவை தான் மாறும்: binary search."
+      },
+      {
+        "en": "Keep the largest side whose square is not more than tiles.",
+        "ta": "square ≤ tiles ஆகுற பெரிய side-ஐ வைங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "Why is overflow a danger in some languages here?",
+        "ta": "சில languages-ல overflow ஏன் வரும்?"
+      },
+      {
+        "en": "How would you get two decimal places?",
+        "ta": "ரெண்டு decimal வேணும்னா?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Every side up to the answer fits, and every one after it doesn't.",
+        "So halve the range: if the middle fits, look higher, otherwise lower.",
+        "About 30 steps are enough for a billion."
+      ],
+      "ta": [
+        "Answer வரைக்கும் எல்லாம் fit ஆகும், அதுக்கு மேல ஆகாது.",
+        "நடு fit ஆனா மேல பாருங்க, இல்லன்னா கீழ.",
+        "100 கோடிக்கும் சுமார் 30 step போதும்."
+      ]
+    },
+    "solution": {
+      "python": "def garden_side(tiles):\n    low, high = 0, 40000\n    while low < high:\n        mid = (low + high + 1) // 2\n        if mid * mid <= tiles:\n            low = mid\n        else:\n            high = mid - 1\n    return low\n",
+      "javascript": "function gardenSide(tiles) {\n  let low = 0, high = 40000;\n  while (low < high) {\n    const mid = (low + high + 1) >> 1;\n    if (mid * mid <= tiles) low = mid;\n    else high = mid - 1;\n  }\n  return low;\n}\n"
+    }
+  },
+  {
+    "id": "turn-chain",
+    "title": "Turn the chain around",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Linked list",
+    "statement": [
+      "`next[i]` is the step after step i, or -1 at the end. The chain starts at step 0 and visits every step once. Reverse it: return the new `next` list, where each step points to the one that was before it."
+    ],
+    "tamil": "Chain-ஐ திருப்பணும். ஒவ்வொரு step-ம் முன்னாடி இருந்ததை காட்டணும்.",
+    "examples": [
+      {
+        "input": "next = [2, -1, 1]",
+        "output": "[-1, 2, 0]",
+        "why": "0 → 2 → 1 becomes 1 → 2 → 0"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 steps",
+      "Every step is on the chain"
+    ],
+    "fn": {
+      "python": "turn_around",
+      "javascript": "turnAround"
+    },
+    "params": [
+      "next"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            -1,
+            1
+          ]
+        ],
+        "expected": [
+          -1,
+          2,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            -1
+          ]
+        ],
+        "expected": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -1
+          ]
+        ],
+        "expected": [
+          -1
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            -1
+          ]
+        ],
+        "expected": [
+          -1,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            3,
+            -1,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          -1,
+          2,
+          3,
+          0
+        ],
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)",
+      "fine": [
+        "O(n)"
+      ]
+    },
+    "pattern": {
+      "en": "Reverse a linked list",
+      "ta": "Linked list-ஐ திருப்புதல்"
+    },
+    "hints": [
+      {
+        "en": "Before you change a link, what would you lose?",
+        "ta": "Link-ஐ மாத்துறதுக்கு முன்னாடி எதை இழப்பீங்க?"
+      },
+      {
+        "en": "Walk with two names: the step before and the step now.",
+        "ta": "முன்னாடி, இப்ப: ரெண்டு pointer."
+      },
+      {
+        "en": "Save the next step, point the current one back, then move both on.",
+        "ta": "அடுத்ததை save பண்ணி, இப்ப இருக்கிறதை பின்னாடி திருப்பி, ரெண்டையும் நகர்த்துங்க."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How would you do it with recursion, and what is the risk?",
+        "ta": "Recursion-ல எப்படி, என்ன ஆபத்து?"
+      },
+      {
+        "en": "How would you reverse only the middle part?",
+        "ta": "நடுப்பகுதியை மட்டும் எப்படி திருப்புவீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Keep `before`, which starts at -1, and `now`, which starts at 0.",
+        "Save the next step, set the link of `now` to `before`, and move both.",
+        "When `now` is -1, every link is turned."
+      ],
+      "ta": [
+        "before = -1, now = 0-ல ஆரம்பிங்க.",
+        "அடுத்ததை save பண்ணி, now-ன் link-ஐ before ஆக்கி, நகருங்க.",
+        "now -1 ஆனா முடிஞ்சது."
+      ]
+    },
+    "solution": {
+      "python": "def turn_around(next):\n    before, now = -1, 0 if next else -1\n    while now != -1:\n        after = next[now]\n        next[now] = before\n        before, now = now, after\n    return next\n",
+      "javascript": "function turnAround(next) {\n  let before = -1, now = next.length ? 0 : -1;\n  while (now !== -1) {\n    const after = next[now];\n    next[now] = before;\n    before = now;\n    now = after;\n  }\n  return next;\n}\n"
+    }
+  },
+  {
+    "id": "chain-middle",
+    "title": "The middle of the chain",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Linked list",
+    "statement": [
+      "`next[i]` is the stop after stop i, or -1 at the end. The route starts at stop 0. Return the stop in the middle of the route. With an even number of stops, return the second of the two middle ones. An empty list gives -1.",
+      "Some stops may not be on the route."
+    ],
+    "tamil": "Chain-ன் நடு stop எது? Even-னா ரெண்டாவது நடு.",
+    "examples": [
+      {
+        "input": "next = [3, -1, -1, 1]",
+        "output": "3",
+        "why": "0 → 3 → 1: the middle is 3"
+      },
+      {
+        "input": "next = [1, 2, 3, -1]",
+        "output": "2",
+        "why": "0 → 1 → 2 → 3: the second middle is 2"
+      }
+    ],
+    "limits": [
+      "Up to 100,000 stops",
+      "The route has an end"
+    ],
+    "fn": {
+      "python": "middle_stop",
+      "javascript": "middleStop"
+    },
+    "params": [
+      "next"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            -1,
+            -1,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            -1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": -1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -1
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            -1
+          ]
+        ],
+        "expected": 1,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            4,
+            -1,
+            1,
+            -1,
+            2
+          ]
+        ],
+        "expected": 2,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -1,
+            0,
+            1
+          ]
+        ],
+        "expected": 0,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(1)"
+    },
+    "pattern": {
+      "en": "Slow and fast pointers",
+      "ta": "மெதுவா ஒண்ணு, வேகமா ஒண்ணு"
+    },
+    "hints": [
+      {
+        "en": "You don't know the length. Must you walk twice?",
+        "ta": "நீளம் தெரியாது. ரெண்டு தடவை நடக்கணுமா?"
+      },
+      {
+        "en": "Two walkers, one twice as fast.",
+        "ta": "ரெண்டு பேர், ஒருத்தர் ரெண்டு மடங்கு வேகம்."
+      },
+      {
+        "en": "When the fast one reaches the end, the slow one is in the middle.",
+        "ta": "வேகமானவர் முடிவுக்கு வந்தா, மெதுவானவர் நடுவுல இருப்பார்."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "How would you get the first middle instead?",
+        "ta": "முதல் நடு வேணும்னா என்ன மாத்துவீங்க?"
+      },
+      {
+        "en": "Where else do slow and fast pointers help?",
+        "ta": "இந்த முறை வேற எங்க உதவும்?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Both start at stop 0.",
+        "The fast one moves two stops for each stop of the slow one.",
+        "When the fast one can't move two stops, the slow one is at the middle."
+      ],
+      "ta": [
+        "ரெண்டும் 0-ல ஆரம்பிக்கும்.",
+        "Slow ஒண்ணு நகர்ந்தா fast ரெண்டு நகரும்.",
+        "Fast நகர முடியாதப்ப slow நடுவுல."
+      ]
+    },
+    "solution": {
+      "python": "def middle_stop(next):\n    if not next:\n        return -1\n    slow = fast = 0\n    while fast != -1 and next[fast] != -1:\n        slow = next[slow]\n        fast = next[next[fast]]\n    return slow\n",
+      "javascript": "function middleStop(next) {\n  if (!next.length) return -1;\n  let slow = 0, fast = 0;\n  while (fast !== -1 && next[fast] !== -1) {\n    slow = next[slow];\n    fast = next[next[fast]];\n  }\n  return slow;\n}\n"
+    }
+  },
+  {
+    "id": "mirror-tree",
+    "title": "Is the tree a mirror of itself?",
+    "about": "Core coding",
+    "level": "Easy",
+    "minutes": 15,
+    "group": "Trees",
+    "statement": [
+      "Node 0 is the root. `left[i]` and `right[i]` are the children of node i, or -1, and `value[i]` is its value. Return true if the left half is the mirror image of the right half, values included. A tree with no nodes is a mirror."
+    ],
+    "tamil": "Tree-ன் இடது பாதி, வலது பாதிக்கு கண்ணாடி மாதிரி இருக்கான்னு பாக்கணும்.",
+    "examples": [
+      {
+        "input": "left = [1, -1, -1], right = [2, -1, -1], value = [1, 2, 2]",
+        "output": "true",
+        "why": "2 and 2 stand on both sides"
+      },
+      {
+        "input": "left = [1, 3, 4, -1, -1], right = [2, -1, -1, -1, -1], value = [1, 2, 2, 3, 3]",
+        "output": "false",
+        "why": "Both children are on the left of their parent"
+      }
+    ],
+    "limits": [
+      "Up to 10,000 nodes"
+    ],
+    "fn": {
+      "python": "is_mirror",
+      "javascript": "isMirror"
+    },
+    "params": [
+      "left",
+      "right",
+      "value"
+    ],
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            -1,
+            -1
+          ],
+          [
+            2,
+            -1,
+            -1
+          ],
+          [
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            4,
+            -1,
+            -1
+          ],
+          [
+            2,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            1,
+            2,
+            2,
+            3,
+            3
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          [],
+          [],
+          []
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            -1
+          ],
+          [
+            -1
+          ],
+          [
+            5
+          ]
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            2,
+            -1,
+            4,
+            -1,
+            -1
+          ],
+          [
+            1,
+            2,
+            2,
+            3,
+            3
+          ]
+        ],
+        "expected": true,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            -1,
+            -1
+          ],
+          [
+            2,
+            -1,
+            -1
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": false,
+        "hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": false,
+        "hidden": true
+      }
+    ],
+    "time": {
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "best": "O(n)"
+    },
+    "space": {
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "best": "O(n)"
+    },
+    "pattern": {
+      "en": "Walk two sides together",
+      "ta": "ரெண்டு பக்கமும் சேர்ந்து நடத்தல்"
+    },
+    "hints": [
+      {
+        "en": "Which node must match the left child of the left child?",
+        "ta": "இடதின் இடதுக்கு எது ஜோடி?"
+      },
+      {
+        "en": "Compare pairs of nodes, starting with the two children of the root.",
+        "ta": "Root-ன் ரெண்டு children-ல இருந்து ஜோடியா ஒப்பிடுங்க."
+      },
+      {
+        "en": "For a pair (a, b): left of a goes with right of b, and right of a with left of b.",
+        "ta": "(a, b)-க்கு: a-ன் left ↔ b-ன் right, a-ன் right ↔ b-ன் left."
+      }
+    ],
+    "followUps": [
+      {
+        "en": "A tree is a chain of 10,000 nodes. What happens to recursion?",
+        "ta": "10,000 nodes நீளமான chain-னா recursion என்ன ஆகும்?"
+      },
+      {
+        "en": "How would you check that two trees are the same?",
+        "ta": "ரெண்டு trees ஒண்ணான்னு எப்படி பாப்பீங்க?"
+      }
+    ],
+    "explain": {
+      "en": [
+        "Two halves are mirrors when their roots are equal and the outer and inner children match in pairs.",
+        "Keep a list of pairs still to compare.",
+        "If both are missing, fine. If only one is, or the values differ, it isn't a mirror."
+      ],
+      "ta": [
+        "ரெண்டு root-ம் சமமா, வெளி children-ம் உள் children-ம் ஜோடியா பொருந்தணும்.",
+        "ஒப்பிட வேண்டிய ஜோடிகளை list-ல வைங்க.",
+        "ரெண்டும் இல்லன்னா சரி. ஒண்ணு மட்டும் இல்லன்னா false."
+      ]
+    },
+    "solution": {
+      "python": "def is_mirror(left, right, value):\n    pairs = [(left[0], right[0])] if value else []\n    while pairs:\n        a, b = pairs.pop()\n        if a == -1 and b == -1:\n            continue\n        if a == -1 or b == -1 or value[a] != value[b]:\n            return False\n        pairs += [(left[a], right[b]), (right[a], left[b])]\n    return True\n",
+      "javascript": "function isMirror(left, right, value) {\n  const pairs = value.length ? [[left[0], right[0]]] : [];\n  while (pairs.length) {\n    const [a, b] = pairs.pop();\n    if (a === -1 && b === -1) continue;\n    if (a === -1 || b === -1 || value[a] !== value[b]) return false;\n    pairs.push([left[a], right[b]], [right[a], left[b]]);\n  }\n  return true;\n}\n"
+    }
   }
 ]
