@@ -1,5 +1,6 @@
 import type { ServerRound } from "@/shared/server/round";
 import { demoLine } from "./demo";
+import { flows } from "./flows";
 import { shape } from "./input";
 import { boardText, checkBoard } from "./rules";
 import { getTopic } from "./topics";
@@ -34,6 +35,7 @@ Deeper questions to choose from: ${t.deeper.join(" | ")}
     communication: "did they clarify, think aloud in order and explain trade-offs?",
   },
   talkScores: ["communication"],
+  checklist: (topicId) => [...flows[topicId].must, ...flows[topicId].stories.map((s) => `Scenario: ${s}`)],
   result: (topicId, w) => `${boardText(w)}
 Their notes: ${w.notes || "(none)"}
 Hints used: ${w.hintsUsed}.

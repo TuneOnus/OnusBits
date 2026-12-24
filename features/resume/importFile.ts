@@ -32,7 +32,7 @@ export function piecesToHtml(pages: Piece[][]) {
     else if (list.length && /^[\p{Ll}\d(]/u.test(t)) list[list.length - 1] += ` ${escape(t)}`;
     else {
       closeList();
-      const tag = size > normal * 1.5 ? "h1" : size > normal * 1.12 || (t === t.toUpperCase() && /\p{Lu}{4}/u.test(t) && t.length < 40) ? "h2" : "p";
+      const tag = size > normal * 1.4 ? "h1" : size > normal * 1.12 || (t === t.toUpperCase() && /\p{Lu}{4}/u.test(t) && t.length < 40) ? "h2" : "p";
       out.push(`<${tag}>${escape(t)}</${tag}>`);
     }
   }

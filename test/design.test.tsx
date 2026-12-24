@@ -2,6 +2,7 @@
 import { afterEach, beforeAll, expect, test } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Board } from "../features/design/Board";
+import { flows } from "../features/design/flows";
 import { getPart } from "../features/design/parts";
 import { boardScore, boardText, checkBoard } from "../features/design/rules";
 import { topics } from "../features/design/topics";
@@ -20,6 +21,9 @@ function fullBoard(t: DesignTopic): DesignWork {
   return { nodes: parts.map((p) => ({ id: p, part: p, label: getPart(p)!.label, x: 0, y: 0 })), edges, notes: "", hintsUsed: 0 };
 }
 
+test("every topic has things for the reviewer to go through", () => {
+  expect(Object.keys(flows).sort()).toEqual(topics.map((t) => t.id).sort());
+});
 test("every check names real parts and can be met", () => {
   for (const t of topics) {
     for (const c of t.checks) for (const p of [...(c.has ?? []), ...(c.link?.flat() ?? [])]) expect([p, getPart(p)?.id]).toEqual([p, p]);

@@ -6,5 +6,5 @@ export const brand = {
   parent: "TuneOnus",
   tagline: "Practise the interview, not just the problem",
   description:
-    "Mock coding interviews with a voice interviewer, a live editor and a score, with explanations in Tamil.",
+    "Mock tech interviews with a voice interviewer, a live editor, a design board and a score, with explanations in Tamil.",
 };

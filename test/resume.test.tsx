@@ -35,6 +35,7 @@ test("a rewritten line may not add, drop or inflate a fact", () => {
 });
 test("lines go in and out of the page without touching the rest", () => {
   expect(linesOf(html)).toEqual(lines);
+  expect(linesOf("<h1>A</h1><ul><li>From Word</li></ul>")).toEqual(["A", "From Word"]);
   expect(applyEdits(html, [{ line: 2, text: "Made <b>orders</b> quick", why: "" }])).toContain("<li><p>Made &lt;b&gt;orders&lt;/b&gt; quick</p></li>");
 });
 test("the comparison names what the job wants and the resume lacks", () => {

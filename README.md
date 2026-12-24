@@ -1,6 +1,14 @@
 # Interview practice app
 
-Mock coding interviews: explain your idea aloud, write the code, defend it, get a score. Questions and explanations are in English and Tamil.
+Practise for tech interviews in English and Tamil, either with a voice interviewer (Interview) or alone at your own pace (Practice).
+
+- **Coding**: explain the idea, write Python or JavaScript, run the tests, defend it. Hints, solutions, target complexity.
+- **Low-level design**: write the classes in any of six languages, then the requirements change.
+- **System design**: scope, draw on a board, then go deep.
+- **Tech talk and Behavioral**: answer aloud, by topic, role or skill, with feedback on each answer.
+- **AI skills**: review a change that an assistant wrote, or build with an assistant that makes mistakes.
+- **Resume**: import a PDF or Word file, edit, fit it to a job without inventing anything, and be interviewed on it.
+- **Home**: what to repeat today, what is next at your level, streak and past scores.
 
 ## Run it
 
@@ -13,9 +21,11 @@ Open http://localhost:3000. It works without any key, with a scripted demo inter
 
 ## Turn on the AI interviewer
 
-Copy `.env.example` to `.env.local` and fill in `ANTHROPIC_API_KEY`. Without `ANTHROPIC_MODEL`, the model in `config/ai.ts` is used. The provider keeps requests to that model for 30 days.
+Copy `.env.example` to `.env.local` and fill in `GEMINI_API_KEY`. To use Claude, set `AI_PROVIDER=claude` and `ANTHROPIC_API_KEY`. The models are in `config/ai.ts`.
 
-On a public server, set `APP_ACCESS_CODE` too (a long random one). Only people with the code get the AI interviewer. Without it, a production server stays in demo mode. Also set a monthly spend limit in the Claude Console.
+On Google's free tier, what people say and write may be used to improve Google's products and read by reviewers. The app says so, and asks before a resume is sent. With billing on, set `GEMINI_PAID=yes`. When the day's allowance is used up, interviews go on with the scripted interviewer.
+
+On a public server, set `APP_ACCESS_CODE` too (a long random one). Only people with the code get the AI interviewer. Without it, a production server stays in demo mode. Also set a spend limit with the AI company.
 
 ## Change the name
 
@@ -25,18 +35,20 @@ Edit `config/brand.ts`. Nothing else holds the name.
 
 Next.js and TypeScript: page and server in one project. Each feature has its own folder.
 
-- `features/coding`: the interview room, the editor, the questions and the interviewer's rules.
-- `features/voice`: speaking and listening, with the browser's own speech.
-- `features/score`: scoring, the AI review and the report page.
+- `features/interviewer`: the engine every round shares: the talk, the clock, the room, the prompts and the review.
+- `features/coding`, `classes`, `design`, `talk`, `ai-skills`: the kinds of rounds, each with its questions, room, rules and score.
+- `features/resume`: the resume editor, import, tailoring and its fact check.
+- `features/score`: the score and the report page. `features/progress`: history, level, spaced review, the home page and the lists.
+- `features/runner`: runs people's code in their browser. `features/voice`: speaking and listening, with the browser's own speech.
 - `features/access`: who gets the AI interviewer.
 - `shared`: the AI connection, saving and small helpers. It knows no feature.
-- `app`: the pages, which join features together.
+- `app`: the pages. `rounds.ts`, `rooms.ts` and `server-rounds.ts` list the kinds of rounds; a new kind joins there.
 
 A feature uses another one only through its `index.ts` (or `server.ts` on the server). A test checks this.
 
-The candidate's code runs in their own browser (`public/runner/worker.js`: Python through Pyodide, or JavaScript), never on the server. For now, reports are saved only in the person's browser.
+The candidate's code runs in their own browser (`public/runner/worker.js`: Python through Pyodide, or JavaScript), never on the server. For now, reports and resumes are saved only in the person's browser.
 
-After adding a question in `features/coding/problems`, run the tests: they check its solutions.
+After adding a question, run the tests: they check the solutions, the planted mistakes and the board rules.
 
 ## Test it
 

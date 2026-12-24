@@ -1,6 +1,8 @@
 import type { Edit } from "./types";
 
-const blocks = (page: Document) => [...page.querySelectorAll("p, h1, h2, h3")].filter((b) => b.textContent?.trim());
+// Word files give list items without a paragraph inside.
+const blocks = (page: Document) =>
+  [...page.querySelectorAll("p, h1, h2, h3, h4, li")].filter((b) => b.textContent?.trim() && !b.querySelector("p, li"));
 const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
 
 /** The resume as plain lines, in reading order. */
