@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTopics } from "@/features/questions/server";
 import type { Mode } from "@/shared/types";
 import { rounds } from "./rounds";
 import s from "./landing.module.css";
@@ -14,7 +15,9 @@ const paths = [
   ["resume", "Career prep", "Answer questions about your résumé and target role.", "M5 2h10l4 4v16H5zM14 2v5h5M9 12h6m-6 4h5"],
 ];
 
-export function LearningPaths({ mode }: { mode?: Mode }) {
+export async function LearningPaths({ mode }: { mode?: Mode }) {
+  const topics = await getTopics();
+  const count = (kind: string) => topics[kind]?.length ?? 0;
   return (
     <div className={s.grid}>
       {paths.map(([kind, title, description, icon]) => (
@@ -25,7 +28,7 @@ export function LearningPaths({ mode }: { mode?: Mode }) {
           </div>
           <h3>{mode ? rounds[kind].name : title}</h3>
           <p>{mode ? rounds[kind].about : description}</p>
-          <small>{rounds[kind].topics.length} {rounds[kind].topics.length === 1 ? "exercise" : "exercises"}</small>
+          <small>{count(kind)} {count(kind) === 1 ? "exercise" : "exercises"}</small>
         </Link>
       ))}
     </div>

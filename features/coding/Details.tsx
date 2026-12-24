@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import type { Coach } from "@/shared/types";
-import { getProblem } from "./problems";
 import type { CodingWork, Problem } from "./types";
 
 export function Explanation({ p, lang, codeLang }: { p: Problem; lang: Coach; codeLang: CodingWork["codeLang"] }) {
@@ -14,8 +13,7 @@ export function Explanation({ p, lang, codeLang }: { p: Problem; lang: Coach; co
   );
 }
 
-export function Details({ topicId, work, coach }: { topicId: string; work: CodingWork; coach: Coach }) {
-  const p = getProblem(topicId)!;
+export function Details({ question: p, work, coach }: { question: Problem; work: CodingWork; coach: Coach }) {
   const { submission: s } = work;
   const [lang, setLang] = useState(coach);
   return (

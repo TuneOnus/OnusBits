@@ -5,7 +5,7 @@ import type { Review } from "@/features/interviewer";
 import { getHistory, pickNext, roomPath } from "@/features/progress";
 import { api, ApiError } from "@/shared/api";
 import { Header } from "@/shared/Header";
-import type { RoundInfo } from "@/shared/types";
+import type { RoundInfo, Topic } from "@/shared/types";
 import { getReport, saveReport } from "./reports";
 import { overall, scoreParts } from "./score";
 import type { Report } from "./types";
@@ -13,7 +13,7 @@ import type { Report } from "./types";
 const word = (n: number) =>
   n >= 80 ? "Ready for the real one." : n >= 60 ? "Close. Fix one or two things." : n >= 40 ? "A base to build on." : "A first try. Look at the points below, then go again.";
 
-export function ReportView({ id, rounds }: { id: string; rounds: Record<string, RoundInfo<any>> }) {
+export function ReportView({ id, rounds, topics }: { id: string; rounds: Record<string, RoundInfo<any, any>>; topics: Record<string, Topic[]> }) {
   const [report, setReport] = useState<Report | null | undefined>(undefined);
   const [error, setError] = useState("");
   const asked = useRef(false);
@@ -21,8 +21,8 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
   const review = useCallback(async (r: Report) => {
     setError("");
     try {
-      const { kind, topicId, coach, company, mode, turns, work } = r;
-      const { review } = await api<{ review: Review | null }>("/api/report", { kind, topicId, coach, company, mode, turns, work });
+      const { kind, question, coach, company, mode, turns, work } = r;
+      const { review } = await api<{ review: Review | null }>("/api/report", { kind, topicId: question.id, coach, company, mode, turns, work });
       const next: Report = { ...r, review, reviewState: review ? "done" : "none" };
       saveReport(rounds[r.kind], next);
       setReport(next);
@@ -57,9 +57,10 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
   const waiting = report.reviewState === "pending" && !error;
   const score = overall(info, report);
   const minus = info.minus?.(report.work);
-  const tries = getHistory().filter((e) => e.kind === report.kind && e.topicId === report.topicId && e.at <= report.at);
+  const tries = getHistory().filter((e) => e.kind === report.kind && e.topicId === report.question.id && e.at <= report.at);
   const before = Math.max(-1, ...tries.filter((e) => e.id !== report.id).map((e) => e.score ?? -1));
-  const next = info.topics.length > 1 ? pickNext(report.kind, info.topics, getHistory(), report.topicId) : null;
+  const others = topics[report.kind] ?? [];
+  const next = others.length > 1 ? pickNext(report.kind, others, getHistory(), report.question.id) : null;
 
   return (
     <>
@@ -67,7 +68,7 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
       <main className="page report">
         <section className="score">
           <div>
-            <p className="muted">{info.name}: {report.title}</p>
+            <p className="muted">{info.name}: {report.question.title}</p>
             <h1>
               {waiting ? "Reading your work…" : score === null ? "Not scored" : <><span className="number">{score}</span> out of 100</>}
             </h1>
@@ -134,7 +135,7 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
           </section>
         )}
 
-        <info.Details topicId={report.topicId} work={report.work} coach={report.coach} />
+        <info.Details question={report.question} work={report.work} coach={report.coach} />
 
         {report.turns.length > 0 && (
           <section>
@@ -151,8 +152,8 @@ export function ReportView({ id, rounds }: { id: string; rounds: Record<string, 
 
         <div className="bar">
           {next && <Link className="button main" href={roomPath(report.mode, report.kind, next.id)}>Next at your level: {next.title}</Link>}
-          <Link className="button quiet" href={roomPath(report.mode, report.kind, report.topicId)}>Do this one again</Link>
-          {info.keep && <Link className="button quiet" href={`${roomPath("practice", report.kind, report.topicId)}?from=${report.id}`}>Keep working on it</Link>}
+          <Link className="button quiet" href={roomPath(report.mode, report.kind, report.question.id)}>Do this one again</Link>
+          {info.keep && <Link className="button quiet" href={`${roomPath("practice", report.kind, report.question.id)}?from=${report.id}`}>Keep working on it</Link>}
         </div>
       </main>
     </>

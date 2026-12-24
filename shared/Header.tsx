@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
+import { AccountLink } from "./AccountLink";
 import type { Mode } from "./types";
 
 type Props = { children?: React.ReactNode; current?: Mode | "home" | "resume" };
@@ -16,6 +17,7 @@ export function Header({ children, current }: Props) {
           <Link href="/#paths">Learning paths</Link>
           <Link href="/practice" aria-current={current === "practice" ? "page" : undefined}>Practice</Link>
           <Link href="/interview" aria-current={current === "interview" ? "page" : undefined}>Interviews</Link>
+          <AccountLink />
         </nav>
         <Link className="resume-link" href="/resume" aria-current={current === "resume" ? "page" : undefined}>
           Resume builder <span aria-hidden="true">→</span>

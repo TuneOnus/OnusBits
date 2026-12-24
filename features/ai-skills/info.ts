@@ -1,15 +1,12 @@
 import type { RoundInfo } from "@/shared/types";
-import { builds } from "./builds";
 import { BuildDetails, ReviewDetails } from "./Details";
-import { getReview, reviews } from "./reviews";
 import { allPass, buildScores, reviewScores } from "./rules";
-import type { BuildWork, ReviewWork } from "./types";
+import type { BuildTopic, BuildWork, ReviewTopic, ReviewWork } from "./types";
 
-export const reviewInfo: RoundInfo<ReviewWork> = {
+export const reviewInfo: RoundInfo<ReviewWork, ReviewTopic> = {
   kind: "code-review",
   name: "Review AI code",
   about: "Find the mistakes in a change that an assistant wrote, decide, then fix it.",
-  topics: reviews,
   parts: [
     { key: "found", label: "Mistakes found", weight: 35, by: "app" },
     { key: "severity", label: "Right severity", weight: 10, by: "app" },
@@ -18,16 +15,15 @@ export const reviewInfo: RoundInfo<ReviewWork> = {
     { key: "comments", label: "Comments", weight: 15, by: "ai" },
     { key: "communication", label: "Communication", weight: 10, by: "ai", needsTalk: true },
   ],
-  appScores: (id, w) => reviewScores(getReview(id)!, w),
-  solved: (id, w) => reviewScores(getReview(id)!, w).found === 100 && allPass(w.result),
+  appScores: reviewScores,
+  solved: (t, w) => reviewScores(t, w).found === 100 && allPass(w.result),
   Details: ReviewDetails,
 };
 
-export const buildInfo: RoundInfo<BuildWork> = {
+export const buildInfo: RoundInfo<BuildWork, BuildTopic> = {
   kind: "ai-build",
   name: "Build with an AI assistant",
   about: "Plan, ask, check every change, and catch the assistant's mistakes.",
-  topics: builds,
   parts: [
     { key: "works", label: "It works", weight: 35, by: "app" },
     { key: "checked", label: "Checked it", weight: 10, by: "app" },
@@ -35,8 +31,8 @@ export const buildInfo: RoundInfo<BuildWork> = {
     { key: "steering", label: "Steering the AI", weight: 25, by: "ai" },
     { key: "communication", label: "Communication", weight: 15, by: "ai", needsTalk: true },
   ],
-  appScores: (_id, w) => buildScores(w),
-  solved: (_id, w) => allPass(w.result),
+  appScores: (_t, w) => buildScores(w),
+  solved: (_t, w) => allPass(w.result),
   keep: true,
   Details: BuildDetails,
 };

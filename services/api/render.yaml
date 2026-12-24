@@ -16,5 +16,7 @@ services:
         sync: false
       - key: WEB_SECRET      # copy this value to the web app's API_SECRET
         generateValue: true
+      - key: SETUP_DATABASE  # "yes" for the first deploy: makes the tables and adds the starter questions. Then "no".
+        sync: false
       - key: TRUST_PROXY
         value: "1"

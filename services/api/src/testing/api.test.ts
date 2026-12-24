@@ -9,6 +9,7 @@ import { BASE, createApp } from '../app';
 import { config } from '../config';
 import { migrateDb } from '../scripts/migrate';
 import { seedDb } from '../scripts/seed';
+import { setupDb } from '../scripts/setup';
 import { openIsolatedDb } from './isolatedDb';
 
 let db: PGlite;
@@ -79,6 +80,11 @@ test('running the migrations and the seed again keeps edits', async () => {
   const q = (await call('/questions/coding/context-window')).body;
   assert.equal(q.title, 'Edited');
   assert.equal((await call('/questions/coding/refund-pair')).status, 404);
+});
+
+test('setting up refuses a database with another name', async () => {
+  config.databaseUrl = 'postgresql://x:x@isolated.invalid/x';
+  await assert.rejects(setupDb, /not 'onusbits'\. Nothing was changed/);
 });
 
 test('register, see who is signed in, sign out', async () => {

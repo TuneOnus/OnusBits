@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { useRunner } from "../features/runner";
-import { allTests, problems } from "../features/coding/problems";
+import { starter } from "../features/questions/starter";
+import { allTests } from "../features/coding/tests";
+import type { Problem } from "../features/coding/types";
 import type { CodeLang } from "../features/runner";
 import { BrowserWorker } from "./browser-worker";
 
 // @vitest-environment jsdom
+const problems = starter.coding as Problem[];
 beforeEach(() => { globalThis.Worker = BrowserWorker as unknown as typeof Worker; });
 afterEach(cleanup);
 

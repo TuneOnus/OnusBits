@@ -1,15 +1,17 @@
 import { expect, test } from "vitest";
 import { codingInfo as info } from "../features/coding";
-import type { CodingWork } from "../features/coding/types";
+import type { CodingWork, Problem } from "../features/coding/types";
 import { overall, scoreParts } from "../features/score/score";
+import { starter } from "../features/questions/starter";
 import type { Report } from "../features/score/types";
 
+const question = starter.coding.find((p) => p.id === "top-documents")! as Problem;
 const work: CodingWork = {
   codeLang: "python", code: "", hintsUsed: 0, explainedFirst: true, sawSolution: false,
   submission: { passed: 7, total: 7, time: "O(n log k)", space: "O(k)", firstProblem: "" },
 };
 const base: Report = {
-  id: "x", at: "", kind: "coding", topicId: "top-documents", title: "", coach: "en", mode: "interview", company: "", seconds: 60,
+  id: "x", at: "", kind: "coding", question, coach: "en", mode: "interview", company: "", seconds: 60,
   turns: [], work, review: null, reviewState: "none",
 };
 const withWork = (w: Partial<CodingWork>) => ({ ...base, work: { ...work, ...w } });
@@ -18,7 +20,7 @@ test("full marks, then hints and an opened solution cost points", () => {
   expect(overall(info, base)).toBe(100);
   expect(overall(info, withWork({ hintsUsed: 2 }))).toBe(94);
   expect(overall(info, withWork({ sawSolution: true }))).toBe(50);
-  expect(info.solved("top-documents", { ...work, sawSolution: true })).toBe(false);
+  expect(info.solved(question, { ...work, sawSolution: true })).toBe(false);
 });
 test("without an AI review, the AI's parts stay unscored", () => {
   expect(scoreParts(info, base).map((x) => x.score)).toEqual([100, 100, null, null, null]);

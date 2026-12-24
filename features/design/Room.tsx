@@ -5,19 +5,17 @@ import type { RoomProps } from "@/shared/types";
 import { Board } from "./Board";
 import { Walk } from "./Details";
 import { checkBoard, POINTS_PER_HINT } from "./rules";
-import { getTopic } from "./topics";
-import type { DesignWork } from "./types";
+import type { DesignTopic, DesignWork } from "./types";
 
 type Stage = "scope" | "draw" | "deep";
 
-export function Room({ id, mode, onFinish, initial }: RoomProps<DesignWork>) {
-  const t = getTopic(id)!;
+export function Room({ question: t, mode, onFinish, initial }: RoomProps<DesignWork, DesignTopic>) {
   const board = useRef<Pick<DesignWork, "nodes" | "edges">>({ nodes: initial?.nodes ?? [], edges: initial?.edges ?? [] });
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [hints, setHints] = useState<string[]>([]);
   const [walk, setWalk] = useState(false);
   const iv = useInterview<Stage, DesignWork>({
-    kind: "system-design", topicId: id, title: t.title, mode, onFinish,
+    kind: "system-design", question: t, mode, onFinish,
     work: () => ({ ...board.current, notes, hintsUsed: hints.length }),
   });
 

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { RoundInfo } from "@/shared/types";
+import type { RoundInfo, Topic } from "@/shared/types";
 import { activity, due, isSolved, levelFor, pickNext, roomPath, streak } from "./plan";
 import { useHistory } from "./useHistory";
 
@@ -9,14 +9,15 @@ const WEEKS = 12;
 const day = (at: string) => new Date(at).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
 /** What to do next and how it has been going. `welcome` shows until there is something to show. */
-export function Dashboard({ rounds, welcome }: { rounds: Record<string, RoundInfo<any>>; welcome: ReactNode }) {
+export function Dashboard({ rounds, topics, welcome }: { rounds: Record<string, RoundInfo<any, any>>; topics: Record<string, Topic[]>; welcome: ReactNode }) {
   const history = useHistory();
   if (!history?.length) return welcome;
   const now = Date.now();
-  const today = due(history, now).filter((e) => rounds[e.kind]?.topics.some((t) => t.id === e.topicId)).slice(0, 5);
+  const of = (kind: string) => topics[kind] ?? [];
+  const today = due(history, now).filter((e) => rounds[e.kind] && of(e.kind).some((t) => t.id === e.topicId)).slice(0, 5);
   const last = history[0];
   const info = rounds[last.kind];
-  const next = info?.topics.length ? pickNext(last.kind, info.topics, history, last.topicId) : undefined;
+  const next = info && of(last.kind).length ? pickNext(last.kind, of(last.kind), history, last.topicId) : undefined;
   const days = activity(history, WEEKS * 7, now);
   const run = streak(history, now);
   return (
@@ -57,13 +58,13 @@ export function Dashboard({ rounds, welcome }: { rounds: Record<string, RoundInf
           {Object.values(rounds).map((r) => {
             const mine = history.filter((e) => e.kind === r.kind);
             const scores = mine.flatMap((e) => (e.score === null ? [] : [e.score]));
-            const solved = r.topics.filter((t) => isSolved(r.kind, t.id, history)).length;
+            const solved = of(r.kind).filter((t) => isSolved(r.kind, t.id, history)).length;
             return (
               <li key={r.kind}>
                 <Link href={`/practice/${r.kind}`}>
                   <span><strong>{r.name}</strong><br /><span className="muted">{mine.length ? `Your level: ${levelFor(r.kind, history).toLowerCase()}` : "Not tried yet"}</span></span>
                   {scores.length > 0 && <span className="muted">Last scores: {scores.slice(0, 3).reverse().join(", ")}</span>}
-                  <span className="muted">{solved} of {r.topics.length} done</span>
+                  <span className="muted">{solved} of {of(r.kind).length} done</span>
                 </Link>
               </li>
             );

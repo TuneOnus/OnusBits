@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useVoice } from "@/features/voice";
 import { api, ApiError } from "@/shared/api";
-import type { Finished, Mode, Turn } from "@/shared/types";
+import type { Finished, Mode, Topic, Turn } from "@/shared/types";
 import { type Choices, firstChoices, getChoices, saveChoices } from "./choices";
 
 type Options<W> = {
   kind: string;
-  topicId: string;
-  title: string;
+  question: Topic;
   mode: Mode;
   /** The round's data as it stands now. Sent with each question and kept in the report. */
   work: () => W;
@@ -63,7 +62,7 @@ export function useInterview<Stage extends string, W>(o: Options<W>) {
     setError("");
     try {
       const r = await api<{ say: string; demo: string }>("/api/interviewer", {
-        kind: o.kind, topicId: o.topicId, coach: choices.coach, company: choices.company,
+        kind: o.kind, topicId: o.question.id, coach: choices.coach, company: choices.company,
         mode: o.mode, stage: at, turns: said.current.slice(-120), work: o.work(),
       });
       if (left.current) return; // don't start talking after the person has gone
@@ -99,7 +98,7 @@ export function useInterview<Stage extends string, W>(o: Options<W>) {
     finish() {
       voice.hush();
       o.onFinish({
-        kind: o.kind, topicId: o.topicId, title: o.title, coach: choices.coach, mode: o.mode, company: choices.company, seconds,
+        kind: o.kind, question: o.question, coach: choices.coach, mode: o.mode, company: choices.company, seconds,
         turns: said.current.slice(-120), work: o.work(),
       });
     },

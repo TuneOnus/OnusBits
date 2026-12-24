@@ -11,11 +11,14 @@ export type Turn = { who: "interviewer" | "candidate" | "event"; text: string };
 
 export type Topic = { id: string; title: string; about: string; level: Level; minutes: number; group: string };
 
+/** A question of any kind: its card, and the parts only its own feature knows. */
+export type Question = Topic & Record<string, any>;
+
 /** Everything a finished round leaves behind. `work` belongs to the feature that made it. */
 export type Finished<W = unknown> = {
   kind: string;
-  topicId: string;
-  title: string;
+  /** As it was in this round, so that a later edit never changes an old report. */
+  question: Topic;
   coach: Coach;
   mode: Mode;
   company: string;
@@ -26,20 +29,22 @@ export type Finished<W = unknown> = {
 
 export type Part = { key: string; label: string; weight: number; by: "app" | "ai"; needsTalk?: true };
 
+/** `enabled` is false when the app runs without accounts. */
+export type Me = { enabled: boolean; username: string | null };
+
 /** What a kind of round tells the rest of the app about itself. */
-export type RoundInfo<W> = {
+export type RoundInfo<W, Q extends Topic = Topic> = {
   kind: string;
   name: string;
   about: string;
-  topics: Topic[];
   parts: Part[];
-  appScores: (topicId: string, work: W) => Record<string, number>;
+  appScores: (question: Q, work: W) => Record<string, number>;
   /** Points taken off for help used, with the reason. */
   minus?: (work: W) => { points: number; why: string };
-  solved: (topicId: string, work: W) => boolean;
+  solved: (question: Q, work: W) => boolean;
   /** The work can be opened again and carried on. */
   keep?: true;
-  Details: (p: { topicId: string; work: W; coach: Coach }) => ReactNode;
+  Details: (p: { question: Q; work: W; coach: Coach }) => ReactNode;
 };
 
-export type RoomProps<W> = { id: string; mode: Mode; onFinish: (f: Finished<W>) => void; initial?: W };
+export type RoomProps<W, Q extends Topic = Topic> = { question: Q; mode: Mode; onFinish: (f: Finished<W>) => void; initial?: W };

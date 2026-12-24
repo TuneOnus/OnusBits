@@ -1,14 +1,12 @@
 import type { RoundInfo } from "@/shared/types";
 import { Details } from "./Details";
 import { minus } from "./rules";
-import { topics } from "./topics";
-import type { ClassWork } from "./types";
+import type { ClassTopic, ClassWork } from "./types";
 
-export const classesInfo: RoundInfo<ClassWork> = {
+export const classesInfo: RoundInfo<ClassWork, ClassTopic> = {
   kind: "low-level-design",
   name: "Low-level design",
   about: "Design the classes, write them in your language, then watch the requirements change.",
-  topics,
   parts: [
     { key: "meets", label: "Does the job", weight: 30, by: "ai" },
     { key: "duties", label: "Clear duties", weight: 30, by: "ai" },
@@ -17,7 +15,7 @@ export const classesInfo: RoundInfo<ClassWork> = {
   ],
   appScores: () => ({}),
   minus,
-  solved: (_id, w) => w.first !== "" && w.code !== w.first,
+  solved: (_t, w) => w.first !== "" && w.code !== w.first,
   keep: true,
   Details,
 };

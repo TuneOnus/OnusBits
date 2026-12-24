@@ -1,12 +1,9 @@
 "use client";
 import type { Coach } from "@/shared/types";
-import { getBuild } from "./builds";
-import { getReview } from "./reviews";
 import { findBugs } from "./rules";
-import type { BuildWork, ReviewWork } from "./types";
+import type { BuildTopic, BuildWork, ReviewTopic, ReviewWork } from "./types";
 
-export function ReviewDetails({ topicId, work, coach }: { topicId: string; work: ReviewWork; coach: Coach }) {
-  const t = getReview(topicId)!;
+export function ReviewDetails({ question: t, work, coach }: { question: ReviewTopic; work: ReviewWork; coach: Coach }) {
   const lines = t.code.split("\n");
   return (
     <section>
@@ -27,8 +24,7 @@ export function ReviewDetails({ topicId, work, coach }: { topicId: string; work:
   );
 }
 
-export function BuildDetails({ topicId, work }: { topicId: string; work: BuildWork; coach: Coach }) {
-  const t = getBuild(topicId)!;
+export function BuildDetails({ question: t, work }: { question: BuildTopic; work: BuildWork; coach: Coach }) {
   return (
     <>
       <section>

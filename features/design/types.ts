@@ -10,6 +10,9 @@ export type DesignTopic = Topic & {
   /** Asked after the board is submitted, one at a time. */
   deeper: string[];
   checks: Check[];
+  /** What the reviewer goes through on the board: things it must do, then small stories to follow along the arrows. */
+  must: string[];
+  stories: string[];
   /** How a strong design works, step by step. */
   walk: string[];
   walkTa: string;

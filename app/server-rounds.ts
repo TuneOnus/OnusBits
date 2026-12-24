@@ -3,9 +3,10 @@ import { classesRound } from "@/features/classes/server";
 import { codingRound } from "@/features/coding/server";
 import { designRound } from "@/features/design/server";
 import { behavioralRound, techRound } from "@/features/talk/server";
+import { getQuestion } from "@/features/questions/server";
 import type { ServerRound } from "@/shared/server/round";
 
-const rounds: Record<string, ServerRound<any>> = {
+const rounds: Record<string, ServerRound<any, any>> = {
   coding: codingRound,
   "ai-build": buildRound,
   "code-review": reviewRound,
@@ -17,10 +18,10 @@ const rounds: Record<string, ServerRound<any>> = {
 };
 
 /** The round and its checked data, or null when the request makes no sense. */
-export function openRound(input: { kind: string; topicId: string; work?: unknown }) {
+export async function openRound(input: { kind: string; topicId: string; work?: unknown }) {
   const round = Object.hasOwn(rounds, input.kind) ? rounds[input.kind] : null;
   const work = round?.shape.safeParse(input.work);
   if (!round || !work?.success) return null;
-  const facts = round.facts(input.topicId, work.data);
-  return facts === null ? null : { round, work: work.data, facts };
+  const question = await getQuestion(input.kind, input.topicId);
+  return question && { round, question, work: work.data, facts: round.facts(question, work.data) };
 }

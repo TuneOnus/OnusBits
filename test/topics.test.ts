@@ -1,22 +1,28 @@
+import { readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 import { rounds } from "../app/rounds";
 import { openRound } from "../app/server-rounds";
+import { starter } from "../features/questions/starter";
 import { shape } from "../features/talk/input";
-import { behavioral } from "../features/talk/topics/behavioral";
-import { tech } from "../features/talk/topics/tech";
 
-test("every topic has its own id, and part weights add up to 100", () => {
-  for (const r of Object.values(rounds)) {
-    expect(new Set(r.topics.map((t) => t.id)).size).toBe(r.topics.length);
-    expect(r.parts.reduce((n, p) => n + p.weight, 0)).toBe(100);
+test("every kind of round has starter questions, each with its own id and a full card", () => {
+  expect(Object.keys(starter).sort()).toEqual(Object.keys(rounds).sort());
+  expect(readdirSync("services/api/seed").map((f) => f.replace(".json", "")).sort()).toEqual(Object.keys(rounds).sort());
+  for (const list of Object.values(starter)) {
+    expect(new Set(list.map((q) => q.id)).size).toBe(list.length);
+    for (const q of list)
+      expect([q.title && q.about && q.group && true, ["Easy", "Medium", "Hard"].includes(q.level), q.minutes > 0, /^[a-z0-9][a-z0-9-]{0,59}$/.test(q.id)]).toEqual([true, true, true, true]);
   }
 });
-test("every talk topic has enough questions, in a shape the server accepts", () => {
-  for (const [kind, topics] of [["behavioral", behavioral], ["tech-talk", tech]] as const)
-    for (const t of topics) {
+test("part weights add up to 100", () => {
+  for (const r of Object.values(rounds)) expect(r.parts.reduce((n, p) => n + p.weight, 0)).toBe(100);
+});
+test("every talk topic has enough questions, in a shape the server accepts", async () => {
+  for (const kind of ["behavioral", "tech-talk"])
+    for (const t of starter[kind]) {
       expect(t.pool.length).toBeGreaterThanOrEqual(t.count);
       const work = { questions: t.pool.slice(0, 8), at: 0, answers: [], answered: 0, context: "" };
       expect(shape.safeParse(work).error).toBeUndefined();
-      expect(openRound({ kind, topicId: t.id, work })).not.toBeNull();
+      expect(await openRound({ kind, topicId: t.id, work })).not.toBeNull();
     }
 });

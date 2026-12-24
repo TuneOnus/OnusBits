@@ -5,7 +5,7 @@ import { accessFor } from "@/features/access/server";
 
 export const POST = (req: Request) =>
   answer(req, AskInput, openRound, accessFor(req) === "ai", {
-    demo: (r, { round, work }) => ({ say: round.demo(r.topicId, work, r.stage, r.coach, r.turns), demo: "You are in demo mode." }),
-    whenOut: (r, { round, work }, note) => ({ say: round.demo(r.topicId, work, r.stage, r.coach, r.turns), demo: note }),
+    demo: (r, { round, question, work }) => ({ say: round.demo(question, work, r.stage, r.coach, r.turns), demo: "You are in demo mode." }),
+    whenOut: (r, { round, question, work }, note) => ({ say: round.demo(question, work, r.stage, r.coach, r.turns), demo: note }),
     ai: async (r, { round, work, facts }) => ({ say: await nextLine(round, work, facts, r), demo: "" }),
   });

@@ -7,9 +7,11 @@ const hits = new Map<string, number[]>();
 let day = "";
 let callsToday = 0;
 
+export const addressOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+
 export function tooMany(req: Request, bucket: string, max: number) {
   const now = Date.now();
-  const key = `${bucket}:${req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local"}`;
+  const key = `${bucket}:${addressOf(req)}`;
   const recent = (hits.get(key) ?? []).filter((t) => now - t < 10 * 60_000);
   if (recent.length >= max) return true;
   recent.push(now);
@@ -27,7 +29,7 @@ function dailyLimitReached() {
 export const problem = (status: number, error: string) => Response.json({ error }, { status });
 
 // Other websites must not be able to spend the credit through a visitor's browser.
-function fromElsewhere(req: Request) {
+export function fromElsewhere(req: Request) {
   const site = req.headers.get("sec-fetch-site");
   return site !== null && site !== "same-origin";
 }
@@ -46,7 +48,7 @@ async function readJson<T>(req: Request, schema: z.ZodType<T>): Promise<T | null
 export async function answer<T, X>(
   req: Request,
   schema: z.ZodType<T>,
-  open: (input: T) => X | null,
+  open: (input: T) => X | null | Promise<X | null>,
   mayUseAi: boolean,
   /** `whenOut` answers when the day's AI allowance is used up. Without it, the person sees the limit. */
   run: { demo: (input: T, x: X) => object; ai: (input: T, x: X) => Promise<object>; whenOut?: (input: T, x: X, note: string) => object },
@@ -54,7 +56,13 @@ export async function answer<T, X>(
   if (fromElsewhere(req)) return problem(403, "Open the app itself to use this.");
   if (tooMany(req, "ai", ai.callsPerPersonPer10Min)) return problem(429, "Too many messages. Wait a few minutes.");
   const input = await readJson(req, schema);
-  const x = input && open(input);
+  let x: X | null;
+  try {
+    x = input && (await open(input));
+  } catch (e) {
+    console.error("The question didn't load:", e instanceof Error ? e.message : e);
+    return problem(503, "The question couldn't be loaded just now. Try again in a minute.");
+  }
   if (!input || !x) return problem(400, "That request wasn't understood. Reload the page.");
   if (!mayUseAi) return Response.json(run.demo(input, x));
   try {

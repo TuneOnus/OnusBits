@@ -4,16 +4,14 @@ import { RoomFrame, useInterview } from "@/features/interviewer";
 import { api, ApiError } from "@/shared/api";
 import { Editor } from "@/shared/Editor";
 import type { RoomProps } from "@/shared/types";
-import { getBuild, mayEdit } from "./builds";
 import { diff, join, type Piece } from "./diff";
 import { SeniorityPick, useTests } from "./parts";
-import type { BuildWork, Message, Result } from "./types";
+import type { BuildTopic, BuildWork, Message, Result } from "./types";
 
 type Stage = "plan" | "work" | "after";
 
-export function BuildRoom({ id, mode, onFinish, initial }: RoomProps<BuildWork>) {
-  const t = getBuild(id)!;
-  const edits = mayEdit(t);
+export function BuildRoom({ question: t, mode, onFinish, initial }: RoomProps<BuildWork, BuildTopic>) {
+  const edits = t.id.startsWith("agent-"); // in the others, the assistant only talks
   const [seniority, setSeniority] = useState(initial?.seniority ?? "mid");
   const [plan, setPlan] = useState(initial?.plan ?? "");
   const [start, setStart] = useState({ code: initial?.code ?? t.start }); // a new object loads the editor again
@@ -29,7 +27,7 @@ export function BuildRoom({ id, mode, onFinish, initial }: RoomProps<BuildWork>)
   const result = useRef<Result | null>(null);
   const tests = useTests(t);
   const iv = useInterview<Stage, BuildWork>({
-    kind: "ai-build", topicId: id, title: t.title, mode, onFinish,
+    kind: "ai-build", question: t, mode, onFinish,
     work: () => ({
       seniority, plan, code: code.current.slice(0, 20_000), messages: messages.slice(-60), ...counts.current,
       runs: Math.min(1000, tests.runs.current + (initial?.runs ?? 0)), result: result.current,
@@ -49,7 +47,7 @@ export function BuildRoom({ id, mode, onFinish, initial }: RoomProps<BuildWork>)
     setError("");
     setAsking(true);
     try {
-      const r = await api<{ say: string; code: string; demo: string }>("/api/assistant", { topicId: id, coach: iv.choices.coach, plan, code: code.current.slice(0, 20_000), messages: next });
+      const r = await api<{ say: string; code: string; demo: string }>("/api/assistant", { topicId: t.id, coach: iv.choices.coach, plan, code: code.current.slice(0, 20_000), messages: next });
       setNote(r.demo);
       const isNew = r.code.trim() !== "" && r.code.trim() !== code.current.trim();
       // An assistant that may not edit shows its code in the talk, to be read and typed in.

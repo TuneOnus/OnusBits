@@ -1,17 +1,19 @@
 import { notFound } from "next/navigation";
 import { isMode, rounds } from "@/app/rounds";
+import { getQuestion } from "@/features/questions/server";
 import type { Mode } from "@/shared/types";
 import { Room } from "./Room";
 
 type Props = { params: Promise<{ mode: string; kind: string; id: string }> };
-const find = (kind: string, id: string) => (Object.hasOwn(rounds, kind) ? rounds[kind].topics.find((t) => t.id === id) : undefined);
+const find = async (kind: string, id: string) => (Object.hasOwn(rounds, kind) ? getQuestion(kind, id) : null);
 export const generateMetadata = async ({ params }: Props) => {
   const { kind, id } = await params;
-  return { title: find(kind, id)?.title };
+  return { title: (await find(kind, id))?.title };
 };
 
 export default async function Page({ params }: Props) {
   const { mode, kind, id } = await params;
-  if (!isMode(mode) || !find(kind, id)) notFound();
-  return <Room mode={mode as Mode} kind={kind} id={id} />;
+  const question = isMode(mode) ? await find(kind, id) : null;
+  if (!question) notFound();
+  return <Room mode={mode as Mode} kind={kind} question={question} />;
 }

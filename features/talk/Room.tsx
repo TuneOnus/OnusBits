@@ -2,10 +2,8 @@
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { RoomFrame, useInterview } from "@/features/interviewer";
-import type { Finished, Mode, RoomProps } from "@/shared/types";
+import type { Finished, Mode, RoomProps, Topic } from "@/shared/types";
 import { StrongAnswer } from "./Details";
-import { behavioral } from "./topics/behavioral";
-import { tech } from "./topics/tech";
 import type { Question, TalkTopic, TalkWork } from "./types";
 
 const star = [
@@ -21,8 +19,8 @@ function draw({ pool, count }: TalkTopic) {
 }
 
 /** A round of questions to answer aloud, or in writing when practising. */
-export function Talk({ kind, topicId, title, mode, questions, context = "", stories, onFinish }: {
-  kind: string; topicId: string; title: string; mode: Mode; questions: Question[]; context?: string; stories: boolean;
+export function Talk({ kind, question: topic, mode, questions, context = "", stories, onFinish }: {
+  kind: string; question: Topic; mode: Mode; questions: Question[]; context?: string; stories: boolean;
   onFinish: (f: Finished<TalkWork>) => void;
 }) {
   const [at, setAt] = useState(0);
@@ -31,7 +29,7 @@ export function Talk({ kind, topicId, title, mode, questions, context = "", stor
   const now = useRef(0); // a ref: the interviewer is asked before the next render
   const heardFor = useRef(new Set<number>());
   const iv = useInterview<"talk", TalkWork>({
-    kind, topicId, title, mode, onFinish,
+    kind, question: topic, mode, onFinish,
     work: () => ({
       questions, at: now.current, context, answers,
       answered: mode === "practice" ? answers.filter((a) => a?.trim()).length : heardFor.current.size,
@@ -104,7 +102,7 @@ export function Talk({ kind, topicId, title, mode, questions, context = "", stor
         label: "Question", className: "problem question",
         body: iv.live ? question : (
           <>
-            <h1>{title}</h1>
+            <h1>{topic.title}</h1>
             <p>{questions.length === 1 ? "One question" : `${questions.length} questions, one at a time`}. {mode === "interview" ? "Answer aloud; the interviewer asks follow-ups." : "Speak or type each answer, then compare it with what a strong one covers."}</p>
           </>
         ),
@@ -113,16 +111,15 @@ export function Talk({ kind, topicId, title, mode, questions, context = "", stor
   );
 }
 
-const talkRoom = (kind: string, topics: TalkTopic[], stories: boolean) =>
-  function TalkRoom({ id, ...rest }: RoomProps<TalkWork>) {
-    const topic = topics.find((t) => t.id === id)!;
+const talkRoom = (kind: string, stories: boolean) =>
+  function TalkRoom({ question: topic, ...rest }: RoomProps<TalkWork, TalkTopic>) {
     const again = useSearchParams().get("again"); // one question, straight from a report
     const [questions] = useState(() => {
       const one = topic.pool.find((q) => q.ask.en === again);
       return one ? [one] : draw(topic);
     });
-    return <Talk {...rest} kind={kind} topicId={id} title={topic.title} questions={questions} stories={stories} />;
+    return <Talk {...rest} kind={kind} question={topic} questions={questions} stories={stories} />;
   };
 
-export const BehavioralRoom = talkRoom("behavioral", behavioral, true);
-export const TechRoom = talkRoom("tech-talk", tech, false);
+export const BehavioralRoom = talkRoom("behavioral", true);
+export const TechRoom = talkRoom("tech-talk", false);

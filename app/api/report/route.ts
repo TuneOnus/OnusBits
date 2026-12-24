@@ -7,5 +7,5 @@ export const POST = (req: Request) =>
   answer(req, ReviewInput, openRound, accessFor(req) === "ai", {
     // Without AI there is no honest way to score an explanation, so there is no review.
     demo: () => ({ review: null }),
-    ai: async (r, { round, work, facts }) => ({ review: await review(round, work, facts, r) }),
+    ai: async (r, { round, question, work, facts }) => ({ review: await review(round, question, work, facts, r) }),
   });

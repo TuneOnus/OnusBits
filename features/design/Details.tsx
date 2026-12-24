@@ -1,7 +1,6 @@
 "use client";
 import type { Coach } from "@/shared/types";
 import { boardText, checkBoard } from "./rules";
-import { getTopic } from "./topics";
 import type { DesignTopic, DesignWork } from "./types";
 
 export const Walk = ({ t }: { t: DesignTopic }) => (
@@ -11,8 +10,7 @@ export const Walk = ({ t }: { t: DesignTopic }) => (
   </>
 );
 
-export function Details({ topicId, work }: { topicId: string; work: DesignWork; coach: Coach }) {
-  const t = getTopic(topicId)!;
+export function Details({ question: t, work }: { question: DesignTopic; work: DesignWork; coach: Coach }) {
   return (
     <>
       <section>

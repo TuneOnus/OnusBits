@@ -6,11 +6,11 @@ import { Header } from "@/shared/Header";
 import type { RoomProps } from "@/shared/types";
 import { getInterview } from "./interview";
 
-export function Room({ id, mode, onFinish }: RoomProps<TalkWork>) {
+export function Room({ question, mode, onFinish }: RoomProps<TalkWork>) {
   const [plan, setPlan] = useState<ReturnType<typeof getInterview> | undefined>(undefined);
   useEffect(() => setPlan(getInterview()), []);
   if (plan === undefined) return null;
-  if (plan) return <Talk kind="resume" topicId={id} title="Your resume and the job" mode={mode} onFinish={onFinish} stories {...plan} />;
+  if (plan) return <Talk kind="resume" question={question} mode={mode} onFinish={onFinish} stories {...plan} />;
   return (
     <>
       <Header />

@@ -1,6 +1,5 @@
 "use client";
 import type { Coach } from "@/shared/types";
-import { getTopic } from "./topics";
 import type { ClassTopic, ClassWork } from "./types";
 
 export const Shape = ({ t }: { t: ClassTopic }) => (
@@ -10,8 +9,7 @@ export const Shape = ({ t }: { t: ClassTopic }) => (
   </>
 );
 
-export function Details({ topicId, work }: { topicId: string; work: ClassWork; coach: Coach }) {
-  const t = getTopic(topicId)!;
+export function Details({ question: t, work }: { question: ClassTopic; work: ClassWork; coach: Coach }) {
   return (
     <>
       <section>

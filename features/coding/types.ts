@@ -1,13 +1,8 @@
 import type { CodeLang, Test } from "@/features/runner";
-import type { Both, Level } from "@/shared/types";
+import type { Both, Topic } from "@/shared/types";
 
-export type Problem = {
-  id: string;
-  title: string;
-  track: "AI engineer" | "Core coding";
-  level: Level;
-  minutes: number;
-  topic: string;
+/** `about` is the track, `group` the topic. */
+export type Problem = Topic & {
   pattern: Both;
   statement: string[];
   tamil: string;

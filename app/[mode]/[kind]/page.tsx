@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isMode, rounds } from "@/app/rounds";
 import { Catalogue } from "@/features/progress";
+import { getTopics } from "@/features/questions/server";
 import { Header } from "@/shared/Header";
 import type { Mode } from "@/shared/types";
 
@@ -22,7 +23,7 @@ export default async function Page({ params }: Props) {
           <h1>{info.name}</h1>
           <p className="muted">{info.about}</p>
         </div>
-        <Catalogue kind={kind} mode={mode as Mode} topics={info.topics} />
+        <Catalogue kind={kind} mode={mode as Mode} topics={(await getTopics())[kind] ?? []} />
       </main>
     </>
   );

@@ -3,7 +3,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { sql } from '../db';
-import { runByHand } from './run';
 
 export async function migrateDb() {
   const dir = path.join(__dirname, '..', '..', 'migrations');
@@ -14,5 +13,3 @@ export async function migrateDb() {
     console.log(`Applied ${file}`);
   }
 }
-
-if (require.main === module) runByHand(migrateDb);

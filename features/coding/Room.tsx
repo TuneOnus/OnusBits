@@ -6,14 +6,13 @@ import { Editor } from "@/shared/Editor";
 import type { RoomProps } from "@/shared/types";
 import { getCodeLang, saveCodeLang } from "./choices";
 import { Explanation } from "./Details";
-import { allTests, getProblem, sampleTests, starter } from "./problems";
 import { POINTS_FOR_SOLUTION, POINTS_PER_HINT } from "./rules";
-import type { CodingWork, Submission } from "./types";
+import { allTests, sampleTests, starter } from "./tests";
+import type { CodingWork, Problem, Submission } from "./types";
 
 type Stage = "explain" | "code" | "discuss";
 
-export function Room({ id, mode, onFinish, initial }: RoomProps<CodingWork>) {
-  const p = getProblem(id)!;
+export function Room({ question: p, mode, onFinish, initial }: RoomProps<CodingWork, Problem>) {
   const [codeLang, setCodeLang] = useState<CodeLang>(initial?.codeLang ?? "python");
   const [hints, setHints] = useState(initial?.hintsUsed ?? 0);
   const [shown, setShown] = useState<{ tests: Test[]; outcome: RunOutcome } | null>(null);
@@ -26,7 +25,7 @@ export function Room({ id, mode, onFinish, initial }: RoomProps<CodingWork>) {
   const submission = useRef<Submission | null>(null); // a ref: the interviewer is asked before the next render
   const runner = useRunner(codeLang);
   const iv = useInterview<Stage, CodingWork>({
-    kind: "coding", topicId: p.id, title: p.title, mode, onFinish,
+    kind: "coding", question: p, mode, onFinish,
     work: () => ({ codeLang, code: code.current.slice(0, 20_000), submission: submission.current, hintsUsed: hints, explainedFirst, sawSolution }),
   });
   const { coach } = iv.choices;
@@ -65,7 +64,7 @@ export function Room({ id, mode, onFinish, initial }: RoomProps<CodingWork>) {
   const problem = (
     <>
       <h1>{p.title}</h1>
-      <p className="muted">{p.track}, {p.level.toLowerCase()}</p>
+      <p className="muted">{p.about}, {p.level.toLowerCase()}</p>
       {p.statement.map((s) => <p key={s}>{s.split("`").map((x, i) => (i % 2 ? <code key={i}>{x}</code> : x))}</p>)}
       {coach === "ta" && <p lang="ta" className="tamil">{p.tamil}</p>}
       {p.examples.map((e, i) => (

@@ -1,15 +1,15 @@
 import { z } from "zod";
 import { judge, say } from "@/shared/server/ai";
 import type { ServerRound } from "@/shared/server/round";
-import type { Coach, Mode, Turn } from "@/shared/types";
+import type { Coach, Mode, Topic, Turn } from "@/shared/types";
 import { interviewerPrompt, reviewerPrompt, transcript } from "./prompts";
 import type { Review } from "./types";
 
 export { AskInput, ReviewInput } from "./input";
 
-type Common = { topicId: string; coach: Coach; company: string; mode: Mode; turns: Turn[] };
+type Common = { coach: Coach; company: string; mode: Mode; turns: Turn[] };
 
-export const nextLine = <W>(round: ServerRound<W>, work: W, facts: string, r: Common & { stage: string }) =>
+export const nextLine = <W>(round: ServerRound<W, any>, work: W, facts: string, r: Common & { stage: string }) =>
   say(
     interviewerPrompt(r.coach, r.company, round.rules, facts),
     r.turns,
@@ -18,13 +18,13 @@ export const nextLine = <W>(round: ServerRound<W>, work: W, facts: string, r: Co
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
-export async function review<W>(round: ServerRound<W>, work: W, facts: string, r: Common): Promise<Review> {
+export async function review<W, Q extends Topic>(round: ServerRound<W, Q>, question: Q, work: W, facts: string, r: Common): Promise<Review> {
   const scores = Object.fromEntries(
     Object.entries(round.scores).filter(([k]) => r.mode === "interview" || !round.talkScores.includes(k)),
   );
   const keys = Object.keys(scores);
-  const list = round.checklist?.(r.topicId, work) ?? [];
-  const result = round.result(r.topicId, work);
+  const list = round.checklist?.(question, work) ?? [];
+  const result = round.result(question, work);
   const shape = z.object({
     scores: z.object(Object.fromEntries(keys.map((k) => [k, z.number()]))),
     summary: z.string().describe("Two sentences on how it went"),

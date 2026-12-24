@@ -2,11 +2,12 @@
 import { afterEach, beforeAll, expect, test } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Board } from "../features/design/Board";
-import { flows } from "../features/design/flows";
 import { getPart } from "../features/design/parts";
 import { boardScore, boardText, checkBoard } from "../features/design/rules";
-import { topics } from "../features/design/topics";
+import { starter } from "../features/questions/starter";
 import type { DesignTopic, DesignWork } from "../features/design/types";
+
+const topics = starter["system-design"] as DesignTopic[];
 
 beforeAll(() => {
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as any;
@@ -22,7 +23,7 @@ function fullBoard(t: DesignTopic): DesignWork {
 }
 
 test("every topic has things for the reviewer to go through", () => {
-  expect(Object.keys(flows).sort()).toEqual(topics.map((t) => t.id).sort());
+  for (const t of topics) expect([t.id, t.must.length > 0, t.stories.length > 0]).toEqual([t.id, true, true]);
 });
 test("every check names real parts and can be met", () => {
   for (const t of topics) {

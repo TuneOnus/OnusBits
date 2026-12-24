@@ -11,6 +11,8 @@ ENV NODE_ENV=production
 WORKDIR /srv
 COPY --from=build /srv/node_modules ./node_modules
 COPY --from=build /srv/dist ./dist
+COPY migrations ./migrations
+COPY seed ./seed
 COPY package.json ./
 USER node
 EXPOSE 10000

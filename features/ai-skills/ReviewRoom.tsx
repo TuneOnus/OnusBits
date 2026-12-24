@@ -4,14 +4,12 @@ import { RoomFrame, useInterview } from "@/features/interviewer";
 import { Editor } from "@/shared/Editor";
 import type { RoomProps } from "@/shared/types";
 import { SeniorityPick, useTests } from "./parts";
-import { getReview } from "./reviews";
-import type { Comment, Result, ReviewWork, Severity } from "./types";
+import type { Comment, Result, ReviewTopic, ReviewWork, Severity } from "./types";
 
 const severities: [Severity, string][] = [["must", "Must fix"], ["should", "Should fix"], ["small", "Small thing"]];
 const nameOf = (s: Severity) => severities.find(([id]) => id === s)![1];
 
-export function ReviewRoom({ id, mode, onFinish }: RoomProps<ReviewWork>) {
-  const t = getReview(id)!;
+export function ReviewRoom({ question: t, mode, onFinish }: RoomProps<ReviewWork, ReviewTopic>) {
   const lines = t.code.trimEnd().split("\n");
   const [seniority, setSeniority] = useState<ReviewWork["seniority"]>("mid");
   const [comments, setComments] = useState<Comment[]>([]);
@@ -21,7 +19,7 @@ export function ReviewRoom({ id, mode, onFinish }: RoomProps<ReviewWork>) {
   const fixed = useRef(t.code);
   const tests = useTests(t);
   const iv = useInterview<"work" | "after", ReviewWork>({
-    kind: "code-review", topicId: id, title: t.title, mode, onFinish,
+    kind: "code-review", question: t, mode, onFinish,
     work: () => ({ seniority, comments, decision: decision.current, fixed: fixed.current, result: result.current }),
   });
 

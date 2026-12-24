@@ -5,20 +5,18 @@ import { Editor, type EditorLang, languageNames } from "@/shared/Editor";
 import type { RoomProps } from "@/shared/types";
 import { Shape } from "./Details";
 import { POINTS_PER_HINT } from "./rules";
-import { getTopic } from "./topics";
-import type { ClassWork } from "./types";
+import type { ClassTopic, ClassWork } from "./types";
 
 type Stage = "ask" | "write" | "change";
 
-export function Room({ id, mode, onFinish, initial }: RoomProps<ClassWork>) {
-  const t = getTopic(id)!;
+export function Room({ question: t, mode, onFinish, initial }: RoomProps<ClassWork, ClassTopic>) {
   const [lang, setLang] = useState<EditorLang>(initial?.lang ?? "python");
   const [hints, setHints] = useState(initial?.hintsUsed ?? 0);
   const [showShape, setShowShape] = useState(false);
   const code = useRef(initial?.code ?? "");
   const first = useRef(initial?.first ?? ""); // a ref: the interviewer is asked before the next render
   const iv = useInterview<Stage, ClassWork>({
-    kind: "low-level-design", topicId: id, title: t.title, mode, onFinish,
+    kind: "low-level-design", question: t, mode, onFinish,
     work: () => ({ lang, first: first.current, code: code.current.slice(0, 40_000), hintsUsed: hints }),
   });
 

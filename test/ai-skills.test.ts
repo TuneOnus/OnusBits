@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { builds } from "../features/ai-skills/builds";
-import { reviews } from "../features/ai-skills/reviews";
+import type { BuildTopic, ReviewTopic } from "../features/ai-skills/types";
+import { starter } from "../features/questions/starter";
 import { type Test, useRunner } from "../features/runner";
 import { BrowserWorker } from "./browser-worker";
 
+const builds = starter["ai-build"] as BuildTopic[];
+const reviews = starter["code-review"] as ReviewTopic[];
 afterEach(cleanup);
 
 test("solutions pass everything; planted code passes the shown tests and fails hidden ones", async () => {

@@ -27,28 +27,33 @@ On Google's free tier, what people say and write may be used to improve Google's
 
 On a public server, set `APP_ACCESS_CODE` too (a long random one). Only people with the code get the AI interviewer. Without it, a production server stays in demo mode. Also set a spend limit with the AI company.
 
+## Turn on the database and accounts
+
+The API in `services/api` holds the questions and accounts, in its own database. Its README says how to set it up. Then give the app `API_URL` and `API_SECRET` (see `.env.example`). Without them, the app uses the starter questions and shows no sign-in.
+
 ## Change the name
 
 Edit `config/brand.ts`: every page takes the name from there. Only this title and `package.json` repeat it.
 
 ## How it is built
 
-Next.js and TypeScript: page and server in one project. Each feature has its own folder.
+Next.js and TypeScript for the pages and the AI calls, and a separate API in `services/api`. Each feature has its own folder.
 
 - `features/interviewer`: the engine every round shares: the talk, the clock, the room, the prompts and the review.
-- `features/coding`, `classes`, `design`, `talk`, `ai-skills`: the kinds of rounds, each with its questions, room, rules and score.
+- `features/coding`, `classes`, `design`, `talk`, `ai-skills`: the kinds of rounds, each with its room, rules and score.
 - `features/resume`: the resume editor, import, tailoring and its fact check.
 - `features/score`: the score and the report page. `features/progress`: history, level, spaced review, the home page and the lists.
 - `features/runner`: runs people's code in their browser. `features/voice`: speaking and listening, with the browser's own speech.
+- `features/questions`: where questions come from: the API, or the starter set in `services/api/seed`. `features/account`: signing in.
 - `features/access`: who gets the AI interviewer.
 - `shared`: the AI connection, saving and small helpers. It knows no feature.
 - `app`: the pages. `rounds.ts`, `rooms.ts` and `server-rounds.ts` list the kinds of rounds; a new kind joins there.
 
 A feature uses another one only through its `index.ts` (or `server.ts` on the server). A test checks this.
 
-The candidate's code runs in their own browser (`public/runner/worker.js`: Python through Pyodide, or JavaScript), never on the server. For now, reports and resumes are saved only in the person's browser.
+The candidate's code runs in their own browser (`public/runner/worker.js`: Python through Pyodide, or JavaScript), never on the server. For now, reports and resumes are saved only in the person's browser, even with an account.
 
-After adding a question, run the tests: they check the solutions, the planted mistakes and the board rules.
+After changing a starter question, run the tests: they check the solutions and the board rules.
 
 ## Test it
 

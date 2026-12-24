@@ -3,7 +3,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { sql } from '../db';
-import { runByHand } from './run';
 
 export async function seedDb() {
   const dir = path.join(__dirname, '..', '..', 'seed');
@@ -17,5 +16,3 @@ export async function seedDb() {
     console.log(`${kind}: ${added.length} added`);
   }
 }
-
-if (require.main === module) runByHand(seedDb);

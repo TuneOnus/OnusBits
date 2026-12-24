@@ -1,14 +1,12 @@
 import type { RoundInfo } from "@/shared/types";
 import { Details } from "./Details";
 import { boardScore, minus } from "./rules";
-import { getTopic, topics } from "./topics";
-import type { DesignWork } from "./types";
+import type { DesignTopic, DesignWork } from "./types";
 
-export const designInfo: RoundInfo<DesignWork> = {
+export const designInfo: RoundInfo<DesignWork, DesignTopic> = {
   kind: "system-design",
   name: "System design",
   about: "Scope the problem, draw it on a board, then defend the weak spots.",
-  topics,
   parts: [
     { key: "board", label: "Board check", weight: 25, by: "app" },
     { key: "works", label: "It works", weight: 20, by: "ai" },
@@ -17,9 +15,9 @@ export const designInfo: RoundInfo<DesignWork> = {
     { key: "cost", label: "Cost", weight: 10, by: "ai" },
     { key: "communication", label: "Communication", weight: 15, by: "ai", needsTalk: true },
   ],
-  appScores: (id, w) => ({ board: boardScore(getTopic(id)!, w) }),
+  appScores: (t, w) => ({ board: boardScore(t, w) }),
   minus,
-  solved: (id, w) => boardScore(getTopic(id)!, w) >= 80,
+  solved: (t, w) => boardScore(t, w) >= 80,
   keep: true,
   Details,
 };
