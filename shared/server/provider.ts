@@ -23,8 +23,14 @@ export const failed = (status: unknown) => new AiError(502, `The AI service retu
 
 /** The day's allowance is used up: waiting a minute won't help. */
 export class OutOfQuota extends AiError {
+  constructor(say = "இன்னைக்கான AI limit முடிஞ்சது, நாளைக்கு மறுபடி கிடைக்கும். (Today's AI limit is used up. It opens again tomorrow.)") {
+    super(429, say);
+  }
+}
+/** One person's share of the day is used up. */
+export class PersonQuota extends OutOfQuota {
   constructor() {
-    super(429, "இன்னைக்கான AI limit முடிஞ்சது, நாளைக்கு மறுபடி கிடைக்கும். (Today's AI limit is used up. It opens again tomorrow.)");
+    super("உங்களுக்கான இன்னைக்கு AI limit முடிஞ்சது, நாளைக்கு மறுபடி கிடைக்கும். (Your AI limit for today is used up. It opens again tomorrow.)");
   }
 }
 

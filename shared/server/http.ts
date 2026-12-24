@@ -1,13 +1,11 @@
 import type { z } from "zod";
 import { ai } from "@/config/ai";
+import { addressOf } from "./address";
+import { countAiCall } from "./aiLimit";
 import { AiError, OutOfQuota } from "./provider";
 
 // Kept in memory: enough for one server. Several servers need a shared store.
 const hits = new Map<string, number[]>();
-let day = "";
-let callsToday = 0;
-
-export const addressOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
 
 export function tooMany(req: Request, bucket: string, max: number) {
   const now = Date.now();
@@ -18,12 +16,6 @@ export function tooMany(req: Request, bucket: string, max: number) {
   if (hits.size > 10_000) hits.clear();
   hits.set(key, recent);
   return false;
-}
-
-function dailyLimitReached() {
-  const today = new Date().toISOString().slice(0, 10);
-  if (today !== day) [day, callsToday] = [today, 0];
-  return ++callsToday > ai.callsPerDay;
 }
 
 export const problem = (status: number, error: string) => Response.json({ error }, { status });
@@ -66,7 +58,7 @@ export async function answer<T, X>(
   if (!input || !x) return problem(400, "That request wasn't understood. Reload the page.");
   if (!mayUseAi) return Response.json(run.demo(input, x));
   try {
-    if (dailyLimitReached()) throw new OutOfQuota();
+    await countAiCall(req);
     return Response.json(await run.ai(input, x));
   } catch (e) {
     console.error("AI call failed:", e instanceof Error ? `${e.name}: ${e.message}` : e);

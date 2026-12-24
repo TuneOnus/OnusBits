@@ -25,7 +25,7 @@ Copy `.env.example` to `.env.local` and fill in `GEMINI_API_KEY`. To use Claude,
 
 On Google's free tier, what people say and write may be used to improve Google's products and read by reviewers. The app says so, and asks before a resume is sent. With billing on, set `GEMINI_PAID=yes`. When the day's allowance is used up, interviews go on with the scripted interviewer.
 
-On a public server, set `APP_ACCESS_CODE` too (a long random one). Only people with the code get the AI interviewer. Without it, a production server stays in demo mode. Also set a spend limit with the AI company.
+On a public server, set `APP_ACCESS_CODE` too (a long random one). Only people with the code get the AI interviewer. Without it, a production server stays in demo mode. Also set a spend limit with the AI company. With the API running, the calls a day for the whole app and for one person are set in the TuneOnus admin.
 
 ## Turn on the database and accounts
 

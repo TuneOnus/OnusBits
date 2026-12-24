@@ -1,4 +1,4 @@
-import { addressOf } from "./http";
+import { addressOf } from "./address";
 
 // The OnusBits API (services/api). Without API_URL the app runs alone: starter questions, no accounts.
 const base = () => (process.env.API_URL ?? "").replace(/\/+$/, "");
@@ -8,8 +8,13 @@ export const hasBackend = () => base() !== "";
 export const backend = (path: string, init: RequestInit = {}) =>
   fetch(base() + path, { redirect: "error", signal: AbortSignal.timeout(70_000), ...init });
 
-/** For calls made for one person: the API limits tries by their address, and believes it only with the secret. */
+/** The session stays in a cookie that page code can't read. The browser never talks to the API itself. */
+export const SESSION = "session";
+const sessionOf = (req: Request) => req.headers.get("cookie")?.match(/(?:^|;\s*)session=([a-f0-9]{64})(?:;|$)/)?.[1];
+
+/** Who a call is made for: their session, and their address, which the API believes only with the secret. */
 export const onBehalfOf = (req: Request) => ({
+  ...(sessionOf(req) && { authorization: `Bearer ${sessionOf(req)}` }),
   "x-onusbits-web": process.env.API_SECRET ?? "",
   "x-onusbits-client-ip": addressOf(req),
 });
