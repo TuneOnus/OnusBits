@@ -12,6 +12,9 @@ export const backend = (path: string, init: RequestInit = {}) =>
 export const SESSION = "session";
 const sessionOf = (req: Request) => req.headers.get("cookie")?.match(/(?:^|;\s*)session=([a-f0-9]{64})(?:;|$)/)?.[1];
 
+/** Carries a session. Whether it is still a good one, only the API knows. */
+export const isSignedIn = (req: Request) => sessionOf(req) !== undefined;
+
 /** Who a call is made for: their session, and their address, which the API believes only with the secret. */
 export const onBehalfOf = (req: Request) => ({
   ...(sessionOf(req) && { authorization: `Bearer ${sessionOf(req)}` }),

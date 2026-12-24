@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, ApiError, saveAccessCode } from "@/shared/api";
+import { Unlock } from "./Unlock";
 import type { Access, Status } from "./types";
 
 export function AccessNotice() {
@@ -22,6 +23,7 @@ export function AccessNotice() {
       <p>
         You are in demo mode: a fixed script asks the questions, and only what the app can check by itself is scored.
       </p>
+      <Unlock onPaid={() => void check().catch(() => {})} />
       {status.access === "needs-code" && (
         <form
           onSubmit={async (e) => {

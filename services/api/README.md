@@ -8,6 +8,7 @@ The questions and accounts of OnusBits, in its own database (Neon), as its own s
 - A question is one row: the columns every kind shares, and `body` for the rest, in the shape of the app's `features/<kind>/types.ts`. `status` is `draft`, `published` or `hidden`.
 - A finished round is one row in `rounds`: its line in the history (newest 3000) and its full report (newest 60). Rounds about a resume keep no report, because it quotes the resume. All of it is deleted with the account.
 - Before each AI call the web server asks `ai/use`, which counts it in `ai_use` against `ai_limits`. If the API can't be reached, the app falls back to its own `AI_CALLS_PER_DAY`.
+- `account/purchase` tells a signed-in person whether they have paid for the AI interviewer, and opens the checkout. OnusBuy (TuneOnus's shared checkout, in the core API) keeps the price, orders, payments and refunds. This API asks it, stores nothing, and has no Razorpay key or webhook. It works on staging only, in Test Mode, with `ONUSBUY_URL` and `ONUSBUY_PRODUCT_SECRET`. A refund ends the access within a minute.
 - `seed/` holds the starter questions. The web app uses the same files when it runs without this API.
 
 ## For the admin (Central Admin in TuneOnus-Platform)

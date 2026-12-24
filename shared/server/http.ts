@@ -41,7 +41,7 @@ export async function answer<T, X>(
   req: Request,
   schema: z.ZodType<T>,
   open: (input: T) => X | null | Promise<X | null>,
-  mayUseAi: boolean,
+  mayUseAi: () => Promise<boolean>, // asked last, because it can mean a call to the API
   /** `whenOut` answers when the day's AI allowance is used up. Without it, the person sees the limit. */
   run: { demo: (input: T, x: X) => object; ai: (input: T, x: X) => Promise<object>; whenOut?: (input: T, x: X, note: string) => object },
 ) {
@@ -56,7 +56,7 @@ export async function answer<T, X>(
     return problem(503, "The question couldn't be loaded just now. Try again in a minute.");
   }
   if (!input || !x) return problem(400, "That request wasn't understood. Reload the page.");
-  if (!mayUseAi) return Response.json(run.demo(input, x));
+  if (!(await mayUseAi())) return Response.json(run.demo(input, x));
   try {
     await countAiCall(req);
     return Response.json(await run.ai(input, x));

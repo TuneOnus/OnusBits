@@ -32,6 +32,10 @@ export type Part = { key: string; label: string; weight: number; by: "app" | "ai
 /** `enabled` is false when the app runs without accounts. */
 export type Me = { enabled: boolean; username: string | null };
 
+/** The AI interviewer as something to buy (amount in paise). `state` is null for someone who isn't signed in;
+ * "review" means that money arrived but gave no access, and a person has to look. */
+export type Purchase = { offer: { title: string; amount: number } | null; state: "none" | "paid" | "review" | null };
+
 /** What a kind of round tells the rest of the app about itself. */
 export type RoundInfo<W, Q extends Topic = Topic> = {
   kind: string;

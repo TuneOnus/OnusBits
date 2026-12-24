@@ -34,7 +34,7 @@ const session = "ab".repeat(32);
 async function talk(mayUseAi = true) {
   const { answer } = await import("../shared/server/http");
   const req = new Request("http://app.test/x", { method: "POST", body: "{}", headers: { "x-forwarded-for": "203.0.113.7", cookie: `a=1; session=${session}` } });
-  const res = await answer(req, z.object({}), () => ({}), mayUseAi, {
+  const res = await answer(req, z.object({}), () => ({}), async () => mayUseAi, {
     demo: () => ({ from: "demo" }), ai: async () => ({ from: "ai" }), whenOut: (_i, _x, note) => ({ from: "script", note }),
   });
   return res.json();

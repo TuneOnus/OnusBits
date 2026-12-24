@@ -6,6 +6,7 @@ import { admin } from './admin/routes';
 import { ai } from './ai/routes';
 import { config } from './config';
 import { sql } from './db';
+import { purchase } from './purchase/routes';
 import { questions } from './questions/routes';
 import { rounds } from './rounds/routes';
 
@@ -43,6 +44,7 @@ export function createApp() {
   // These two read larger bodies, after they know who is asking.
   app.use(`${BASE}/admin`, admin);
   app.use(`${BASE}/account/rounds`, rounds);
+  app.use(`${BASE}/account/purchase`, purchase);
   app.use(`${BASE}/account`, express.json({ limit: '20kb' }), accounts);
   app.use((_req, res) => { res.status(404).json({ error: 'Not found.' }); });
 

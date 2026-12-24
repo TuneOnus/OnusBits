@@ -65,6 +65,7 @@ select:hover { border-color: var(--ink); }
 .intro { max-width: 60ch; }
 .intro h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin-bottom: 6px; }
 .notice { margin-top: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.unlock { display: grid; gap: 8px; justify-items: start; margin-top: 10px; }
 .notice form { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 8px; }
 .list { list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 .list li + li { border-top: 1px solid var(--line); }

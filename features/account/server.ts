@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { backend, hasBackend, onBehalfOf, SESSION } from "@/shared/server/backend";
+import { ai } from "@/config/ai";
+import { backend, hasBackend, isSignedIn, onBehalfOf, SESSION } from "@/shared/server/backend";
 import { fromElsewhere, problem } from "@/shared/server/http";
-import type { Me } from "@/shared/types";
+import type { Me, Purchase } from "@/shared/types";
 
 const actions = ["register", "login", "logout", "reset", "recovery", "delete"];
 const cookie = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" } as const;
@@ -20,7 +21,7 @@ function accountResponseFailure(res: Response) {
   console.warn("OnusBits account upstream response unusable", { status: res.status, content });
 }
 
-async function ask(req: NextRequest, action: string, init: RequestInit = {}): Promise<Response | null> {
+async function ask(req: Request, action: string, init: RequestInit = {}): Promise<Response | null> {
   let headers: Headers;
   try {
     headers = new Headers({ "content-type": "application/json", ...onBehalfOf(req) });
@@ -77,6 +78,27 @@ export async function change(req: NextRequest, action: string) {
   if (session) out.cookies.set(SESSION, session, { ...cookie, maxAge: 30 * 86_400 });
   if (res.ok && (action === "logout" || action === "delete")) out.cookies.delete(SESSION);
   return out;
+}
+
+/** Has the signed-in person paid for the AI interviewer? The API asks OnusBuy. No clear yes is a no. */
+export async function hasPaid(req: Request): Promise<boolean> {
+  if (!hasBackend() || !isSignedIn(req)) return false;
+  const res = await ask(req, "purchase", { signal: AbortSignal.timeout(10_000) });
+  return res?.ok ? (await accountJson(res))?.state === "paid" : false;
+}
+
+/** What can be bought, and whether this person has it. Nothing is offered while there is no AI to unlock. */
+export async function purchase(req: NextRequest) {
+  const nothing: Purchase = { offer: null, state: null };
+  if (!hasBackend() || !ai.key()) return answer(nothing);
+  const res = await ask(req, "purchase");
+  const data = await accountJson(res);
+  return res && data ? answer(data, res.status) : away();
+}
+export async function openCheckout(req: NextRequest) {
+  if (fromElsewhere(req)) return problem(403, "Open the app itself to use this.");
+  if (!ai.key()) return problem(404, "Nothing is sold here.");
+  return pass(req, "purchase", { method: "POST" }); // what the page sent is not passed on
 }
 
 /** Passes a request for the signed-in person's rounds on, and its answer back. */

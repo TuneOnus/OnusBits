@@ -2,7 +2,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { api, ApiError } from "@/shared/api";
 import { setPerson } from "@/shared/storage";
-import type { Me } from "@/shared/types";
+import type { Me, Purchase } from "@/shared/types";
 import { addGuestRounds, forget, guestRounds, sync } from "./sync";
 
 type Form = "login" | "register" | "reset";
@@ -20,11 +20,16 @@ export function Account() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [guest, setGuest] = useState(0);
+  const [paid, setPaid] = useState(false);
 
   const say = (e: unknown) => setError(e instanceof ApiError ? e.message : "Something went wrong. Try again.");
   const load = () => { setError(""); api<Me>("/api/account/me").then((m) => { setPerson(m.username ?? ""); setMe(m); }, say); };
   useEffect(load, []);
   useEffect(() => setGuest(me?.username ? guestRounds() : 0), [me]);
+  useEffect(() => {
+    setPaid(false);
+    if (me?.username) api<Purchase>("/api/account/purchase").then((p) => setPaid(p.state === "paid"), () => {});
+  }, [me]);
 
   async function send(action: string, body: object) {
     setBusy(true);
@@ -71,7 +76,7 @@ export function Account() {
   if (me.username)
     return (
       <main className="page account">
-        <div><h1>Hello, {me.username}</h1><p>{kept}</p></div>
+        <div><h1>Hello, {me.username}</h1><p>{kept}</p>{paid && <p>You have unlocked the AI interviewer.</p>}</div>
         {recovery}
         {alert}
         {guest > 0 && (
@@ -94,7 +99,7 @@ export function Account() {
         </section>
         <section>
           <h2>Delete the account</h2>
-          <p className="muted">The account and every round saved in it are removed at once and can't be brought back.</p>
+          <p className="muted">The account and every round saved in it are removed at once and can't be brought back.{paid && " The AI interviewer that you paid for goes with it."}</p>
           <form onSubmit={submit("delete", signedOut)}>
             <label>Your password<input name="password" type="password" autoComplete="current-password" required /></label>
             <button className="quiet" disabled={busy}>Delete my account</button>
