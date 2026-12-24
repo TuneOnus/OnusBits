@@ -2,8 +2,9 @@ import type { CodeLang, Test } from "@/features/runner";
 import type { Problem } from "../types";
 import { aiEngineer } from "./ai";
 import { core } from "./core";
+import { patterns } from "./patterns";
 
-export const problems: Problem[] = [...aiEngineer, ...core];
+export const problems: Problem[] = [...aiEngineer, ...core, ...patterns];
 
 export const getProblem = (id: string) => problems.find((p) => p.id === id);
 
