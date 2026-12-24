@@ -1,22 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, ApiError, saveAccessCode } from "@/shared/api";
-import type { Access } from "./types";
+import type { Access, Status } from "./types";
 
 export function AccessNotice() {
-  const [access, setAccess] = useState<Access | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
   const [note, setNote] = useState("");
-  const check = () => api<{ access: Access }>("/api/status").then((s) => (setAccess(s.access), s.access));
+  const check = () => api<Status>("/api/status").then((s): Access => (setStatus(s), s.access));
   useEffect(() => void check().catch(() => {}), []);
 
-  if (access === "ai") return <p className="notice">The AI interviewer is on.</p>;
-  if (!access) return null;
+  if (!status) return null;
+  if (status.access === "ai")
+    return (
+      <p className="notice">
+        The AI interviewer is on.
+        {status.freeTier && " It runs on Google's free tier, so Google may use what you say and write to improve its products, and people there may read it. Leave out private details."}
+      </p>
+    );
   return (
     <div className="notice">
       <p>
-        You are in demo mode: a fixed script asks the questions, and only your code and complexity are scored.
+        You are in demo mode: a fixed script asks the questions, and only what the app can check by itself is scored.
       </p>
-      {access === "needs-code" && (
+      {status.access === "needs-code" && (
         <form
           onSubmit={async (e) => {
             e.preventDefault();

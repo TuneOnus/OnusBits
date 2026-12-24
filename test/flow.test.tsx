@@ -21,7 +21,7 @@ beforeEach(() => {
   localStorage.clear();
   push.mockClear();
   spoken.length = 0;
-  vi.stubEnv("ANTHROPIC_API_KEY", "");
+  vi.stubEnv("GEMINI_API_KEY", "");
   globalThis.Worker = BrowserWorker as unknown as typeof Worker;
   Element.prototype.scrollIntoView = () => {};
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList;

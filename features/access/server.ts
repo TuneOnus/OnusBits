@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { ai } from "@/config/ai";
 import type { Access } from "./types";
 
 // Who gets the paid AI interviewer. Today: the owner, by access code.
@@ -13,7 +14,7 @@ const decode = (s: string) => {
 };
 
 export function accessFor(req: Request): Access {
-  if (!process.env.ANTHROPIC_API_KEY) return "demo";
+  if (!ai.key()) return "demo";
   const code = process.env.APP_ACCESS_CODE;
   // On a public server with no code set, stay closed, or anyone could spend the credit.
   if (!code) return process.env.NODE_ENV === "production" ? "demo" : "ai";

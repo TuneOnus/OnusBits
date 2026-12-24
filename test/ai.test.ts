@@ -22,6 +22,7 @@ beforeAll(async () => {
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   vi.stubEnv("ANTHROPIC_BASE_URL", `http://127.0.0.1:${(server.address() as AddressInfo).port}`);
+  vi.stubEnv("AI_PROVIDER", "claude");
   vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
   vi.stubEnv("NODE_ENV", "production");
 });
@@ -44,7 +45,7 @@ async function call(path: "interviewer" | "report", body: object, code = "தி
 
 test("the interviewer gets the rules, the problem, the talk and the code", async () => {
   reply = message("சரி, time complexity என்ன?");
-  expect(await call("interviewer", { ...base, stage: "code" })).toEqual({ status: 200, body: { say: "சரி, time complexity என்ன?", demo: false } });
+  expect(await call("interviewer", { ...base, stage: "code" })).toEqual({ status: 200, body: { say: "சரி, time complexity என்ன?", demo: "" } });
   const { body, headers } = seen[0];
   expect(headers.authorization).toBe("Bearer test-key");
   expect(headers["anthropic-beta"]).toContain("server-side-fallback");
@@ -65,9 +66,9 @@ test("the review comes back typed, with scores kept between 0 and 100", async ()
 });
 
 test("a wrong code, or a public server with no code set, never spends the credit", async () => {
-  expect((await call("interviewer", { ...base, stage: "code" }, "guess")).body.demo).toBe(true);
+  expect((await call("interviewer", { ...base, stage: "code" }, "guess")).body.demo).toMatch(/demo mode/);
   vi.stubEnv("APP_ACCESS_CODE", "");
-  expect((await call("interviewer", { ...base, stage: "code" }, "")).body.demo).toBe(true);
+  expect((await call("interviewer", { ...base, stage: "code" }, "")).body.demo).toMatch(/demo mode/);
   expect((await call("report", base, "")).body.review).toBeNull();
   expect(seen).toHaveLength(0);
 });

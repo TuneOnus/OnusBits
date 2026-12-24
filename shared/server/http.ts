@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { ai } from "@/config/ai";
-import { explainError } from "./ai";
+import { AiError, OutOfQuota } from "./provider";
 
 // Kept in memory: enough for one server. Several servers need a shared store.
 const hits = new Map<string, number[]>();
@@ -48,7 +48,8 @@ export async function answer<T, X>(
   schema: z.ZodType<T>,
   open: (input: T) => X | null,
   mayUseAi: boolean,
-  run: { demo: (input: T, x: X) => object; ai: (input: T, x: X) => Promise<object> },
+  /** `whenOut` answers when the day's AI allowance is used up. Without it, the person sees the limit. */
+  run: { demo: (input: T, x: X) => object; ai: (input: T, x: X) => Promise<object>; whenOut?: (input: T, x: X, note: string) => object },
 ) {
   if (fromElsewhere(req)) return problem(403, "Open the app itself to use this.");
   if (tooMany(req, "ai", ai.callsPerPersonPer10Min)) return problem(429, "Too many messages. Wait a few minutes.");
@@ -56,11 +57,12 @@ export async function answer<T, X>(
   const x = input && open(input);
   if (!input || !x) return problem(400, "That request wasn't understood. Reload the page.");
   if (!mayUseAi) return Response.json(run.demo(input, x));
-  if (dailyLimitReached()) return problem(429, "Today's AI limit is used up. It opens again tomorrow.");
   try {
+    if (dailyLimitReached()) throw new OutOfQuota();
     return Response.json(await run.ai(input, x));
   } catch (e) {
     console.error("AI call failed:", e instanceof Error ? `${e.name}: ${e.message}` : e);
-    return problem(...explainError(e));
+    if (e instanceof OutOfQuota && run.whenOut) return Response.json(run.whenOut(input, x, e.say));
+    return e instanceof AiError ? problem(e.status, e.say) : problem(500, "Something went wrong on the server. Try again.");
   }
 }

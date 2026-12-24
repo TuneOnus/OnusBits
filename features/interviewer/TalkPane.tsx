@@ -23,7 +23,7 @@ export function TalkPane({ iv }: { iv: Interview }) {
           {choices.sound ? "Sound on" : "Sound off"}
         </button>
       </div>
-      {demo && <p className="demo">Demo: these questions are scripted and don't react to what you say.</p>}
+      {demo && <p className="demo">{demo} These questions are scripted and don't react to what you say.</p>}
       <ol className="turns" ref={log} aria-live="polite">
         {turns.map((t, i) => (
           <li key={i} data-who={t.who} lang={t.who === "interviewer" ? choices.coach : undefined}>

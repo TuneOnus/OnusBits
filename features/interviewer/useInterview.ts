@@ -21,7 +21,7 @@ export function useInterview<Stage extends string, W>(o: Options<W>) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState("");
-  const [demo, setDemo] = useState(false);
+  const [demo, setDemo] = useState(""); // why the script is asking, empty with a real interviewer
   const [seconds, setSeconds] = useState(0);
   const said = useRef<Turn[]>([]);
   const left = useRef(false);
@@ -62,7 +62,7 @@ export function useInterview<Stage extends string, W>(o: Options<W>) {
     setThinking(true);
     setError("");
     try {
-      const r = await api<{ say: string; demo: boolean }>("/api/interviewer", {
+      const r = await api<{ say: string; demo: string }>("/api/interviewer", {
         kind: o.kind, topicId: o.topicId, coach: choices.coach, company: choices.company,
         mode: o.mode, stage: at, turns: said.current.slice(-120), work: o.work(),
       });
