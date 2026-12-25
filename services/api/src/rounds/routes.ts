@@ -14,6 +14,7 @@ const entry = z.object({
   level: z.enum(['Easy', 'Medium', 'Hard']).nullable(), at: z.iso.datetime(), score: z.number().min(0).max(100).nullable(), solved: z.boolean(),
 });
 const input = z.object({
+  owner: z.string().max(30).optional(),
   rounds: z.array(z.object({ entry, report: z.record(z.string(), z.unknown()).nullable() })).min(1).max(500)
     .refine((all) => new Set(all.map((r) => r.entry.id)).size === all.length),
 });
@@ -41,9 +42,11 @@ const signedInFirst: RequestHandler = (req, res, next) => {
 };
 
 rounds.post('/', rateLimit({ windowMs: 900_000, limit: 200, message: { error: 'Too many saves. Wait 15 minutes.' } }), signedInFirst, express.json({ limit: '5mb' }),
-  forPerson(async (userId, req, res) => {
+  forPerson(async (userId, req, res, username) => {
     const given = input.safeParse(req.body);
     if (!given.success) return refuse(res, 400, 'That request was not understood.');
+    if (given.data.owner !== undefined && given.data.owner !== username)
+      return refuse(res, 409, 'Account changed. Sign in again before syncing.');
     // A round about someone's resume quotes it, so only its score is kept, whatever the page sent.
     const list = given.data.rounds.map((r) => (r.entry.kind === 'resume' ? { ...r, report: null } : r));
     await sql.transaction([

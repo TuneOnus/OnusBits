@@ -1,7 +1,11 @@
+import { Design } from '@/features/learn/Design';
+import { Desktop } from '@/features/learn/Desktop';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View, Keyboard } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { QuickRound } from '@/features/practice/QuickRound';
+import { drillById } from '@/features/practice/drills';
 import { Bookmark, Language } from '@/components/Library';
 import { T, Tap, Button, Icon, useUI } from '@/theme/ui';
 import { byId, tracks, type Question } from '@/features/practice/questions';
@@ -31,6 +35,8 @@ function close() {
 export default function Round() {
   const { ui } = useUI();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const drill = drillById.get(id);
+  if (drill) return <QuickRound key={id} drill={drill} close={close} />;
   const q = byId.get(id);
   return q ? (
     <Session key={id} q={q} />
@@ -44,6 +50,7 @@ export default function Round() {
 function Session({ q }: { q: Question }) {
   const { ui, ink, green, muted, hint: hintColor, code, dark, reading } = useUI();
   const { tamil, finish } = useStudy();
+  const [path, change] = useState<string[]>([]);
   const [answer, write] = useState('');
   const [hint, show] = useState(false);
   const [review, setReview] = useState(false);
@@ -75,6 +82,9 @@ function Session({ q }: { q: Question }) {
             {review ? 'Review your answer' : q.title}
           </T>
           <T size={17}>{tamil ? q.tamil : q.prompt}</T>
+          {q.requirements && (
+            <Design path={path} change={change} review={review} requirements={q.requirements} />
+          )}
           {q.code && (
             <View style={{ ...ui.card, backgroundColor: code }}>
               <T color="#b9f2d9" bold>
@@ -119,6 +129,12 @@ function Session({ q }: { q: Question }) {
             </>
           ) : (
             <>
+              {(q.track === 'behavior' || q.track === 'tech') && (
+                <Button
+                  title="Start voice interview"
+                  onPress={() => router.push({ pathname: '/interview', params: { id: q.id } })}
+                />
+              )}
               {q.hint && (
                 <Tap onPress={() => show(!hint)} style={{ ...ui.card, backgroundColor: hintColor }}>
                   <T bold>{hint ? 'Hide hint' : 'Show a hint'}</T>
@@ -160,6 +176,7 @@ function Session({ q }: { q: Question }) {
               />
             </>
           )}
+          <Desktop id={q.id} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

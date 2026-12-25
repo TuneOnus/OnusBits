@@ -22,3 +22,12 @@ test("a new person sees the welcome, then what is due, the next round and past s
   expect(screen.getByText("1 day in a row")).toBeTruthy();
   expect(screen.getByText("Last scores: 90, 80")).toBeTruthy();
 });
+
+test("mobile results show their outcome without linking to a missing report", async () => {
+  localStorage.clear();
+  record({ id: "m_one", kind: "mobile", topicId: "quick/slice", title: "Reverse a list", mode: "practice", level: null, at: new Date().toISOString(), score: 100, solved: true });
+  render(<Home topics={await getTopics()} welcome={<p>Welcome</p>} />);
+  expect(await screen.findByText("Reverse a list")).toBeTruthy();
+  expect(screen.getByText("Correct")).toBeTruthy();
+  expect(screen.queryByRole("link", { name: /Reverse a list/ })).toBeNull();
+});

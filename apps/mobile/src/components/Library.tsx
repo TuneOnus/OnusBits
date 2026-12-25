@@ -84,7 +84,7 @@ export function Entry({ q }: { q: Question }) {
           )}
           {result && (
             <T size={13} color={green}>
-              {result.confident ? 'Confident' : 'Needs practice'}
+              {result.confident ? (q.track === 'quick' ? 'Correct' : 'Confident') : 'Needs practice'}
             </T>
           )}
         </View>

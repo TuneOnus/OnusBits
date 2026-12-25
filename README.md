@@ -46,7 +46,7 @@ npm ci
 npm start
 ```
 
-The [mobile app](apps/mobile/README.md) offers offline self-review, saved questions, timed rehearsal and local progress. Live AI interviews, running code and editing resumes are web features. Expo Router routes live in `apps/mobile/src/app` and reusable components in `apps/mobile/src/components`. Keep API secrets and AI provider keys on the server.
+The [mobile app](apps/mobile/README.md) offers daily coding challenges, flashcards, system design practice, résumé bullet checks and optional account sync. Mobile voice interviews support scripted practice and optional AI feedback. Running code and editing resumes are web features. Expo Router routes live in `apps/mobile/src/app` and reusable components in `apps/mobile/src/components`. Keep API secrets and AI provider keys on the server.
 
 ## Turn on the AI interviewer
 

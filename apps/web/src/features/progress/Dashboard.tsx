@@ -77,10 +77,16 @@ export function Dashboard({ rounds, topics, welcome }: { rounds: Record<string, 
         <ul className="list">
           {history.slice(0, 6).map((e) => (
             <li key={e.id}>
-              <Link href={`/report/${e.id}`}>
+              {e.kind === "mobile" ? (
+                <div className="bar">
+                  <strong>{e.title}</strong>
+                  <span className="muted">Mobile practice, {day(e.at)}</span>
+                  <span>{e.score === null ? (e.solved ? "Confident" : "Needs practice") : (e.solved ? "Correct" : "Incorrect")}</span>
+                </div>
+              ) : <Link href={`/report/${e.id}`}>
                 <span><strong>{e.title}</strong><br /><span className="muted">{rounds[e.kind]?.name} {e.mode}, {day(e.at)}</span></span>
                 <span>{e.score === null ? "Not scored" : `${e.score} / 100`}</span>
-              </Link>
+              </Link>}
             </li>
           ))}
         </ul>

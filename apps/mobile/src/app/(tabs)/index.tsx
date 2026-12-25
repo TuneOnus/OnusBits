@@ -1,3 +1,4 @@
+import { useDaily } from '@/features/learn/Daily';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -8,6 +9,7 @@ import { useStudy } from '@/providers/Study';
 import { byId, questions, tracks, trackIds } from '@/features/practice/questions';
 import { summary } from '@/features/progress/summary';
 
+import { QuickStart } from '@/features/practice/QuickRound';
 import { ThemePicker } from '@/components/ThemePicker';
 export default function Home() {
   const { ui, muted, green, accent, hero, dark } = useUI();
@@ -21,9 +23,10 @@ export default function Home() {
   ];
   const next =
     starters.find((id) => !latest.has(id)) ??
-    questions.find((q) => !latest.has(q.id))?.id ??
-    questions[0].id;
-  const q = byId.get(next)!;
+    questions.find((q) => q.track !== 'quick' && !latest.has(q.id))?.id ??
+    questions.find((q) => q.track === 'coding')!.id;
+  const { daily, complete } = useDaily();
+  const q = complete ? byId.get(next)! : daily;
   const revisit = Array.from(latest.keys())
     .reverse()
     .find((id) => !latest.get(id));
@@ -66,7 +69,7 @@ export default function Home() {
           <View style={{ ...ui.row, gap: 6 }}>
             <Icon name="zap" size={16} />
             <T bold size={12} style={{ letterSpacing: 1.4 }}>
-              NEXT CHALLENGE
+              {complete ? 'DAILY ✓  UP NEXT' : 'DAILY CHALLENGE'}
             </T>
           </View>
           <View style={{ position: 'absolute', right: 4, top: 12, width: '43%', height: 152 }}>
@@ -85,7 +88,7 @@ export default function Home() {
             style={{ ...ui.between, backgroundColor: charcoal, padding: 14, borderRadius: 12 }}
           >
             <T bold color="white">
-              Start practice
+              {complete ? 'Start practice' : 'Start challenge'}
             </T>
             <View style={ui.row}>
               <T size={14} color="#eeeadd">
@@ -100,7 +103,11 @@ export default function Home() {
             [
               ['sun', streak, 'Day streak'],
               ['check-circle', latest.size, 'Practiced'],
-              ['award', [...latest.values()].filter(Boolean).length, 'Confident'],
+              [
+                'award',
+                [...latest].filter(([id, ok]) => ok && byId.get(id)?.track === 'quick').length,
+                'Solved',
+              ],
             ] as const
           ).map(([name, value, label]) => (
             <View key={label} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
@@ -116,6 +123,7 @@ export default function Home() {
             </View>
           ))}
         </Tap>
+        <QuickStart />
         {revisit && (
           <>
             <T bold size={21}>

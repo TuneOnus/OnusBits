@@ -1,3 +1,4 @@
+import { drills, drillId, formats } from './drills';
 import coding from '../../../../../services/api/seed/coding.json';
 import systems from '../../../../../services/api/seed/system-design.json';
 import classes from '../../../../../services/api/seed/low-level-design.json';
@@ -8,6 +9,7 @@ import builds from '../../../../../services/api/seed/ai-build.json';
 
 export const tracks = {
   coding: ['Coding', 'code', '#ffe0c8'],
+  quick: ['Quick coding', 'zap', '#ffe699'],
   system: ['System design', 'server', '#cce8df'],
   tech: ['Tech talk', 'mic', '#dcd7fc'],
   behavior: ['Behavioral', 'users', '#ffe699'],
@@ -28,6 +30,7 @@ export type Question = {
   review: string[];
   reviewTa: string[];
   code?: string;
+  requirements?: string[];
   hint?: { en: string; ta: string };
 };
 type Base = { id: string; title: string; level: string; minutes: number };
@@ -49,6 +52,17 @@ function spoken(track: 'tech' | 'behavior', topics: typeof talk | typeof behavio
   );
 }
 export const questions: Question[] = [
+  ...drills.map((d) => ({
+    id: drillId(d),
+    track: 'quick' as const,
+    title: d.title,
+    level: d.language,
+    minutes: 1,
+    prompt: d.ask[0] + ' ' + formats[d.kind],
+    tamil: d.ask[1],
+    review: [d.why[0]],
+    reviewTa: [d.why[1]],
+  })),
   ...coding.map((q) => ({
     ...base('coding', q),
     prompt: q.statement.join('\n\n'),
@@ -60,6 +74,7 @@ export const questions: Question[] = [
   })),
   ...systems.map((q) => ({
     ...base('system', q),
+    requirements: q.must,
     prompt: q.brief.join('\n\n'),
     tamil: q.ta,
     review: q.walk,

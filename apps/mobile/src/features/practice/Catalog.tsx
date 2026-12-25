@@ -1,3 +1,4 @@
+import { QuickStart } from './QuickRound';
 import { useState } from 'react';
 import { FlatList, ScrollView, View, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -83,6 +84,11 @@ export function Catalog({
         keyExtractor={(q) => q.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ ...ui.body, paddingTop: 0, gap: 10 }}
+        ListHeaderComponent={
+          !bookmarks && !query && ['all', 'coding', 'quick'].includes(selected) ? (
+            <QuickStart />
+          ) : undefined
+        }
         renderItem={({ item }) => <Entry q={item} />}
         ListEmptyComponent={
           <View style={ui.card}>

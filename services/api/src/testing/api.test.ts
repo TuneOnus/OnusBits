@@ -293,6 +293,7 @@ const line = (id: string, more: object = {}) => ({
 
 test('finished rounds follow the account to another device, and nobody else sees them', async () => {
   const { session } = await join('two_places');
+  assert.equal((await call('/account/rounds', { owner: 'someone_else', rounds: [{ entry: line('wrong_owner'), report: null }] }, { session })).status, 409);
   const report = { id: 'r1', work: { code: 'print("தமிழ்\u0000 \ud83d")' } };
   assert.deepEqual((await call('/account/rounds', { rounds: [{ entry: line('r1', { at: '2026-12-24T11:00:00.000Z' }), report }, { entry: line('r2'), report: null }] }, { session })).body, { saved: 2 });
   const phone = (await call('/account/login', { username: 'two_places', password })).body.session;

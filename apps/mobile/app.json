@@ -25,9 +25,18 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#faf7ef",
-          "dark": { "backgroundColor": "#151715" },
+          "dark": {
+            "backgroundColor": "#151715"
+          },
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow OnusBits to listen when you tap Speak answer.",
+          "speechRecognitionPermission": "Allow OnusBits to turn spoken interview answers into editable text."
         }
       ]
     ],

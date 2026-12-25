@@ -1,6 +1,7 @@
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { drillById, drills } from '@/features/practice/drills';
 import { summary } from '@/features/progress/summary';
 import { byId } from '@/features/practice/questions';
 import { useStudy } from '@/providers/Study';
@@ -8,8 +9,10 @@ import { open } from '@/components/Library';
 import { T, Icon, Tap, Button, useUI } from '@/theme/ui';
 export default function Progress() {
   const { ui, green, muted, paper, progress, surface } = useUI();
-  const { attempts } = useStudy();
+  const { attempts, owner } = useStudy();
   const { week, streak, latest } = summary(attempts);
+  const results = [...latest].filter(([id]) => drillById.has(id));
+  const solved = results.filter(([, ok]) => ok).length;
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={ui.page}>
       <FlatList
@@ -21,6 +24,10 @@ export default function Progress() {
             <T size={29} bold>
               Progress
             </T>
+            <Tap style={{ ...ui.card, ...ui.between }} onPress={() => router.push('/account')}>
+              <T bold>{owner || 'Account & sync'}</T>
+              <T color={green}>{owner ? 'Sync →' : 'Sign in →'}</T>
+            </Tap>
             <View style={{ ...ui.card, backgroundColor: progress, borderColor: green }}>
               <T bold size={23}>
                 {streak}-day streak
@@ -42,8 +49,18 @@ export default function Progress() {
               </T>
             </View>
             <T>
-              {latest.size} practiced · {[...latest.values()].filter(Boolean).length} confident
+              {latest.size - results.length} self-reviewed ·{' '}
+              {[...latest.values()].filter(Boolean).length - solved} confident
             </T>
+            <Tap
+              style={ui.card}
+              onPress={() => router.navigate({ pathname: '/practice', params: { track: 'quick' } })}
+            >
+              <T bold>Quick coding</T>
+              <T>
+                {solved} of {drills.length} solved · {results.length - solved} to retry
+              </T>
+            </Tap>
             <T size={20} bold>
               Recent rounds
             </T>
@@ -60,7 +77,13 @@ export default function Progress() {
             <T bold>{byId.get(item.id)?.title}</T>
             <T size={14} color={muted}>
               {new Date(item.time).toLocaleDateString()} ·{' '}
-              {item.confident ? 'Confident' : 'Needs practice'}
+              {drillById.has(item.id)
+                ? item.confident
+                  ? 'Correct'
+                  : 'Incorrect'
+                : item.confident
+                  ? 'Confident'
+                  : 'Needs practice'}
             </T>
           </Tap>
         )}

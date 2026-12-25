@@ -4,13 +4,16 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { Text, View } from 'react-native';
 import { byId } from '@/features/practice/questions';
 
-type Attempt = { id: string; time: number; confident: boolean };
+import { type Attempt, type Remote, combine, roundId } from '@/features/account/history';
 type State = { saved: string[]; attempts: Attempt[]; tamil: boolean };
 const initial: State = { saved: [], attempts: [], tamil: false };
-const key = 'onusbits.practice.v1';
+const guestKey = 'onusbits.practice.v1';
 const Context = createContext<
   | null
   | (State & {
+      owner: string;
+      switchProfile: (name: string) => Promise<void>;
+      merge: (rows: Remote[]) => void;
       toggle: (id: string) => void;
       finish: (id: string, confident: boolean) => void;
       language: () => void;
@@ -21,22 +24,28 @@ export function useStudy() {
   if (!value) throw Error('Missing study provider');
   return value;
 }
+const storageKey = (name: string) => (name ? guestKey + '.account.' + name : guestKey);
+async function load(name: string): Promise<State> {
+  const raw = await Storage.getItem(storageKey(name));
+  if (!raw) return initial;
+  const data: State = JSON.parse(raw);
+  return {
+    saved: data.saved.filter((id) => byId.has(id)),
+    attempts: data.attempts.filter((a) => byId.has(a.id)),
+    tamil: !!data.tamil,
+  };
+}
 export function StudyProvider({ children }: { children: ReactNode }) {
   const { colors } = useAppearance();
+  const [owner, setOwner] = useState('');
   const [state, set] = useState(initial);
   const [ready, setReady] = useState(false);
   const [failed, fail] = useState(false);
   useEffect(() => {
     let live = true;
-    Storage.getItem(key)
-      .then((raw) => {
-        if (!raw || !live) return;
-        const data: State = JSON.parse(raw);
-        set({
-          saved: data.saved.filter((id) => byId.has(id)),
-          attempts: data.attempts.filter((a) => byId.has(a.id)),
-          tamil: !!data.tamil,
-        });
+    load('')
+      .then((data) => {
+        if (live) set(data);
       })
       .catch(() => {
         if (live) fail(true);
@@ -48,21 +57,39 @@ export function StudyProvider({ children }: { children: ReactNode }) {
       live = false;
     };
   }, []);
+  async function switchProfile(name: string) {
+    let unavailable = false;
+    const data = await load(name).catch(() => {
+      unavailable = true;
+      return initial;
+    });
+    setOwner(name);
+    set(data);
+    fail(unavailable);
+  }
   useEffect(() => {
-    if (ready && !failed) Storage.setItem(key, JSON.stringify(state)).catch(() => fail(true));
-  }, [ready, failed, state]);
+    if (ready && !failed)
+      Storage.setItem(storageKey(owner), JSON.stringify(state)).catch(() => fail(true));
+  }, [owner, ready, failed, state]);
   if (!ready) return null;
   return (
     <Context.Provider
       value={{
         ...state,
+        owner,
+        switchProfile,
+        merge: (rows) =>
+          set((s) => ({ ...s, attempts: combine(s.attempts, rows, (id) => byId.has(id)) })),
         toggle: (id) =>
           set((s) => ({
             ...s,
             saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [id, ...s.saved],
           })),
-        finish: (id, confident) =>
-          set((s) => ({ ...s, attempts: [{ id, time: Date.now(), confident }, ...s.attempts] })),
+        finish: (id, confident) => {
+          const time = Date.now();
+          const attempt = { id, time, confident, roundId: roundId(time) };
+          set((s) => ({ ...s, attempts: [attempt, ...s.attempts].slice(0, 3000) }));
+        },
         language: () => set((s) => ({ ...s, tamil: !s.tamil })),
       }}
     >

@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, useUI } from '@/theme/ui';
 const tabs = [
   ['index', 'Home', 'home'],
+  ['learn', 'Learn', 'book-open'],
   ['practice', 'Practice', 'grid'],
   ['saved', 'Saved', 'bookmark'],
   ['progress', 'Progress', 'bar-chart-2'],

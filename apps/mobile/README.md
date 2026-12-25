@@ -6,11 +6,37 @@ Run `npm ci` and `npm start` in `apps/mobile`. Use `npm run web` for a browser p
 
 On Home, tap the theme icon beside the language switch. System follows your device. Light and Dark stay fixed. Reading uses a warm background, larger prompts and more line spacing. The selection is saved locally.
 
+## Daily challenge and Learn
+
+Home rotates through the 12 short coding exercises by local calendar day. Solve the daily challenge to reveal a suggested practice round. In Learn, reveal a flashcard, rate your recall and revisit the cards you missed. The 31 decks use the existing tech talk and behavioral prompts. You can also sketch a system request path by tapping components, then compare it with the walkthrough. Résumé review checks one English bullet using local writing rules. It discards the text when you leave.
+
+## Account setup
+
+Offline practice works without configuration. To connect a native build, set `EXPO_PUBLIC_WEB_URL` to the HTTPS origin of the OnusBits **Next.js site** before starting or exporting Expo. The origin must serve `/api/account` routes backed by the configured OnusBits API. Use only a public origin, with no path, tokens or server credentials. Restart Metro after changing it. Expo browser previews require the web routes on the same origin, for example through a development reverse proxy. Localhost HTTP is accepted only in development.
+
+Go to Progress → Account & sync to register, sign in, resume a session or reset a password. Save the one-time recovery code privately. Sessions use the web server’s HTTP-only cookie. After a restart the app opens in guest mode until you resume or sign in. Guest history and each signed-in profile are stored separately. Sign out while connected before sharing a device.
+
+Tap Sync now to send signed-in mobile round metadata and retrieve mobile history. The last six web results appear separately on the account screen. The API retains up to 3,000 rounds per user across platforms. Deploy the API owner check and the website’s mobile history display before enabling connected builds. No schema change is needed. Continue on desktop shares the corresponding web practice topic, excluding answers, timer state and notes. Quick coding is mobile-only.
+
+## Quick coding
+
+Tap Quick coding on Home or Practice to start a one-minute exercise. The 12 offline Python and JavaScript questions cover output prediction, missing expressions, bug spotting, line ordering, running time and step-by-step traces.
+
+Select an answer, then tap Check answer. For line ordering, tap each line in sequence and tap again to remove it. The app compares the selection with a stored answer and shows an English or Tamil explanation. It does not run user code. Progress counts a question as solved when its latest attempt is correct. Unseen questions come first, followed by missed ones.
+
 ## Practice
 
 Choose a topic or search for a question in Practice. Tap EN or தமிழ் to switch the prompt and review language. The timer is optional. Answer aloud or write notes, then compare your answer with the review points. Rate how confident you feel to complete the round.
 
-Saved questions, language choice, completion times and self-ratings live in device storage. Notes disappear when you leave the round. The app does not record audio or send answers to a server. Uninstalling the app or clearing storage removes history.
+Saved questions, language choice, completion times, coding results and self-ratings live in device storage. Notes disappear when you leave the round. Clearing device storage removes the local copies. Synced results remain in the account.
+
+## Voice interviews
+
+Open Learn → Voice interview and choose Tech talk or Behavioral. Listen to the question in English or Tamil, type or dictate an answer, then edit it before continuing. Each round includes up to two follow-ups. Self-ratings count toward progress.
+
+Scripted practice works offline with typed answers. Transcripts stay in memory and are excluded from progress sync. Playback depends on installed voices. The microphone starts only on request. The device speech service may process audio online. OnusBits does not save recordings. In-app dictation requires a native build with the speech recognition plugin. Rebuild with `npx expo run:android` or `npx expo run:ios` on macOS for iOS. In Expo Go use typing or keyboard dictation.
+
+For optional AI feedback set `EXPO_PUBLIC_WEB_URL` to the OnusBits web origin and restart Expo. Check access and enable AI for the round. Each AI submission sends the conversation text to the server and its AI provider. Keep provider keys on the server.
 
 ## Structure
 
@@ -22,4 +48,4 @@ Saved questions, language choice, completion times and self-ratings live in devi
 
 ## Checks
 
-Run `npm run typecheck`, `npm run lint` and `node --test tests/progress.test.mjs` with Node 24. Export the JavaScript bundles using `npx expo export --platform android --platform ios`. Check the keyboard, Tamil rendering, timers and persistence on real devices before release.
+Run `npm run typecheck`, `npm run lint` and `node --test tests/*.test.mjs` with Node 24. Export the JavaScript bundles using `npx expo export --platform android --platform ios`. Check the keyboard, Tamil rendering, timers and persistence on real devices before release.
