@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -22,9 +22,16 @@ function Cards({ cards, name, exit }: { cards: Question[]; name: string; exit: (
   const { tamil, finish } = useStudy();
   const [queue, setQueue] = useState(cards);
   const [revealed, show] = useState(false);
+  const rated = useRef(false);
+  function reveal() {
+    rated.current = false;
+    show(true);
+  }
   const [again, repeat] = useState<Question[]>([]);
   const card = queue[0];
   function rate(known: boolean) {
+    if (rated.current) return;
+    rated.current = true;
     finish(card.id, known);
     if (!known) repeat([...again, card]);
     setQueue(queue.slice(1));
@@ -74,7 +81,7 @@ function Cards({ cards, name, exit }: { cards: Question[]; name: string; exit: (
         {revealed ? (
           (tamil ? card.reviewTa : card.review).map((point, i) => <T key={i}>• {point}</T>)
         ) : (
-          <Button title={tamil ? 'விடையைக் காட்டு' : 'Reveal answer'} onPress={() => show(true)} />
+          <Button title={tamil ? 'விடையைக் காட்டு' : 'Reveal answer'} onPress={reveal} />
         )}
       </View>
       {revealed && (

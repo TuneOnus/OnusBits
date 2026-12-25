@@ -14,7 +14,7 @@ import { ThemePicker } from '@/components/ThemePicker';
 export default function Home() {
   const { ui, muted, green, accent, hero, dark } = useUI();
   const { attempts } = useStudy();
-  const { streak, latest } = summary(attempts);
+  const { streak, latest, revisit } = summary(attempts);
   const starters = [
     'coding/refund-pair',
     'tech/llm-basics/0',
@@ -27,9 +27,6 @@ export default function Home() {
     questions.find((q) => q.track === 'coding')!.id;
   const { daily, complete } = useDaily();
   const q = complete ? byId.get(next)! : daily;
-  const revisit = Array.from(latest.keys())
-    .reverse()
-    .find((id) => !latest.get(id));
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={ui.page}>
       <ScrollView contentContainerStyle={ui.body}>

@@ -28,10 +28,13 @@ export function entryFor(a: Attempt, title: string) {
   };
 }
 export function combine(local: Attempt[], remote: Remote[], known: (id: string) => boolean) {
-  const records = new Map(local.map((a) => [a.roundId, a]));
+  // Pre-sync attempts have no round ID. Keep each one without making it uploadable.
+  const records = new Map<string | number, Attempt>();
+  local.forEach((a, index) => records.set(a.roundId ?? index, a));
   for (const e of remote) {
     if (
       e.kind !== 'mobile' ||
+      typeof e.id !== 'string' || !e.id ||
       !known(e.topicId) ||
       !Number.isFinite(Date.parse(e.at)) ||
       typeof e.solved !== 'boolean'

@@ -8,10 +8,18 @@ export function summary(attempts: { id: string; time: number; confident: boolean
   let streak = 0;
   const last = days.has(today) ? today : today - 1;
   while (days.has(last - streak)) streak++;
-  const latest = new Map([...attempts].reverse().map((a) => [a.id, a.confident]));
+  // Both device history and merged rounds are newest first.
+  const latest = new Map<string, boolean>();
+  let revisit: string | undefined;
+  for (const { id, confident } of attempts) {
+    if (latest.has(id)) continue;
+    latest.set(id, confident);
+    if (!confident) revisit ??= id;
+  }
   return {
     streak,
     latest,
+    revisit,
     week: Array.from({ length: 7 }, (_, i) => ({
       label: 'SMTWTFS'[(today + i - 6 + 4) % 7],
       done: days.has(today + i - 6),

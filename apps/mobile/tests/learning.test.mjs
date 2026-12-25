@@ -37,3 +37,16 @@ test('resume checks flag missing evidence and contact details', () => {
   assert.ok(!reviewBullet('Delivered better results')[1].pass);
   assert.ok(!reviewBullet('Contact someone@example.org')[3].pass);
 });
+
+test('older offline rounds without IDs survive repeated merges and stay local', () => {
+  const legacy = [
+    { id: 'coding/a', time: 3000, confident: false },
+    { id: 'coding/b', time: 2000, confident: true },
+    { id: 'coding/a', time: 1000, confident: true },
+  ];
+  const remote = [entryFor(first, 'Reverse').entry];
+  const merged = combine(legacy, remote, () => true);
+  assert.deepEqual(merged, [...legacy, first]);
+  assert.deepEqual(combine(merged, remote, () => true), merged);
+  assert.deepEqual(pending(merged, remote), []);
+});

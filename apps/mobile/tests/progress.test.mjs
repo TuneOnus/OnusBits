@@ -32,3 +32,17 @@ test('a repeat changes confidence without double counting the question', () => {
   assert.equal(latest.size, 1);
   assert.equal(latest.get('coding/refund-pair'), false);
 });
+
+test('repeat practice puts the most recently missed question first after a restart', () => {
+  const rounds = [
+    { ...attempt(25, false), id: 'quick/slice' },
+    { ...attempt(24, false), id: 'quick/range' },
+    { ...attempt(23), id: 'quick/slice' },
+  ];
+  const restored = JSON.parse(JSON.stringify(rounds));
+  assert.equal(summary(restored, today).revisit, 'quick/slice');
+  restored.unshift({ ...attempt(26), id: 'quick/slice' });
+  assert.equal(summary(restored, today).revisit, 'quick/range');
+  restored.unshift({ ...attempt(27), id: 'quick/range' });
+  assert.equal(summary(restored, today).revisit, undefined);
+});
