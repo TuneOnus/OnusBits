@@ -10,18 +10,47 @@ Practise for tech interviews in English and Tamil, either with a voice interview
 - **Resume**: import a PDF or Word file, edit, fit it to a job without inventing anything, and be interviewed on it.
 - **Home**: what to repeat today, what is next at your level, streak and past scores.
 
-## Run it
+## Repository layout
+
+```text
+apps/
+  web/             Next.js, TypeScript and Cloudflare Workers
+    src/           app, features, config and shared
+    public/        Static assets and browser worker
+    scripts/       Build helpers
+    test/          Web and Worker checks
+  mobile/          Expo and React Native
+services/
+  api/             Accounts, questions, migrations and seed data
+```
+
+Each app and service manages its own dependencies. Run web commands from `apps/web` and API commands from [services/api](services/api/README.md).
+
+## Run the web app
 
 ```bash
-npm install
+cd apps/web
+npm ci
 npm run dev
 ```
 
 Open http://localhost:3000. It works without any key, with a scripted demo interviewer. Use Chrome for speech input.
 
+## Run the mobile app
+
+From the repository root:
+
+```bash
+cd apps/mobile
+npm ci
+npm start
+```
+
+The [mobile app](apps/mobile/README.md) offers offline self-review, saved questions, timed rehearsal and local progress. Live AI interviews, running code and editing resumes are web features. Expo Router routes live in `apps/mobile/src/app` and reusable components in `apps/mobile/src/components`. Keep API secrets and AI provider keys on the server.
+
 ## Turn on the AI interviewer
 
-Copy `.env.example` to `.env.local` and fill in `GEMINI_API_KEY`. To use Claude, set `AI_PROVIDER=claude` and `ANTHROPIC_API_KEY`. The models are in `config/ai.ts`.
+In `apps/web`, copy `.env.example` to `.env.local` and fill in `GEMINI_API_KEY`. To use Claude, set `AI_PROVIDER=claude` and `ANTHROPIC_API_KEY`. The models are in `src/config/ai.ts`.
 
 On Google's free tier, what people say and write may be used to improve Google's products and read by reviewers. The app says so, and asks before a resume is sent. With billing on, set `GEMINI_PAID=yes`. When the day's allowance is used up, interviews go on with the scripted interviewer.
 
@@ -33,17 +62,21 @@ The API in `services/api` holds the questions and accounts, in its own database.
 
 ## The demo on Cloudflare
 
+Development uses Turbopack. Production uses Webpack to keep the standalone build under the web app root for OpenNext.
+
+Set the connected web build root to `apps/web` and keep the full checkout available. The build imports starter questions from `services/api/seed`. Include changes to that directory in any build watch filters. The Render API still uses `services/api/render.yaml`.
+
 `npm run cf:build` builds the app for Cloudflare Workers (OpenNext), and `npm run cf:preview` runs that build at http://127.0.0.1:8787, with no Cloudflare account. `npm run cf:deploy` publishes it as the Worker `onusbits-preview` on a workers.dev address, never on `onusbits`, which serves bits.tuneonus.com. `npm run cf:check` tries the last build in the Workers runtime with the real API code and a database in memory (first `npm ci` in `services/api`): questions, sign-up, sign-in, redirects and a broken secret. Without any settings it is the demo: starter questions, the scripted interviewer, no sign-in and no AI calls. Search engines are told to leave it out.
 
 Build it where there is no `.env` file, because the build copies those values into the Worker. The home page and the lists are made during the build, so a later version that uses the API needs `API_URL` while building as well as on the Worker.
 
 ## Change the name
 
-Edit `config/brand.ts`: every page takes the name from there. Only this title and `package.json` repeat it.
+Edit `apps/web/src/config/brand.ts`: every page takes the name from there. Only this title and `package.json` repeat it.
 
 ## How it is built
 
-Next.js and TypeScript for the pages and the AI calls, and a separate API in `services/api`. Each feature has its own folder.
+Next.js and TypeScript for the pages and the AI calls, and a separate API in `services/api`. The folders below are relative to `apps/web/src`.
 
 - `features/interviewer`: the engine every round shares: the talk, the clock, the room, the prompts and the review.
 - `features/coding`, `classes`, `design`, `talk`, `ai-skills`: the kinds of rounds, each with its room, rules and score.
@@ -57,12 +90,12 @@ Next.js and TypeScript for the pages and the AI calls, and a separate API in `se
 
 A feature uses another one only through its `index.ts` (or `server.ts` on the server). A test checks this.
 
-The candidate's code runs in their own browser (`public/runner/worker.js`: Python through Pyodide, or JavaScript), never on the server. Reports and history are saved in the browser, and in the account of a person who signed in (`features/account/sync.ts`). Resumes, and reports on them, stay in the browser.
+The candidate's code runs in their own browser (`apps/web/public/runner/worker.js`: Python through Pyodide, or JavaScript), never on the server. Reports and history are saved in the browser, and in the account of a person who signed in (`features/account/sync.ts`). Resumes, and reports on them, stay in the browser.
 
 After changing a starter question, run the tests: they check the solutions and the board rules.
 
-## Test it
+## Test the web app from the repository root
 
 ```bash
-npm test
+npm --prefix apps/web test
 ```
