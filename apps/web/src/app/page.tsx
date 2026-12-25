@@ -117,6 +117,8 @@ export default async function Page() {
             <a href="#challenge">Challenge</a>
             <a href="#career">Career toolkit</a>
             <a href="#help">FAQ</a>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
           </nav>
           <a href="#top">Back to top ↑</a>
           <p>{brand.name} by {brand.parent}</p>

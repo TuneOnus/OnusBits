@@ -70,6 +70,12 @@ Set the connected web build root to `apps/web` and keep the full checkout availa
 
 Build it where there is no `.env` file, because the build copies those values into the Worker. The home page and the lists are made during the build, so a later version that uses the API needs `API_URL` while building as well as on the Worker.
 
+## The public site on Cloudflare
+
+`npm run live:deploy` (in `apps/web`) builds and publishes the free version as the Worker `onusbits` on bits.tuneonus.com, with `wrangler.live.jsonc`. It has no accounts, AI or payments, and needs no settings: the script stops when it finds any. Run it by hand from a clean checkout, only after the owner's approval. `npm run live:build` only builds. To go back, choose the version before it in Cloudflare, under the Worker's Deployments.
+
+The privacy page follows the server's settings, so it stays true when accounts or the AI are turned on. After changing it or the terms, change `legalDate` in `src/config/brand.ts`.
+
 ## Change the name
 
 Edit `apps/web/src/config/brand.ts`: every page takes the name from there. Only this title and `package.json` repeat it.

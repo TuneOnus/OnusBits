@@ -382,3 +382,9 @@ footer { font-size: .9rem; }
 .canvas .react-flow__controls button:hover { background: var(--ground); }
 .canvas .react-flow__controls button svg { width: 18px; height: 18px; max-width: none; max-height: none; }
 .problem:focus-visible { outline-offset: -3px; }
+
+/* Privacy and terms */
+.legal { max-width:760px; }
+.legal p,.legal li { max-width:65ch; }
+.legal h2 { font-size:22px; }
+.legal ul { padding-left:20px; display:grid; gap:6px; }

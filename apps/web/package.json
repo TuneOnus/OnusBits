@@ -13,7 +13,9 @@
     "cf:build": "NOINDEX=yes opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare preview --local --ip 127.0.0.1 --port 8787",
     "cf:check": "node test/worker/check.mjs",
-    "cf:deploy": "opennextjs-cloudflare deploy"
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "live:build": "node scripts/live.mjs build",
+    "live:deploy": "node scripts/live.mjs deploy"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

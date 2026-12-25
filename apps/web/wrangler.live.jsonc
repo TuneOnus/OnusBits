@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // THE PUBLIC SITE. Use it only through "npm run live:deploy", after the owner's approval.
+  // The free version: no accounts, AI or payments, so there are no variables or secrets to set.
+  "name": "onusbits",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "routes": [{ "pattern": "bits.tuneonus.com", "custom_domain": true }],
+  "workers_dev": false
+}
