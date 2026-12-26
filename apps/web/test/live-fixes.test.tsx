@@ -3,12 +3,10 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Home } from "@/app/Home";
 import { BuildDetails } from "@/features/ai-skills/Details";
-import { hintsTa as classHints } from "@/features/classes/hintsTa";
 import { Shape } from "@/features/classes/Details";
 import { Room as ClassRoom } from "@/features/classes/Room";
 import type { ClassTopic } from "@/features/classes/types";
 import { Walk } from "@/features/design/Details";
-import { hintsTa as designHints } from "@/features/design/hintsTa";
 import { checkBoard } from "@/features/design/rules";
 import type { DesignTopic } from "@/features/design/types";
 import { Lobby } from "@/features/interviewer/Lobby";
@@ -65,23 +63,24 @@ test("the Tamil explanation shows only to people who chose Tamil", () => {
   for (const x of all("ta")) { expect(render(x).container.textContent).toMatch(tamil); cleanup(); }
 });
 
-test("every design hint has its Tamil, and none is left over", () => {
+test("every starter hint has its Tamil", () => {
   const empty = { nodes: [], edges: [], notes: "", hintsUsed: 0 };
-  const design = new Set((starter["system-design"] as DesignTopic[]).flatMap((t) => checkBoard(t, empty).map((c) => c.say)));
-  const classes = new Set((starter["low-level-design"] as ClassTopic[]).flatMap((t) => t.hints));
-  expect(Object.keys(designHints).sort()).toEqual([...design].sort());
-  expect(Object.keys(classHints).sort()).toEqual([...classes].sort());
-  for (const ta of [...Object.values(designHints), ...Object.values(classHints)]) expect(ta).toMatch(tamil);
+  for (const t of starter["system-design"] as DesignTopic[]) for (const c of checkBoard(t, empty)) expect(c.ta).toMatch(tamil);
+  for (const t of starter["low-level-design"] as ClassTopic[]) for (const i in t.hints) expect(t.hintsTa?.[i]).toMatch(tamil);
 });
 
 test("a hint comes in the chosen language", async () => {
   const t = starter["low-level-design"][0] as ClassTopic;
-  render(<ClassRoom question={t} mode="practice" onFinish={() => {}} />);
-  fireEvent.click(await screen.findByRole("radio", { name: "தமிழ்" }));
-  fireEvent.click(screen.getByRole("button", { name: "Start practice" }));
-  fireEvent.click(await screen.findByRole("button", { name: /Show a hint/ }));
-  expect(screen.getByText(classHints[t.hints[0]])).toBeTruthy();
-  expect(screen.queryByText(t.hints[0])).toBeNull();
+  // Without its Tamil, the English shows.
+  for (const [question, shown, not] of [[t, t.hintsTa![0], t.hints[0]], [{ ...t, hintsTa: undefined }, t.hints[0], t.hintsTa![0]]] as const) {
+    render(<ClassRoom question={question} mode="practice" onFinish={() => {}} />);
+    fireEvent.click(await screen.findByRole("radio", { name: "தமிழ்" }));
+    fireEvent.click(screen.getByRole("button", { name: "Start practice" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Show a hint/ }));
+    expect(screen.getByText(shown)).toBeTruthy();
+    expect(screen.queryByText(not)).toBeNull();
+    cleanup();
+  }
 });
 
 const last = (kind: string, topicId: string) =>

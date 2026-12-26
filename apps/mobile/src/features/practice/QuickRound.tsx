@@ -6,13 +6,15 @@ import { Bookmark, Language, open } from '@/components/Library';
 import { useStudy } from '@/providers/Study';
 import { Button, Icon, T, Tap, useUI } from '@/theme/ui';
 import { summary } from '../progress/summary';
-import { type Drill, drills, drillId, formats, nextDrill, selectChoice, correct } from './drills';
+import { type Drill, drillId, nextDrill, selectChoice, correct } from './drills';
+import { formats } from './library';
+import { drills } from './questions';
 
 export function QuickStart() {
   const { ui, green, progress } = useUI();
   const { attempts } = useStudy();
   const { latest } = summary(attempts);
-  const next = nextDrill(latest);
+  const next = nextDrill(drills, latest);
   const solved = drills.filter((d) => latest.get(drillId(d))).length;
   return (
     <Tap
@@ -45,7 +47,7 @@ export function QuickRound({ drill: d, close }: { drill: Drill; close: () => voi
   const id = drillId(d);
   const { latest } = summary(attempts);
   const solved = drills.filter((q) => latest.get(drillId(q))).length;
-  const next = nextDrill(latest, d);
+  const next = nextDrill(drills, latest, d);
   const ordered = d.kind === 'order';
   const ready = picks.length === d.solution.length;
   const right = correct(d, picks);

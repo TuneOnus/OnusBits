@@ -35,14 +35,14 @@ const coding = z.strictObject({
 }).refine(rightArgs, argsSay);
 
 const classes = z.strictObject({
-  ...card, brief: lines, ta: long, must: lines, scenarios: lines, change: lines, hints: z.array(line).length(3), shape: lines, shapeTa: long,
+  ...card, brief: lines, ta: long, must: lines, scenarios: lines, change: lines, hints: z.array(line).length(3), hintsTa: z.array(line).length(3).optional(), shape: lines, shapeTa: long,
 });
 
 const part = z.enum(boardParts as [string, ...string[]]);
 const parts = z.array(part).min(1);
 const design = z.strictObject({
   ...card, brief: lines, ta: long, numbers: lines, deeper: lines, must: lines, stories: lines, walk: lines, walkTa: long,
-  checks: z.array(z.strictObject({ say: line, why: line, has: parts.optional(), link: z.tuple([parts, parts]).optional() })
+  checks: z.array(z.strictObject({ say: line, ta: line.optional(), why: line, has: parts.optional(), link: z.tuple([parts, parts]).optional() })
     .refine((c) => Boolean(c.has) !== Boolean(c.link), 'A check has either `has` or `link`')).min(1).max(12),
 });
 
@@ -66,11 +66,29 @@ const review = z.strictObject({
   return q.bugs.every((b) => b.lines[0] <= b.lines[1] && b.lines[1] <= last);
 }, { message: 'A mistake points to lines that are not in the code', path: ['bugs'] });
 
+// One tap to answer, in the mobile app only. The website has no page for this kind.
+const formats = ['output', 'blank', 'bug', 'order', 'cost', 'trace'] as const;
+const quick = z.strictObject({
+  ...card, group: z.enum(['Python', 'JavaScript'], 'The group is the language: Python or JavaScript'), format: z.enum(formats), ask: both, why: both,
+  code: z.string().max(2_000), choices: z.array(z.string().max(300).refine((v) => v.trim() !== '', 'Write something here')).min(2).max(8),
+  solution: z.array(z.number().int().min(0)).min(1).max(8), steps: z.array(line).min(2).max(12).optional(),
+}).superRefine((q, c) => {
+  const wrong = (path: string, message: string) => c.addIssue({ code: 'custom', path: [path], message });
+  const lines = q.format === 'order' || q.format === 'bug'; // the choices are the lines of the code
+  if (new Set(q.choices).size < q.choices.length) wrong('choices', 'Two choices are the same');
+  if (!lines && q.choices.length > 4) wrong('choices', 'At most 4 choices');
+  if (new Set(q.solution).size < q.solution.length || q.solution.some((i) => i >= q.choices.length)) wrong('solution', 'Give the places of the choices, counted from 0');
+  if (q.solution.length !== (q.format === 'order' ? q.choices.length : 1)) wrong('solution', q.format === 'order' ? 'Give the place of every line, in the right order' : 'One choice is right');
+  if (!lines && !q.code.trim()) wrong('code', 'Write some code');
+  if (q.format === 'blank' && !q.code.includes('___')) wrong('code', 'Mark the gap with ___');
+  if ((q.format === 'trace') !== Boolean(q.steps)) wrong('steps', q.format === 'trace' ? 'A dry run needs its steps' : 'Only a dry run has steps');
+});
+
 // "Your resume" has no questions of its own: they come from the person's resume. Only its card can change.
 const resume = z.strictObject({ ...card, id: z.literal('mine', 'This kind has only one entry, `mine`') });
 
 const shapes: Record<string, z.ZodType<Question>> = {
-  coding, 'low-level-design': classes, 'system-design': design, 'tech-talk': talk, behavioral: talk, 'ai-build': build, 'code-review': review, resume,
+  coding, 'low-level-design': classes, 'system-design': design, 'tech-talk': talk, behavioral: talk, 'ai-build': build, 'code-review': review, 'quick-coding': quick, resume,
 };
 export type Question = { id: string; title: string; about: string; level: string; minutes: number; group: string } & Record<string, unknown>;
 

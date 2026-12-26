@@ -29,11 +29,7 @@ async function load(name: string): Promise<State> {
   const raw = await Storage.getItem(storageKey(name));
   if (!raw) return initial;
   const data: State = JSON.parse(raw);
-  return {
-    saved: data.saved.filter((id) => byId.has(id)),
-    attempts: data.attempts.filter((a) => byId.has(a.id)),
-    tamil: !!data.tamil,
-  };
+  return { saved: [...data.saved], attempts: [...data.attempts], tamil: !!data.tamil };
 }
 export function StudyProvider({ children }: { children: ReactNode }) {
   const { colors } = useAppearance();
@@ -76,6 +72,9 @@ export function StudyProvider({ children }: { children: ReactNode }) {
     <Context.Provider
       value={{
         ...state,
+        // A question can be hidden and come back, so what was done with it is kept, and only not shown.
+        saved: state.saved.filter((id) => byId.has(id)),
+        attempts: state.attempts.filter((a) => byId.has(a.id)),
         owner,
         switchProfile,
         merge: (rows) =>

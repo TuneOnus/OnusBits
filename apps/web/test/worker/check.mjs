@@ -65,6 +65,9 @@ const pass = (what) => console.log("PASS", what);
 
 assert.equal(await page(good), 200);
 pass("a question loads from the API");
+const phones = await (await fetch(`${good.at}/api/questions`)).json();
+assert.ok(phones.questions.some((q) => q.kind === "quick-coding") && !phones.questions.some((q) => q.tests));
+pass("phones get the whole list");
 
 seen = [];
 const made = await call(good, "register", { body: person });

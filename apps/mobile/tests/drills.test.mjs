@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  drills,
-  drillById,
-  drillId,
-  formats,
-  selectChoice,
-  correct,
-  nextDrill,
-} from '../src/features/practice/drills.ts';
+import { drillId, selectChoice, correct, nextDrill } from '../src/features/practice/drills.ts';
+import { formats, readLibrary } from '../src/features/practice/library.ts';
+import { entries } from './seed.mjs';
+
+const { drills } = readLibrary(entries);
 
 test('each language has six complete bilingual drills', () => {
-  assert.equal(drillById.size, drills.length);
+  assert.equal(new Set(drills.map(drillId)).size, 12);
   for (const language of ['Python', 'JavaScript']) {
     const bank = drills.filter((d) => d.language === language);
     assert.deepEqual(bank.map((d) => d.kind).sort(), Object.keys(formats).sort());
@@ -42,13 +38,13 @@ test('only complete, correct answers pass', () => {
 test('resume chooses unseen drills, then missed ones, and stops after all pass', () => {
   const history = new Map();
   for (const d of drills) {
-    assert.equal(nextDrill(history), d);
+    assert.equal(nextDrill(drills, history), d);
     history.set(drillId(d), false);
   }
   for (const d of drills) {
-    assert.equal(nextDrill(history), d);
-    assert.notEqual(nextDrill(history, d), d);
+    assert.equal(nextDrill(drills, history), d);
+    assert.notEqual(nextDrill(drills, history, d), d);
     history.set(drillId(d), true);
   }
-  assert.equal(nextDrill(history), undefined);
+  assert.equal(nextDrill(drills, history), undefined);
 });

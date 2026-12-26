@@ -1,24 +1,12 @@
 // The API's own check, run here first, so that every problem shows before anything is sent. The API runs it again.
 import { check } from "@api/questions/shapes";
+import { byPath } from "@/shared/problems";
 import { label } from "./kinds";
 import type { Json, Question } from "./types";
-
-export type Problems = Record<string, string[]>; // by path: "tests.0.args"
 
 export const MAX_LIST = 200;
 export const MAX_BYTES = 3 * 1024 * 1024; // what the API reads
 
-/** The two most common problems, in plain words. */
-const plain = (say: string) => say.replace(/^Too small: expected string to have >=1 characters$/, "Write something here").replace(/^Too small: expected (?:number to be|array to have) >=(\d+)(?: items)?$/, "At least $1");
-
-export function byPath(problems: string[]): Problems {
-  const found: Problems = {};
-  for (const p of problems) {
-    const [, path = "question", say = p] = /^([\w.-]+): ([\s\S]*)$/.exec(p) ?? [];
-    (found[path] ??= []).push(plain(say));
-  }
-  return found;
-}
 export const problemsIn = (kind: string, question: Json) => check(kind, question).problems ?? [];
 
 /** "tests.0.args" as the form names it: "Tests › 1 › Argument values". */

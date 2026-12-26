@@ -18,7 +18,7 @@ export async function request<T>(
   return webRequest<T>(`account/${action}`, body);
 }
 export async function webRequest<T>(
-  path: 'status' | 'interviewer' | 'report' | `account/${string}`,
+  path: 'questions' | 'status' | 'interviewer' | 'report' | `account/${string}`,
   body?: object,
   accessCode = '',
 ) {

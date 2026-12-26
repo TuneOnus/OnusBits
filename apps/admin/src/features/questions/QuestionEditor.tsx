@@ -6,7 +6,8 @@ import { ApiError } from "@/shared/api";
 import { ConfirmDialog, day, LoadState, Notice, PageHeader, Problem } from "@/shared/ui";
 import { useLoad } from "@/shared/useLoad";
 import { useUnsaved } from "@/shared/useUnsaved";
-import { byPath, parseList, pathName, problemsIn } from "./check";
+import { byPath } from "@/shared/problems";
+import { parseList, pathName, problemsIn } from "./check";
 import { Fields } from "./Fields";
 import { ADDABLE, KINDS, kindName, ordered } from "./kinds";
 import { Preview } from "./Preview";
@@ -167,10 +168,11 @@ function Editor({ kind, saved, notice, onSaved }: { kind: string; saved?: Saved;
           <ul>{Object.entries(problems).flatMap(([path, says]) => says.map((say) => <li key={path + say}>{pathName(path)}: {say}</li>))}</ul>
         </div>
       )}
+      {KINDS[kind].note && <p className="muted">{KINDS[kind].note}</p>}
       <div className="tabs" role="group" aria-label="View">
         {(Object.keys(VIEWS) as View[]).map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => v !== view && show(v)}>{VIEWS[v]}</button>)}
       </div>
-      {view === "form" && <Fields question={question} isNew={!saved} problems={problems} broken={markBroken} change={change} />}
+      {view === "form" && <Fields kind={kind} question={question} isNew={!saved} problems={problems} broken={markBroken} change={change} />}
       {view === "json" && (
         <label className="card field">
           <span>The whole question</span>

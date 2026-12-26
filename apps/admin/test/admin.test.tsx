@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vi
 import { Shell } from "@/app/Shell";
 import { AiLimits } from "@/features/ai-limits";
 import { Dashboard } from "@/features/dashboard";
+import { HomePage } from "@/features/home-page";
 import { Payments } from "@/features/payments";
 import { EditQuestion, ImportQuestions, NewQuestion, QuestionList } from "@/features/questions";
 import { SessionGate, SessionProvider } from "@/features/session";
@@ -65,7 +66,7 @@ const seed = (kind: string) => JSON.parse(readFileSync(`../../services/api/seed/
 test("a superadmin signs in with the two-step code and sees the server's real numbers", async () => {
   await open(<Dashboard />);
   const table = await screen.findByRole("table", { name: "Questions by kind" });
-  const total = ["coding", "low-level-design", "system-design", "tech-talk", "behavioral", "ai-build", "code-review", "resume"].map((k) => seed(k).length);
+  const total = ["coding", "low-level-design", "system-design", "tech-talk", "behavioral", "ai-build", "code-review", "quick-coding", "resume"].map((k) => seed(k).length);
   expect(within(table).getAllByRole("row").slice(1).map((r) => Number(r.lastElementChild!.textContent))).toEqual(total);
   const sum = total.reduce((a, b) => a + b, 0);
   await waitFor(() => expect(screen.getByLabelText("Now").textContent).toBe(`Published questions${sum}of ${sum}Drafts0Hidden0Accounts0AI calls today0Daily limit not known yet`));
@@ -168,7 +169,7 @@ test("two people edit one question: the second is told, keeps the text, and can 
 });
 
 test("each kind opens in the form, as JSON and as a preview, without a change to save", async () => {
-  for (const kind of ["coding", "low-level-design", "system-design", "tech-talk", "behavioral", "ai-build", "code-review", "resume"]) {
+  for (const kind of ["coding", "low-level-design", "system-design", "tech-talk", "behavioral", "ai-build", "code-review", "quick-coding", "resume"]) {
     const [q] = seed(kind);
     await open(<EditQuestion kind={kind} id={String(q.id)} />);
     await screen.findByLabelText("Title");
@@ -181,6 +182,102 @@ test("each kind opens in the form, as JSON and as a preview, without a change to
     expect(button("Save")).toHaveProperty("disabled", true);
     cleanup();
   }
+});
+
+test("the Tamil of a hint: written in the form, sent to learners, and left out when it is empty", async () => {
+  const [q] = seed("low-level-design");
+  const read = async () => (await learner("low-level-design", String(q.id))).json();
+  const save = async () => { press("Save"); await confirm("Save"); await screen.findByText("Saved."); };
+  await open(<EditQuestion kind="low-level-design" id={String(q.id)} />);
+  await screen.findByLabelText("Title");
+  const hints = () => within(screen.getByRole("group", { name: "Hints in Tamil", hidden: true })).getAllByRole("textbox", { hidden: true });
+  for (const h of hints()) fireEvent.change(h, { target: { value: "" } });
+  await save();
+  expect((await read()).hintsTa).toBeUndefined();
+  fireEvent.change(hints()[0], { target: { value: "புது hint" } });
+  press("Save");
+  await screen.findByText(/Correct these first/); // all three, or none
+  hints().slice(1).forEach((h, i) => fireEvent.change(h, { target: { value: (q.hintsTa as string[])[i + 1] } }));
+  await save();
+  expect((await read()).hintsTa).toEqual(["புது hint", ...(q.hintsTa as string[]).slice(1)]);
+
+  cleanup();
+  const [d] = seed("system-design") as { id: string; checks: { ta: string }[] }[];
+  await open(<EditQuestion kind="system-design" id={d.id} />);
+  await screen.findByLabelText("Title");
+  const first = screen.getByDisplayValue(d.checks[0].ta);
+  fireEvent.change(first, { target: { value: "" } });
+  await save();
+  expect((await (await learner("system-design", d.id)).json()).checks.filter((c: object) => !("ta" in c))).toHaveLength(1);
+});
+
+test("quick coding: a new one is added in the form, and only the phones' list has it", async () => {
+  await open(<NewQuestion kind="quick-coding" />);
+  await screen.findByText(/Only in the mobile app/);
+  type("ID", "last-item");
+  type("Title", "The last item");
+  type("About", "Predict the output in Python");
+  for (const en of screen.getAllByLabelText("English")) fireEvent.change(en, { target: { value: "What does this print?" } });
+  for (const ta of screen.getAllByLabelText("Tamil")) fireEvent.change(ta, { target: { value: "என்ன வரும்?" } });
+  type("Code", "print([1, 2, 3][-1])");
+  ["1", "2", "3", "3"].forEach((v, i) => type(`Choices ${i + 1}`, v));
+  type("Solution 1", "2");
+  press("Save as a draft");
+  await screen.findAllByText(/Two choices are the same/);
+  type("Choices 4", "Error");
+  press("Save as a draft");
+  await waitFor(() => expect(at.went).toEqual(["/questions?kind=quick-coding&done=added"]));
+  cleanup();
+  await open(<EditQuestion kind="quick-coding" id="last-item" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Publish: The last item" }));
+  await confirm("Publish");
+  await screen.findByText(/is published/);
+  const { questions } = await (await learner("all", "")).json();
+  expect(questions.at(-1).kind + questions.find((q: { id: string }) => q.id === "last-item").solution).toBe("tech-talk2");
+});
+
+test("home page: words change on the website, wrong ones are marked, and a stale page is told", async () => {
+  const words = async () => (await browser.real(`${api.url}/pages/home`, { headers: { "x-onusbits-web": WEB_SECRET } })).json();
+  const before = await words();
+  await open(<HomePage />);
+  await screen.findByLabelText("Question it opens");
+  expect(button("Save")).toHaveProperty("disabled", true);
+  type("Heading, first line", "");
+  type("Question it opens", "coding/merge-chunks");
+  press("Save");
+  await screen.findByText(/One field needs a correction/);
+  expect(screen.getByLabelText("Heading, first line").getAttribute("aria-invalid")).toBe("true");
+  type("Heading, first line", "Learn more.");
+  press("Remove Behavioral");
+  press("Move AI build up");
+  press("Add a question");
+  const group = within(screen.getByRole("group", { name: "Question 4" }));
+  fireEvent.change(group.getByLabelText("Question"), { target: { value: "Is it free?" } });
+  fireEvent.change(group.getByLabelText("Answer"), { target: { value: "See [this](https://evil.example)." } });
+  press("Save");
+  await screen.findByText(/A link goes to a page of the app/);
+  fireEvent.change(group.getByLabelText("Answer"), { target: { value: "Yes. Start [here](/practice)." } });
+  press("Save");
+  await screen.findByText(/within a minute/);
+  expect(await words()).toEqual(before); // nothing happens before the confirmation
+  await confirm("Save");
+  await screen.findByText(/^Saved\. People see it/);
+  const now = await words();
+  expect([now.hero.title, now.challenge.kind, now.challenge.id, now.faq.items.length, now.paths.items.map((p: { kind: string }) => p.kind)]).toEqual(
+    ["Learn more.", "coding", "merge-chunks", 4, ["ai-build", "coding", "system-design", "tech-talk", "low-level-design", "code-review", "resume"]]);
+
+  // Someone else saves first.
+  type("Heading, first line", "Mine");
+  const [token] = [...core.tokens.keys()].slice(-1);
+  const put = await browser.real(`${api.url}/admin/pages/home`, { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ version: 2, body: before }) });
+  expect(put.status).toBe(200);
+  press("Save");
+  await confirm("Save");
+  await screen.findByText(/Someone else changed the home page/);
+  expect((screen.getByLabelText("Heading, first line") as HTMLInputElement).value).toBe("Mine");
+  press("Open the latest version");
+  await confirm("Open it");
+  await waitFor(() => expect((screen.getByLabelText("Heading, first line") as HTMLInputElement).value).toBe(before.hero.title));
 });
 
 test("import: problems are named and nothing is saved; then all are added as drafts", async () => {

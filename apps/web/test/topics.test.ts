@@ -5,11 +5,14 @@ import { openRound } from "@/app/server-rounds";
 import { partGroups } from "@/features/design/parts";
 import { starter } from "@/features/questions/starter";
 import { boardParts } from "../../../services/api/src/questions/boardParts";
+import { webKinds } from "../../../services/api/src/pages/shapes";
 import { shape } from "@/features/talk/input";
 
 test("every kind of round has starter questions, each with its own id and a full card", () => {
   expect(Object.keys(starter).sort()).toEqual(Object.keys(rounds).sort());
-  expect(readdirSync("../../services/api/seed").map((f) => f.replace(".json", "")).sort()).toEqual(Object.keys(rounds).sort());
+  const seeds = readdirSync("../../services/api/seed").filter((f) => f.endsWith(".json")).map((f) => f.replace(".json", ""));
+  expect(seeds.filter((k) => k !== "quick-coding").sort()).toEqual(Object.keys(rounds).sort()); // quick coding: only in the mobile app
+  expect([...webKinds].sort()).toEqual(Object.keys(rounds).sort());
   for (const list of Object.values(starter)) {
     expect(new Set(list.map((q) => q.id)).size).toBe(list.length);
     for (const q of list)

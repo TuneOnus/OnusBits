@@ -4,7 +4,6 @@ import { RoomFrame, useInterview } from "@/features/interviewer";
 import type { RoomProps } from "@/shared/types";
 import { Board } from "./Board";
 import { Walk } from "./Details";
-import { hintsTa } from "./hintsTa";
 import { checkBoard, POINTS_PER_HINT } from "./rules";
 import type { DesignTopic, DesignWork } from "./types";
 
@@ -13,7 +12,7 @@ type Stage = "scope" | "draw" | "deep";
 export function Room({ question: t, mode, onFinish, initial }: RoomProps<DesignWork, DesignTopic>) {
   const board = useRef<Pick<DesignWork, "nodes" | "edges">>({ nodes: initial?.nodes ?? [], edges: initial?.edges ?? [] });
   const [notes, setNotes] = useState(initial?.notes ?? "");
-  const [hints, setHints] = useState<string[]>([]);
+  const [hints, setHints] = useState<{ say: string; ta?: string }[]>([]);
   const [walk, setWalk] = useState(false);
   const iv = useInterview<Stage, DesignWork>({
     kind: "system-design", question: t, mode, onFinish,
@@ -21,12 +20,11 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<DesignW
   });
 
   const { coach } = iv.choices;
-  const inTamil = (hint: string): string | undefined => (coach === "ta" ? hintsTa[hint] : undefined);
 
   // The next thing missing from the board as it is now.
   const hint = () => {
-    const next = checkBoard(t, { ...board.current, notes, hintsUsed: 0 }).find((c) => !c.ok && !hints.includes(c.say));
-    if (next) setHints([...hints, next.say]);
+    const next = checkBoard(t, { ...board.current, notes, hintsUsed: 0 }).find((c) => !c.ok && !hints.some((h) => h.say === c.say));
+    if (next) setHints([...hints, next]);
     else alert("Nothing is missing that the app can check.");
   };
 
@@ -45,7 +43,7 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<DesignW
             <textarea rows={8} maxLength={8000} value={notes} onChange={(e) => setNotes(e.target.value)}
               placeholder="What must it do? Rough load. Main API calls. What you store. Trade-offs." />
           </label>
-          {hints.length > 0 && <ul className="hint">{hints.map((h) => <li key={h} lang={inTamil(h) && "ta"}>{inTamil(h) ?? h}</li>)}</ul>}
+          {hints.length > 0 && <ul className="hint">{hints.map(({ say, ta }) => <li key={say} lang={coach === "ta" && ta ? "ta" : undefined}>{(coach === "ta" && ta) || say}</li>)}</ul>}
           {iv.stage !== "scope" && <button className="quiet" onClick={hint}>What is missing? (−{POINTS_PER_HINT} points)</button>}
           {mode === "practice" && <button className="quiet" aria-pressed={walk} onClick={() => setWalk(!walk)}>See one strong design</button>}
           {walk && <Walk t={t} coach={coach} />}

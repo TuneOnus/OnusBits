@@ -7,7 +7,8 @@ import { questions, type Question } from '@/features/practice/questions';
 import { useStudy } from '@/providers/Study';
 import { T, Tap, Button, Icon, useUI } from '@/theme/ui';
 
-const decks = questions
+// Read when the page is, because the questions may come from the last download.
+const readDecks = () => questions
   .filter((q) => q.track === 'tech' || q.track === 'behavior')
   .reduce((groups, q) => {
     const name = q.title.split(' · ')[0];
@@ -106,6 +107,7 @@ export default function Learn() {
   const [deck, choose] = useState('');
   const [tech, filter] = useState(true);
   const { attempts } = useStudy();
+  const [decks] = useState(readDecks);
   const seen = new Set(attempts.map((a) => a.id));
   const current = decks.get(deck);
   return (

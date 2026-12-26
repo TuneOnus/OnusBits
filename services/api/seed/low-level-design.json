@@ -30,6 +30,11 @@
       "Fares will change more often than anything else. Which class should know them?",
       "Two people may reach for the last bike together. Where do you decide who gets it?"
     ],
+    "hintsTa": [
+      "ஒரு ride நடந்துட்டு இருக்குன்னு யார் நினைவு வெச்சுக்கணும்: bike-ஆ, ஆளா, இல்ல வேற ஒண்ணா?",
+      "மத்ததை விட கட்டணம் தான் அடிக்கடி மாறும். அது எந்த class-க்கு தெரிஞ்சிருக்கணும்?",
+      "கடைசி bike-ஐ ரெண்டு பேர் ஒரே நேரத்துல எடுக்கப் பாக்கலாம். அது யாருக்குன்னு எந்த இடத்துல முடிவு பண்ணுவீங்க?"
+    ],
     "shape": [
       "Bike: id, and its state (at a stand, or riding).",
       "Stand: capacity and the bikes in it. It alone decides whether a bike can go in or out.",
@@ -69,6 +74,11 @@
       "Who knows that all dishes are done: the counter, the screen or the order?",
       "The screen should not ask again and again. How can it be told?",
       "Part 2 will add another listener. How many classes would you have to touch?"
+    ],
+    "hintsTa": [
+      "எல்லா dish-ம் ரெடின்னு யாருக்கு தெரியும்: counter-க்கா, screen-க்கா, order-க்கா?",
+      "Screen திரும்பத் திரும்ப கேக்கக்கூடாது. அதுக்கு எப்படி தகவல் சொல்லலாம்?",
+      "Part 2-ல தகவல் கேக்கிற இன்னொண்ணு சேரும். அப்போ எத்தனை classes-ஐ மாத்த வேண்டி வரும்?"
     ],
     "shape": [
       "Dish: name, price, counter.",
@@ -110,6 +120,11 @@
       "How would you test a game that depends on a random dice?",
       "When a new kind of square comes, which code should be new and which should stay?"
     ],
+    "hintsTa": [
+      "பாம்பும் ஏணியும் நிஜமாவே ரெண்டு வேற வேற விஷயமா?",
+      "Random dice-ஐ நம்பி இருக்கிற game-ஐ எப்படி test பண்ணுவீங்க?",
+      "புது வகை கட்டம் வந்தா எந்த code புதுசா வரணும், எது மாறாம இருக்கணும்?"
+    ],
     "shape": [
       "Dice: an interface with roll(). Tests use one that returns fixed numbers.",
       "Square: has land(player, game). Plain squares do nothing; a Jump goes to another square, up or down.",
@@ -149,6 +164,11 @@
       "Do you store free times, or work them out from hours and bookings?",
       "Moving is a cancel and a booking. What if the second half fails?",
       "Give 'does this overlap?' one home, and test it hard."
+    ],
+    "hintsTa": [
+      "காலியான நேரங்களை save பண்ணுவீங்களா, இல்ல clinic நேரத்தையும் bookings-ஐயும் வெச்சு கணக்கு போடுவீங்களா?",
+      "நேரத்தை மாத்துறதுன்னா ஒரு cancel, ஒரு booking. ரெண்டாவது பாதி fail ஆனா என்ன ஆகும்?",
+      "'ரெண்டு நேரமும் மோதுதா?'ங்கிற check-ஐ ஒரே இடத்துல வைங்க, அதை நல்லா test பண்ணுங்க."
     ],
     "shape": [
       "TimeRange: start, end, overlaps(). Everything else leans on it.",
@@ -190,6 +210,11 @@
       "Which two structures together give you quick lookup and quick 'move to newest'?",
       "How do you test expiry without waiting?"
     ],
+    "hintsTa": [
+      "Key சரியா எது? Model பேரையும் அதோட settings-ஐயும் யோசிங்க.",
+      "வேகமா தேடவும், வேகமா 'புதுசு' இடத்துக்கு நகர்த்தவும் எந்த ரெண்டு structures சேர்ந்து உதவும்?",
+      "காத்திருக்காம expiry-ஐ எப்படி test பண்ணுவீங்க?"
+    ],
     "shape": [
       "CacheKey: prompt, model and settings, made into one string.",
       "Entry: answer, time stored, size, cost.",
@@ -229,6 +254,11 @@
       "Which type should hold money? What goes wrong with 33.33 three times?",
       "Equal, exact and percent: what do they have in common?",
       "Do you store balances, or work them out from the expenses?"
+    ],
+    "hintsTa": [
+      "பணத்தை எந்த type-ல வைக்கணும்? 33.33-ஐ மூணு தடவை கூட்டினா என்ன தப்பாகும்?",
+      "சமமா, சரியான தொகையா, சதவீதமா: இந்த மூணுக்கும் பொதுவா என்ன இருக்கு?",
+      "Balance-ஐ save பண்ணுவீங்களா, இல்ல செலவுகளை வெச்சு கணக்கு போடுவீங்களா?"
     ],
     "shape": [
       "Money: a whole number of paise and a currency; it can split itself and hand out the leftover paise.",
@@ -270,6 +300,11 @@
       "How do you make sure that going from 10% to 20% keeps the first 10%?",
       "What do Rule A 'and' Rule B look like, if both are just rules?"
     ],
+    "hintsTa": [
+      "ஒவ்வொரு check-லயும் ஒரு random number எடுத்தா, reload பண்றவங்களுக்கு என்ன தெரியும்?",
+      "10%-ல இருந்து 20%-க்கு போகும்போது முதல் 10% பேர் அப்படியே இருக்கணும். அதை எப்படி உறுதி பண்ணுவீங்க?",
+      "ரெண்டுமே வெறும் rules-னா, Rule A 'and' Rule B எப்படி இருக்கும்?"
+    ],
     "shape": [
       "Person: id and some facts (staff, city).",
       "Rule: one method, matches(person). Everyone, Nobody, OneOf and PercentOf are rules.",
@@ -309,6 +344,11 @@
       "List every state a task can be in, and who may move it.",
       "A worker goes silent. How long do you wait, and who notices?",
       "What if A waits for B and B waits for A?"
+    ],
+    "hintsTa": [
+      "ஒரு task எந்தெந்த நிலைகள்ல இருக்கலாம், யார் அதை மாத்தலாம்னு பட்டியல் போடுங்க.",
+      "ஒரு worker பதில் தரல. எவ்வளவு நேரம் காத்திருப்பீங்க, யார் அதை கவனிப்பாங்க?",
+      "A, B-க்காக காத்திருக்கு; B, A-க்காக காத்திருக்குன்னா என்ன ஆகும்?"
     ],
     "shape": [
       "Task: id, priority, customer, dependencies, tries, state (waiting, ready, running, done, failed, cancelled). Only its own methods change the state.",

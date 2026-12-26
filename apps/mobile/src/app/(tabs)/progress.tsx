@@ -1,9 +1,8 @@
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { drillById, drills } from '@/features/practice/drills';
 import { summary } from '@/features/progress/summary';
-import { byId } from '@/features/practice/questions';
+import { byId, drillById, drills } from '@/features/practice/questions';
 import { useStudy } from '@/providers/Study';
 import { open } from '@/components/Library';
 import { T, Icon, Tap, Button, useUI } from '@/theme/ui';

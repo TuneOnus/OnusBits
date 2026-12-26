@@ -2,14 +2,14 @@
 
 The questions and accounts of OnusBits, in its own database (Neon), as its own service (Render).
 
-- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render.
+- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions, and `questions/all` all of them at once for the mobile app, without tests and solutions. `pages/home` gives the words of the website's home page. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render.
 - The web server calls it, with `WEB_SECRET` and the visitor's address, for the rate limits. Browsers call only `admin/*`, from the admin's address.
 - An account is a username and a password, with no email. A one-time recovery code, shown at sign-up, resets a forgotten password.
 - A question is one row: the columns every kind shares, and `body` for the rest, in the shape of the app's `features/<kind>/types.ts`. `status` is `draft`, `published` or `hidden`.
 - A finished round is one row in `rounds`: its line in the history (newest 3000) and its full report (newest 60). Rounds about a resume keep no report, because it quotes the resume. All of it is deleted with the account.
 - Before each AI call the web server asks `ai/use`, which counts it in `ai_use` against `ai_limits`. If the API can't be reached, the app falls back to its own `AI_CALLS_PER_DAY`.
 - `account/purchase` tells a signed-in person whether they have paid for the AI interviewer, and opens the checkout. OnusBuy (TuneOnus's shared checkout, in the core API) keeps the price, orders, payments and refunds. This API asks it, stores nothing, and has no Razorpay key or webhook. It works on staging only, in Test Mode, with `ONUSBUY_URL` and `ONUSBUY_PRODUCT_SECRET`. A refund ends the access within a minute.
-- `seed/` holds the starter questions. The web app uses the same files when it runs without this API.
+- `seed/` holds the starter questions. The web app uses the same files when it runs without this API. `seed/pages/home.json` holds the first words of the home page.
 
 ## For the admin (Central Admin in TuneOnus-Platform)
 
@@ -25,12 +25,23 @@ Base: `/onusbits/v1/admin`. Called from the browser at `ADMIN_ORIGINS`, with the
 | `PUT /:kind/:id` | `{ version, question }` (whole, same id) | `{ status, version, updatedAt }` |
 | `POST /:kind/:id/status` | `{ version, status }`: `draft`, `published`, `hidden` | `{ status, version, updatedAt }` |
 
-- Kinds: `coding`, `low-level-design`, `system-design`, `tech-talk`, `behavioral`, `ai-build`, `code-review`, and `resume` (only its card).
+- Kinds: `coding`, `low-level-design`, `system-design`, `tech-talk`, `behavioral`, `ai-build`, `code-review`, `quick-coding` (only in the mobile app), and `resume` (only its card).
 - Shapes: `src/questions/shapes.ts`. For an example of a kind, read any question of that kind, or `seed/<kind>.json`.
+- `hintsTa` (low-level design) and `ta` in a check (system design) are the Tamil of a hint, and may be left out: then the English shows. After changing a hint, change its Tamil too.
 - Send back the `version` you read. `409` with `{ version }` means that someone else saved first.
 - Errors: `{ error }`, plus `problems: ["tests.0.args: ..."]` for one question, `questions: [{ index, id, problems }]` for a list, or `taken: [ids]`.
 - There is no delete: hide a question instead. Editing a published one goes live within a minute.
 - The API does not run code, so try a new coding question in the app before publishing it.
+
+### Home page: `/admin/pages/home`
+
+| Request | Body | Answer |
+| --- | --- | --- |
+| `GET /` | | `{ body, version, updatedAt }` |
+| `PUT /` | `{ version, body }` (whole) | `{ version, updatedAt }`; `409` with `{ version }` when someone else saved first; `400` with `problems` |
+
+- Shape: `src/pages/shapes.ts`. An answer to a question may link to a page of the app: `[words](/practice)`. The challenge must be a published question.
+- A change shows on the website within a minute. When the API can't be reached, the site shows the words it was built with.
 
 ### Users: `/admin/users`
 
@@ -64,7 +75,7 @@ Tests use a throwaway database in memory and open no Neon connection.
 
 ## Database
 
-`npm run db:setup` creates the tables and adds the starter questions. It needs `DATABASE_URL`, works only on this environment's own database, is safe to run again, and never changes a question that is there. (One that was deleted comes back: hide it instead.)
+`npm run db:setup` creates the tables and adds the starter questions. It needs `DATABASE_URL`, works only on this environment's own database, is safe to run again, and never changes a question or page that is there, except for adding the Tamil of a starter hint that has none. (One that was deleted comes back: hide it instead.)
 
 The database must be named `onusbits`, or `onusbits_staging` when `DATABASE_ENV=staging`. Any other pair is refused before anything is changed.
 

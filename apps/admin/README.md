@@ -1,6 +1,6 @@
 # OnusBits admin
 
-A separate admin for OnusBits: questions, users, AI limits, payments (read only) and settings. It has no server or database of its own. It uses:
+A separate admin for OnusBits: questions, the home page, users, AI limits, payments (read only) and settings. It has no server or database of its own. It uses:
 
 - `services/api`, the existing OnusBits API, for everything about OnusBits. Its contract is in [its README](../../services/api/README.md).
 - TuneOnus core, for the staff sign-in, two-step codes and permissions. The API checks each request with core, so the rules hold without this screen.
@@ -10,12 +10,12 @@ The OnusBits section in Central Admin (TuneOnus-Platform) stays as it is, and is
 
 ## Folders
 
-- `src/features/<name>`: `session`, `dashboard`, `questions`, `users`, `ai-limits`, `payments`, `settings`. A feature uses another only through its `index.ts`; a test checks this.
+- `src/features/<name>`: `session`, `dashboard`, `questions`, `home-page`, `users`, `ai-limits`, `payments`, `settings`. A feature uses another only through its `index.ts`; a test checks this.
 - `src/shared`: the two servers (`api.ts`), loading, and small parts of the screen. It knows no feature.
 - `src/config/target.ts`: the only addresses this admin may use.
 - `src/app`: the pages and their frame.
 
-Questions are checked with the API's own rules (`services/api/src/questions/shapes.ts`), so keep the full checkout when building. A new kind of question joins in `features/questions/kinds.ts`.
+Questions are checked with the API's own rules (`services/api/src/questions/shapes.ts`), and the home page with `services/api/src/pages/shapes.ts`, so keep the full checkout when building. A new kind of question joins in `features/questions/kinds.ts`.
 
 ## Run and test
 
@@ -42,6 +42,14 @@ After the owner approves a staging Worker:
 3. Staging core: add the address to `ADMIN_ORIGINS`. If the staging gateway has `CORS_ORIGINS` or `CORE_CORS_ORIGINS`, add it there too.
 
 The address must be on `tuneonus.workers.dev`, the same site as the staging gateway. Elsewhere the browser does not send core's refresh cookie, and each reload needs a new sign-in.
+
+## What is changed in the code, not here
+
+- The AI prompts, the scripted interviewer, scores and their weights, the parts of the design board, resume questions.
+- Menus, buttons in the rounds, the names of the rounds, the banners of the Interview and Practice pages, privacy and terms, and the home page's answer about where progress is saved.
+- The price: OnusBuy has it. The AI model: a setting of the web app.
+
+bits.tuneonus.com runs without the API for now, so nothing from this admin reaches it. The staging site and app builds that point to it get the changes.
 
 ## What the servers do not offer yet
 

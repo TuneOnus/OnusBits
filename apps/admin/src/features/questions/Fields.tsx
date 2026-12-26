@@ -1,25 +1,30 @@
 "use client";
 import { createContext, useContext, useEffect, useId, useState } from "react";
 import { boardParts } from "@api/questions/boardParts";
-import type { Problems } from "./check";
+import type { Problems } from "@/shared/problems";
 import { inOrder, label } from "./kinds";
 import type { Json, Question } from "./types";
 
 // One form for every kind, built from the question itself. The rules are the API's, in services/api/src/questions/shapes.ts.
 
-const CHOICES: Record<string, string[]> = { level: ["Easy", "Medium", "Hard"], severity: ["must", "should", "small"], part: boardParts };
+const CHOICES: Record<string, string[]> = {
+  level: ["Easy", "Medium", "Hard"], format: ["output", "blank", "bug", "order", "cost", "trace"], severity: ["must", "should", "small"], part: boardParts,
+};
 /** What one item of these lists is. */
-const ITEM: Record<string, string> = { has: "part", link: "has" };
+const ITEM: Record<string, string> = { has: "part", link: "has", checks: "checks", tests: "tests", solution: "place" };
 /** Lists of a set length, with a name for each place. */
 const FIXED: Record<string, string[]> = {
-  hints: ["Hint 1: the clue", "Hint 2: the idea", "Hint 3: the outline"], followUps: ["Follow-up 1", "Follow-up 2"], lines: ["First line", "Last line"], link: ["From", "To"],
+  hintsTa: ["Hint 1", "Hint 2", "Hint 3"], hints: ["Hint 1: the clue", "Hint 2: the idea", "Hint 3: the outline"], followUps: ["Follow-up 1", "Follow-up 2"], lines: ["First line", "Last line"], link: ["From", "To"],
 };
 /** Values of any type, typed as JSON. */
 const RAW = ["args", "expected"];
 const CODE = ["solution", "code", "start", "python", "javascript"];
 /** Parts a question may leave out: offered in the form, and left out again when empty. */
-const OPTIONAL: Record<string, { [key: string]: Json }> = { tests: { hidden: false }, time: { fine: [] }, space: { fine: [] } };
-const isEmpty = (v: Json) => v === false || (Array.isArray(v) && !v.length);
+const OPTIONAL: Record<string, { [key: string]: Json }> = {
+  tests: { hidden: false }, time: { fine: [] }, space: { fine: [] }, checks: { ta: "" },
+  "low-level-design": { hintsTa: ["", "", ""] }, "quick-coding": { steps: [] },
+};
+const isEmpty = (v: Json, key: string) => v === false || v === "" || (Array.isArray(v) && (FIXED[key] ? v.every((x) => x === "") : !v.length));
 
 /** An empty copy of the item before, for a new one: the same fields without the words. */
 export function blank(value: Json, key = ""): Json {
@@ -31,7 +36,13 @@ export function blank(value: Json, key = ""): Json {
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).filter(([k]) => k !== "hidden").map(([k, v]) => [k, blank(v, k)]));
   return value;
 }
-const firstItem = (key: string): Json => (ITEM[key] === "part" ? "cache" : "");
+const firstItem = (key: string): Json => (ITEM[key] === "part" ? "cache" : ITEM[key] === "place" ? 0 : "");
+/** The fields with one changed. A part that may be left out is left out when it is empty. */
+function changed<T extends { [key: string]: Json }>(value: T, extra: { [key: string]: Json }, key: string, next: Json): T {
+  const now = { ...value, [key]: next };
+  if (key in extra && isEmpty(next, key)) delete now[key];
+  return now;
+}
 
 type Shared = { problems: Problems; broken: (path: string, is: boolean) => void };
 const Context = createContext<Shared>({ problems: {}, broken: () => {} });
@@ -61,17 +72,13 @@ function Group({ path, name, value, change }: Omit<Props, "value"> & { value: { 
   const extra = OPTIONAL[name] ?? {};
   return inOrder({ ...extra, ...value }).map(([key, part]) => (
     <Any key={key} path={`${path}.${key}`} name={key} title={label(key)} value={part}
-      change={(next) => {
-        const now = { ...value, [key]: next };
-        if (key in extra && isEmpty(next)) delete now[key];
-        change(now);
-      }} />
+      change={(next) => change(changed(value, extra, key, next))} />
   ));
 }
 
 function List({ path, name, title, value, change }: Omit<Props, "value"> & { value: Json[] }) {
   const fixed = FIXED[name];
-  const itemName = ITEM[name] ?? (name === "tests" ? "tests" : "");
+  const itemName = ITEM[name] ?? "";
   const words = typeof (value[0] ?? "") === "string";
   return (
     <fieldset>
@@ -103,7 +110,7 @@ function Text({ path, name, title, value, change }: Props) {
         {CHOICES[name] ? (
           <select {...props} value={text} onChange={(e) => change(e.target.value)}>{CHOICES[name].map((c) => <option key={c}>{c}</option>)}</select>
         ) : typeof value === "number" ? (
-          <input {...props} type="number" min={1} value={value || ""} onChange={(e) => change(Number(e.target.value))} />
+          <input {...props} type="number" min={name === "place" ? 0 : 1} value={value || (name === "place" ? 0 : "")} onChange={(e) => change(Number(e.target.value))} />
         ) : (
           <textarea {...props} className={code ? "code" : undefined} spellCheck={!code} value={text} onChange={(e) => change(e.target.value)}
             rows={Math.min(24, Math.max(code ? 4 : 1, text.split("\n").reduce((n, l) => n + 1 + Math.floor(l.length / 90), 0)))} />
@@ -163,10 +170,11 @@ function Fold({ title, length, unfolded, wrong, children }: { title: string; len
 const CARD = ["id", "title", "about", "level", "minutes", "group", "count"];
 
 /** The whole question: its card first, then each part, folded. A part with a problem is marked and open. */
-export function Fields({ question, isNew, problems, broken, change }: { question: Question; isNew: boolean; change: (q: Question) => void } & Shared) {
-  const parts = inOrder(question);
+export function Fields({ kind, question, isNew, problems, broken, change }: { kind: string; question: Question; isNew: boolean; change: (q: Question) => void } & Shared) {
+  const extra = OPTIONAL[kind] ?? {};
+  const parts = inOrder({ ...extra, ...question });
   const field = ([key, value]: [string, Json]) => (
-    <Any key={key} path={key} name={key} title={label(key)} value={value} change={(next) => change({ ...question, [key]: next })} />
+    <Any key={key} path={key} name={key} title={label(key)} value={value} change={(next) => change(changed(question, extra, key, next))} />
   );
   return (
     <Context.Provider value={{ problems, broken }}>

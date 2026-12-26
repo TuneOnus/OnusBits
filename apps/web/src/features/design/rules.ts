@@ -18,9 +18,10 @@ export function checkBoard(t: DesignTopic, w: DesignWork) {
   const joined = new Set(w.edges.flatMap((e) => [e.from, e.to]));
   const loose = w.nodes.filter((n) => !joined.has(n.id));
   return [
-    ...t.checks.map((c) => ({ say: c.say, why: c.why, ok: passes(c, w) })),
+    ...t.checks.map((c) => ({ say: c.say, ta: c.ta, why: c.why, ok: passes(c, w) })),
     {
       say: "Every part is connected",
+      ta: "எல்லா parts-ம் arrow-ஆல இணைஞ்சிருக்கணும்",
       why: loose.length ? `Not connected: ${loose.map((n) => n.label).join(", ")}.` : "An arrow shows who talks to whom.",
       ok: w.nodes.length > 1 && !loose.length,
     },

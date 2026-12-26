@@ -10,6 +10,14 @@ questions.get('/', (_req, res, next) => {
     WHERE status = 'published' ORDER BY kind, position, slug`.then((rows) => res.json({ questions: rows }), next);
 });
 
+/** Every published question at once, for the mobile app to keep a copy of. Without what a phone has no use for: tests, solutions in code. */
+questions.get('/all', (_req, res, next) => {
+  sql`SELECT CASE WHEN kind = 'quick-coding' THEN body ELSE body - '{tests,solution,start,steps}'::text[] END
+      || jsonb_build_object('kind', kind, 'id', slug, 'title', title, 'about', about, 'level', level, 'minutes', minutes, 'group', grouping) AS question
+    FROM questions WHERE status = 'published' AND kind <> 'resume' ORDER BY kind, position, slug`
+    .then((rows) => res.json({ questions: rows.map((r) => r.question) }), next);
+});
+
 questions.get('/:kind/:id', (req, res, next) => {
   sql`SELECT body || jsonb_build_object('id', slug, 'title', title, 'about', about, 'level', level, 'minutes', minutes, 'group', grouping) AS question
     FROM questions WHERE kind = ${req.params.kind} AND slug = ${req.params.id} AND status = 'published'`

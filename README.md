@@ -94,7 +94,7 @@ Next.js and TypeScript for the pages and the AI calls, and a separate API in `se
 - `features/resume`: the resume editor, import, tailoring and its fact check.
 - `features/score`: the score and the report page. `features/progress`: history, level, spaced review, the home page and the lists.
 - `features/runner`: runs people's code in their browser. `features/voice`: speaking and listening, with the browser's own speech.
-- `features/questions`: where questions come from: the API, or the starter set in `services/api/seed`. `features/account`: signing in.
+- `features/questions`: where questions come from: the API, or the starter set in `services/api/seed`. `features/home`: the words of the home page, from the same places. `features/account`: signing in.
 - `features/access`: who gets the AI interviewer.
 - `shared`: the AI connection, saving and small helpers. It knows no feature.
 - `app`: the pages. `rounds.ts`, `rooms.ts` and `server-rounds.ts` list the kinds of rounds; a new kind joins there.

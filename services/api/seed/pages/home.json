@@ -1,0 +1,65 @@
+{
+  "search": {
+    "title": "Learn tech in English and Tamil",
+    "description": "Practise programming, AI and system design with hands-on exercises. Prepare for interviews in English and Tamil."
+  },
+  "hero": {
+    "label": "ENGLISH & TAMIL",
+    "title": "Learn tech.",
+    "accent": "Build real skills.",
+    "text": "Write code, explore AI and design systems with hands-on exercises. Practise at your own pace in English or Tamil.",
+    "paths": "Explore learning paths",
+    "interview": "Mock interview"
+  },
+  "paths": {
+    "title": "Learning paths",
+    "items": [
+      { "kind": "coding", "title": "Programming", "about": "Solve coding challenges in Python or JavaScript." },
+      { "kind": "ai-build", "title": "AI development", "about": "Build with an AI assistant and check its work." },
+      { "kind": "system-design", "title": "System design", "about": "Sketch how services, databases and queues work together." },
+      { "kind": "tech-talk", "title": "Tech concepts", "about": "Explain topics from React to AI agents in your own words." },
+      { "kind": "low-level-design", "title": "Object-oriented design", "about": "Model a problem with classes and adapt to new requirements." },
+      { "kind": "code-review", "title": "Code review", "about": "Find bugs and fix mistakes in AI-generated changes." },
+      { "kind": "behavioral", "title": "Communication", "about": "Practise telling stories about your work and decisions." },
+      { "kind": "resume", "title": "Career prep", "about": "Answer questions about your résumé and target role." }
+    ]
+  },
+  "challenge": {
+    "label": "FEATURED CHALLENGE",
+    "kind": "system-design",
+    "id": "result-day",
+    "title": "Exam results day",
+    "text": "At 10 AM, 900,000 students can check their marks. How would you design a site that handles five million page views in the first hour?",
+    "button": "Open the design board"
+  },
+  "career": {
+    "title": "Career toolkit",
+    "resume": {
+      "title": "Build your résumé",
+      "text": "Import a PDF or Word file and tailor your experience to a job description.",
+      "button": "Open resume builder"
+    },
+    "interview": {
+      "title": "Try a mock interview",
+      "text": "Choose a topic, explain your thinking aloud and review your score after the round.",
+      "button": "Choose an interview"
+    }
+  },
+  "faq": {
+    "title": "Common questions",
+    "items": [
+      {
+        "ask": "Where should I start?",
+        "answer": "Try an easy [programming exercise](/practice/coding) to practise writing code. If you prefer explaining a concept, choose a [tech talk](/practice/tech-talk)."
+      },
+      {
+        "ask": "Can I practise in Tamil?",
+        "answer": "Yes. Choose Tamil for coaching when you set up a round. You can also practise in English."
+      },
+      {
+        "ask": "Do I need a microphone?",
+        "answer": "You can work through coding and design exercises without speaking. For voice input, use Chrome and allow microphone access. Chrome uses Google to turn speech into text."
+      }
+    ]
+  }
+}

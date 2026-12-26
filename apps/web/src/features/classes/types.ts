@@ -10,6 +10,8 @@ export type ClassTopic = Topic & {
   /** Part 2: what changes after the first version is submitted. */
   change: string[];
   hints: string[];
+  /** The same hints in Tamil. Without them, the English shows. */
+  hintsTa?: string[];
   /** One good shape, class by class, and how part 2 fits it. */
   shape: string[];
   shapeTa: string;

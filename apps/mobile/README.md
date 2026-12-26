@@ -8,7 +8,13 @@ On Home, tap the theme icon beside the language switch. System follows your devi
 
 ## Daily challenge and Learn
 
-Home rotates through the 12 short coding exercises by local calendar day. Solve the daily challenge to reveal a suggested practice round. In Learn, reveal a flashcard, rate your recall and revisit the cards you missed. The 31 decks use the existing tech talk and behavioral prompts. You can also sketch a system request path by tapping components, then compare it with the walkthrough. Résumé review checks one English bullet using local writing rules. It discards the text when you leave.
+Home rotates through the short coding exercises by local calendar day. Solve the daily challenge to reveal a suggested practice round. In Learn, reveal a flashcard, rate your recall and revisit the cards you missed. The decks use the existing tech talk and behavioral prompts. You can also sketch a system request path by tapping components, then compare it with the walkthrough. Résumé review checks one English bullet using local writing rules. It discards the text when you leave.
+
+## Questions
+
+The app comes with the starter questions in `services/api/seed`, and works offline with them. In a build with `EXPO_PUBLIC_WEB_URL`, each start also asks the website for the published questions (`/api/questions`) and keeps them on the device. They show the next time the app opens, so an edit in the admin needs two starts. A list that is broken or incomplete is ignored. A website without the API answers 404, and the app keeps the questions it has.
+
+A question that is hidden in the admin leaves the lists. Its rounds stay on the device and count again when it is published again.
 
 ## Account setup
 
@@ -20,7 +26,7 @@ Tap Sync now to send signed-in mobile round metadata and retrieve mobile history
 
 ## Quick coding
 
-Tap Quick coding on Home or Practice to start a one-minute exercise. The 12 offline Python and JavaScript questions cover output prediction, missing expressions, bug spotting, line ordering, running time and step-by-step traces.
+Tap Quick coding on Home or Practice to start a one-minute exercise. The Python and JavaScript questions (12 to start with, kind `quick-coding` in the admin) cover output prediction, missing expressions, bug spotting, line ordering, running time and step-by-step traces.
 
 Select an answer, then tap Check answer. For line ordering, tap each line in sequence and tap again to remove it. The app compares the selection with a stored answer and shows an English or Tamil explanation. It does not run user code. Progress counts a question as solved when its latest attempt is correct. Unseen questions come first, followed by missed ones.
 
@@ -41,7 +47,7 @@ For optional AI feedback set `EXPO_PUBLIC_WEB_URL` to the OnusBits web origin an
 ## Structure
 
 - `src/app` contains the Expo Router tabs and the round screen.
-- `src/features/practice` maps the question sets into individual prompts and filters the catalog.
+- `src/features/practice` maps the question sets into individual prompts (`library.ts`), downloads newer ones (`download.ts`) and filters the catalog.
 - `src/features/progress` counts days and keeps the latest self-rating per question.
 - `src/providers/Study.tsx` loads and saves local state.
 - `src/theme` and `src/components` hold reusable UI.

@@ -1,7 +1,8 @@
 import type { Topic } from "@/shared/types";
 
-/** A rule the app can check on the board: one of these parts is there, or an arrow leads from one group to another. */
-export type Check = { say: string; why: string; has?: string[]; link?: [from: string[], to: string[]] };
+/** A rule the app can check on the board: one of these parts is there, or an arrow leads from one group to another.
+ * `ta` is `say` in Tamil. Without it, the English shows. */
+export type Check = { say: string; ta?: string; why: string; has?: string[]; link?: [from: string[], to: string[]] };
 
 export type DesignTopic = Topic & {
   brief: string[];

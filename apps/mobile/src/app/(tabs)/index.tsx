@@ -22,7 +22,7 @@ export default function Home() {
     'behavior/first-job/0',
   ];
   const next =
-    starters.find((id) => !latest.has(id)) ??
+    starters.find((id) => byId.has(id) && !latest.has(id)) ??
     questions.find((q) => q.track !== 'quick' && !latest.has(q.id))?.id ??
     questions.find((q) => q.track === 'coding')!.id;
   const { daily, complete } = useDaily();

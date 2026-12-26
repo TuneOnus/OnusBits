@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { readTarget } from "@/config/target";
 import { readLimit } from "@/features/ai-limits/service";
-import { byPath, checkList, parseList, problemsIn, readable } from "@/features/questions/check";
+import { byPath } from "@/shared/problems";
+import { checkList, parseList, problemsIn, readable } from "@/features/questions/check";
 import { blank } from "@/features/questions/Fields";
 import { ADDABLE, KINDS, ordered } from "@/features/questions/kinds";
 import type { Question } from "@/features/questions/types";
@@ -38,7 +39,7 @@ test("an empty new question has every field its kind needs, and only words are m
     expect(problems.length, kind).toBeGreaterThan(3);
     expect(problems.filter((p) => /expected (?!string to have|array to have)|Unrecognized/i.test(p) && !/>=1 characters/.test(p)), kind).toEqual([]);
   }
-  expect(Object.keys(KINDS).sort()).toEqual(readdirSync("../../services/api/seed").map((f) => f.replace(".json", "")).sort());
+  expect(Object.keys(KINDS).sort()).toEqual(readdirSync("../../services/api/seed").filter((f) => f.endsWith(".json")).map((f) => f.replace(".json", "")).sort());
 });
 
 test("starter questions pass the check, and reading order loses nothing", () => {

@@ -5,10 +5,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View, Keyboard }
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { QuickRound } from '@/features/practice/QuickRound';
-import { drillById } from '@/features/practice/drills';
 import { Bookmark, Language } from '@/components/Library';
 import { T, Tap, Button, Icon, useUI } from '@/theme/ui';
-import { byId, tracks, type Question } from '@/features/practice/questions';
+import { byId, drillById, tracks, type Question } from '@/features/practice/questions';
 import { useStudy } from '@/providers/Study';
 
 function Clock() {

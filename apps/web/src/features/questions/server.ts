@@ -37,8 +37,8 @@ export const getTopics = cache(async (): Promise<Topics> => {
     ? (await load<{ questions: (Topic & { kind: string })[] }>("/questions"))?.questions
     : Object.entries(starter).flatMap(([kind, list]) => list.map((q) => ({ ...q, kind })));
   if (!Array.isArray(all)) throw new QuestionsUnavailable();
-  const topics: Topics = {};
-  for (const q of all) (topics[q.kind] ??= []).push(card(named(q.kind, q)));
+  const topics: Topics = {}; // without the kinds that only the mobile app has
+  for (const q of all) if (Object.hasOwn(starter, q.kind)) (topics[q.kind] ??= []).push(card(named(q.kind, q)));
   return topics;
 });
 
@@ -48,6 +48,9 @@ export const getQuestion = cache(async (kind: string, id: string): Promise<Quest
     : Object.hasOwn(starter, kind) && starter[kind].find((x) => x.id === id);
   return q ? named(kind, q) : null;
 });
+
+/** Everything published, for the mobile app. null when there is no API, or an older one: phones keep the copy they have. */
+export const getAll = async () => (hasBackend() ? load<{ questions: unknown[] }>("/questions/all") : null);
 
 // Keep a missing exercise (null) distinct from a temporarily unreachable service.
 export async function available<T>(request: Promise<T>): Promise<T | undefined> {

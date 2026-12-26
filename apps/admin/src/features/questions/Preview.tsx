@@ -2,9 +2,9 @@ import { inOrder, kindName, label } from "./kinds";
 import type { Json, Question } from "./types";
 
 // What a person meets first, for each kind. The rest is help, answers and checks.
-const FIRST = ["statement", "tamil", "examples", "limits", "description", "brief", "ta", "numbers", "must", "scenarios", "start", "code"];
-/** For these the list of musts is only for the reviewer. */
-const LATER: Record<string, string[]> = { "system-design": ["must"] };
+const FIRST = ["statement", "tamil", "examples", "limits", "description", "brief", "ta", "numbers", "must", "scenarios", "start", "ask", "code", "steps", "choices"];
+/** For these kinds the part is not shown first: musts for the reviewer, steps of the solution. */
+const LATER: Record<string, string[]> = { "system-design": ["must"], "ai-build": ["steps"] };
 const CARD = ["id", "title", "about", "level", "minutes", "group"];
 const CODE = ["solution", "code", "start", "python", "javascript"];
 const isTamil = (key: string) => key === "ta" || key === "tamil" || key.endsWith("Ta");
@@ -40,7 +40,8 @@ const Part = ({ name, value }: { name: string; value: Json }) => <section><h3>{l
 
 /** How the question reads, from what is typed now. Not the app's own round: nothing runs here. */
 export function Preview({ kind, question: q }: { kind: string; question: Question }) {
-  const parts = inOrder(q).filter(([k]) => !CARD.includes(k));
+  // Quick coding has no code of its own when the choices are its lines.
+  const parts = inOrder(q).filter(([k, v]) => !CARD.includes(k) && !(kind === "quick-coding" && v === ""));
   const first = ([k]: [string, Json]) => FIRST.includes(k) && !LATER[kind]?.includes(k);
   const visible = Array.isArray(q.tests) ? q.tests.filter((t) => is(t) && t.hidden !== true) : [];
   return (

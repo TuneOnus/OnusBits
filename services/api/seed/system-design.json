@@ -23,38 +23,44 @@
     ],
     "checks": [
       {
+        "say": "A CDN serves the pages",
+        "ta": "Pages-ஐ CDN கொடுக்கணும்",
         "has": [
           "cdn"
         ],
-        "say": "A CDN serves the pages",
         "why": "The same small files go to everybody, so most visits need never reach you."
       },
       {
+        "say": "Results come from a cache or ready-made files",
+        "ta": "Results cache-ல இருந்தோ, முன்னாடியே செஞ்ச files-ல இருந்தோ வரணும்",
         "has": [
           "cache",
           "blob",
           "answers"
         ],
-        "say": "Results come from a cache or ready-made files",
         "why": "Marks don't change, so each one is worked out only once."
       },
       {
+        "say": "Traffic is spread over several servers",
+        "ta": "Traffic பல servers-க்கு பிரியணும்",
         "has": [
           "lb",
           "gateway"
         ],
-        "say": "Traffic is spread over several servers",
         "why": "One server is one place to fail."
       },
       {
+        "say": "Repeat visitors and bots are held back",
+        "ta": "திரும்பத் திரும்ப வர்றவங்களையும் bots-ஐயும் கட்டுப்படுத்தணும்",
         "has": [
           "limiter",
           "waf"
         ],
-        "say": "Repeat visitors and bots are held back",
         "why": "Refreshing and scraping can be bigger than the real traffic."
       },
       {
+        "say": "Servers can reach the stored results",
+        "ta": "Save பண்ண results-ஐ servers எடுக்க முடியணும்",
         "link": [
           [
             "api",
@@ -72,7 +78,6 @@
             "replica"
           ]
         ],
-        "say": "Servers can reach the stored results",
         "why": "Something has to answer a roll number nobody has asked for yet."
       }
     ],
@@ -118,13 +123,16 @@
     ],
     "checks": [
       {
+        "say": "Photos live in object storage",
+        "ta": "Photos object storage-ல இருக்கணும்",
         "has": [
           "blob"
         ],
-        "say": "Photos live in object storage",
         "why": "Files that size don't belong in a database or on one server's disk."
       },
       {
+        "say": "Phones upload straight to storage",
+        "ta": "Phone நேரா storage-க்கு upload பண்ணணும்",
         "link": [
           [
             "web",
@@ -134,41 +142,44 @@
             "blob"
           ]
         ],
-        "say": "Phones upload straight to storage",
         "why": "With a short-lived permission, your servers never carry the 6 MB."
       },
       {
+        "say": "Resizing waits in a queue",
+        "ta": "Size மாத்துற வேலை queue-ல காத்திருக்கணும்",
         "has": [
           "queue",
           "log",
           "pubsub"
         ],
-        "say": "Resizing waits in a queue",
         "why": "The last evening's rush is spread out instead of failing."
       },
       {
+        "say": "Workers make the sizes",
+        "ta": "Workers தான் வேற வேற sizes-ஐ செய்யணும்",
         "has": [
           "worker",
           "function",
           "transcoder"
         ],
-        "say": "Workers make the sizes",
         "why": "Slow work happens away from the person's request."
       },
       {
+        "say": "Someone or something checks each photo",
+        "ta": "ஒவ்வொரு photo-ஐயும் யாராவது அல்லது ஏதாவது சரிபார்க்கணும்",
         "has": [
           "guard",
           "human",
           "admin"
         ],
-        "say": "Someone or something checks each photo",
         "why": "Nothing is shown before it passes."
       },
       {
+        "say": "A CDN serves the photos",
+        "ta": "Photos-ஐ CDN கொடுக்கணும்",
         "has": [
           "cdn"
         ],
-        "say": "A CDN serves the photos",
         "why": "There are far more views than uploads."
       }
     ],
@@ -213,21 +224,25 @@
     ],
     "checks": [
       {
+        "say": "Something finds what is due",
+        "ta": "எந்த reminder-க்கு நேரம் ஆச்சுன்னு ஏதோ ஒண்ணு கண்டுபிடிக்கணும்",
         "has": [
           "scheduler"
         ],
-        "say": "Something finds what is due",
         "why": "A person isn't there to trigger it; a clock is."
       },
       {
+        "say": "Due reminders go through a queue",
+        "ta": "நேரம் வந்த reminders queue வழியா போகணும்",
         "has": [
           "queue",
           "log"
         ],
-        "say": "Due reminders go through a queue",
         "why": "400,000 at one minute can't be sent by the scheduler itself."
       },
       {
+        "say": "Many workers empty the queue",
+        "ta": "பல workers சேர்ந்து queue-ஐ காலி பண்ணணும்",
         "link": [
           [
             "queue",
@@ -238,37 +253,40 @@
             "function"
           ]
         ],
-        "say": "Many workers empty the queue",
         "why": "You add workers for 8 AM and remove them after."
       },
       {
+        "say": "Push messages",
+        "ta": "Push messages வேணும்",
         "has": [
           "push"
         ],
-        "say": "Push messages",
         "why": "The first, free channel."
       },
       {
+        "say": "SMS as the second channel",
+        "ta": "ரெண்டாவது வழியா SMS வேணும்",
         "has": [
           "sms"
         ],
-        "say": "SMS as the second channel",
         "why": "For people who didn't confirm."
       },
       {
+        "say": "Failed sends have somewhere to go",
+        "ta": "Fail ஆன messages போய் சேர ஒரு இடம் வேணும்",
         "has": [
           "dead",
           "breaker"
         ],
-        "say": "Failed sends have somewhere to go",
         "why": "Otherwise they block the rest or vanish."
       },
       {
+        "say": "Lateness is measured",
+        "ta": "எவ்வளவு தாமதம் ஆகுதுன்னு அளக்கணும்",
         "has": [
           "metrics",
           "alerts"
         ],
-        "say": "Lateness is measured",
         "why": "Nobody complains about a reminder they never got."
       }
     ],
@@ -314,21 +332,25 @@
     ],
     "checks": [
       {
+        "say": "Connections stay open",
+        "ta": "Connection திறந்தே இருக்கணும்",
         "has": [
           "socket"
         ],
-        "say": "Connections stay open",
         "why": "Asking again every second would cost far more and feel slower."
       },
       {
+        "say": "Connection servers can reach each other",
+        "ta": "Connection servers ஒண்ணோட ஒண்ணு பேச முடியணும்",
         "has": [
           "pubsub",
           "log"
         ],
-        "say": "Connection servers can reach each other",
         "why": "Two people in a group are rarely on the same server."
       },
       {
+        "say": "Messages are saved before they are confirmed",
+        "ta": "Message போச்சுன்னு சொல்றதுக்கு முன்னாடி save ஆகணும்",
         "link": [
           [
             "api",
@@ -345,31 +367,33 @@
             "shard"
           ]
         ],
-        "say": "Messages are saved before they are confirmed",
         "why": "That is what makes 'none missing' true."
       },
       {
+        "say": "You know who is online, and where",
+        "ta": "யார் online, எந்த server-லன்னு தெரிஞ்சிருக்கணும்",
         "has": [
           "kv",
           "cache"
         ],
-        "say": "You know who is online, and where",
         "why": "To find the right connection quickly."
       },
       {
+        "say": "People who are offline get a push",
+        "ta": "Offline-ல இருக்கிறவங்களுக்கு push போகணும்",
         "has": [
           "push"
         ],
-        "say": "People who are offline get a push",
         "why": "Most people are offline most of the time."
       },
       {
+        "say": "Messages are split by conversation",
+        "ta": "Messages-ஐ conversation வாரியா பிரிக்கணும்",
         "has": [
           "shard",
           "kv",
           "document"
         ],
-        "say": "Messages are split by conversation",
         "why": "One database can't take 50 million a day for a year."
       }
     ],
@@ -415,47 +439,52 @@
     ],
     "checks": [
       {
+        "say": "Feeds are prepared when someone posts",
+        "ta": "யாராவது post போடும்போதே feeds தயாராகணும்",
         "has": [
           "fanout",
           "worker",
           "stream"
         ],
-        "say": "Feeds are prepared when someone posts",
         "why": "There are a hundred reads for each post, so do the work once."
       },
       {
+        "say": "That work happens in the background",
+        "ta": "அந்த வேலை background-ல நடக்கணும்",
         "has": [
           "queue",
           "log",
           "pubsub"
         ],
-        "say": "That work happens in the background",
         "why": "The person posting shouldn't wait for 200 or 2 million writes."
       },
       {
+        "say": "Ready feeds sit in fast storage",
+        "ta": "தயாரான feeds வேகமான storage-ல இருக்கணும்",
         "has": [
           "cache",
           "kv"
         ],
-        "say": "Ready feeds sit in fast storage",
         "why": "Opening the app is then one quick read."
       },
       {
+        "say": "Posts and follows have a home",
+        "ta": "Posts, follows ரெண்டையும் save பண்ண ஒரு database வேணும்",
         "has": [
           "sql",
           "document",
           "kv",
           "shard"
         ],
-        "say": "Posts and follows have a home",
         "why": "The ready feeds are only copies."
       },
       {
+        "say": "Pictures are served apart",
+        "ta": "படங்களை தனியா கொடுக்கணும்",
         "has": [
           "cdn",
           "blob"
         ],
-        "say": "Pictures are served apart",
         "why": "Otherwise they fill your servers."
       }
     ],
@@ -501,22 +530,26 @@
     ],
     "checks": [
       {
+        "say": "A search index",
+        "ta": "ஒரு search index வேணும்",
         "has": [
           "search"
         ],
-        "say": "A search index",
         "why": "A database can't forgive spelling at this speed."
       },
       {
+        "say": "Something keeps the index up to date",
+        "ta": "Index-ஐ புதுசா வெச்சிருக்க ஏதாவது வேணும்",
         "has": [
           "indexer",
           "worker",
           "stream"
         ],
-        "say": "Something keeps the index up to date",
         "why": "The database stays the truth and the index follows it."
       },
       {
+        "say": "Changes flow through events",
+        "ta": "மாற்றங்கள் events வழியா போகணும்",
         "link": [
           [
             "log",
@@ -529,32 +562,34 @@
             "stream"
           ]
         ],
-        "say": "Changes flow through events",
         "why": "So nothing is lost when the index is down."
       },
       {
+        "say": "Common suggestions are cached",
+        "ta": "அடிக்கடி வர்ற suggestions cache-ல இருக்கணும்",
         "has": [
           "cache",
           "cdn"
         ],
-        "say": "Common suggestions are cached",
         "why": "A few thousand beginnings cover most of the typing."
       },
       {
+        "say": "Products have a home outside the index",
+        "ta": "Products index-க்கு வெளிய ஒரு database-லயும் இருக்கணும்",
         "has": [
           "sql",
           "document"
         ],
-        "say": "Products have a home outside the index",
         "why": "You must be able to rebuild the index."
       },
       {
+        "say": "Searches and clicks are recorded",
+        "ta": "தேடினதையும் click பண்ணதையும் பதிவு பண்ணணும்",
         "has": [
           "metrics",
           "warehouse",
           "logs"
         ],
-        "say": "Searches and clicks are recorded",
         "why": "That is how you learn what people wanted."
       }
     ],
@@ -601,14 +636,17 @@
     ],
     "checks": [
       {
+        "say": "A searchable store of document pieces",
+        "ta": "Document துண்டுகளைத் தேடக்கூடிய ஒரு store வேணும்",
         "has": [
           "vector",
           "search"
         ],
-        "say": "A searchable store of document pieces",
         "why": "This is what finds the right passage."
       },
       {
+        "say": "A job prepares documents ahead of time",
+        "ta": "Documents-ஐ முன்னாடியே தயார் பண்ண ஒரு job வேணும்",
         "link": [
           [
             "embed",
@@ -619,49 +657,53 @@
             "search"
           ]
         ],
-        "say": "A job prepares documents ahead of time",
         "why": "Splitting and embedding is too slow to do during a question."
       },
       {
+        "say": "The original documents are kept",
+        "ta": "Original documents-ஐ வெச்சிருக்கணும்",
         "has": [
           "blob",
           "sql",
           "document"
         ],
-        "say": "The original documents are kept",
         "why": "For source links, and to rebuild with a better model."
       },
       {
+        "say": "A model writes the answer",
+        "ta": "பதிலை ஒரு model எழுதணும்",
         "has": [
           "model",
           "modelgw",
           "gpu"
         ],
-        "say": "A model writes the answer",
         "why": "From the passages found, not from what it remembers."
       },
       {
+        "say": "Handover to a person",
+        "ta": "ஒரு ஆள் கிட்ட மாத்தி விட வழி வேணும்",
         "has": [
           "human",
           "crm"
         ],
-        "say": "Handover to a person",
         "why": "Part of the brief, and the safety net."
       },
       {
+        "say": "Answers are tested before changes go live",
+        "ta": "மாற்றம் live ஆகுறதுக்கு முன்னாடி பதில்களை test பண்ணணும்",
         "has": [
           "evals"
         ],
-        "say": "Answers are tested before changes go live",
         "why": "A new prompt can fix one company and break ten."
       },
       {
+        "say": "Something decides whose documents may be read",
+        "ta": "யாரோட documents-ஐ படிக்கலாம்னு ஏதாவது முடிவு பண்ணணும்",
         "has": [
           "guard",
           "auth",
           "gateway"
         ],
-        "say": "Something decides whose documents may be read",
         "why": "The company must be set by the server, never by the question."
       }
     ],
@@ -708,58 +750,65 @@
     ],
     "checks": [
       {
+        "say": "One gateway in front of the providers",
+        "ta": "Providers-க்கு முன்னாடி ஒரே ஒரு gateway வேணும்",
         "has": [
           "modelgw",
           "gateway"
         ],
-        "say": "One gateway in front of the providers",
         "why": "Rules and keys live in one place."
       },
       {
+        "say": "Limits for each team",
+        "ta": "ஒவ்வொரு team-க்கும் limit வேணும்",
         "has": [
           "limiter"
         ],
-        "say": "Limits for each team",
         "why": "One busy job must not use up everybody's share."
       },
       {
+        "say": "Budgets that stop spending",
+        "ta": "செலவை நிறுத்துற budget வேணும்",
         "has": [
           "budget"
         ],
-        "say": "Budgets that stop spending",
         "why": "A report after the month is too late."
       },
       {
+        "say": "A failing provider is switched off for a while",
+        "ta": "Fail ஆகுற provider-ஐ கொஞ்ச நேரம் நிறுத்தி வைக்கணும்",
         "has": [
           "breaker"
         ],
-        "say": "A failing provider is switched off for a while",
         "why": "Waiting 90 seconds on each call would stop everyone."
       },
       {
+        "say": "Counts are kept in fast shared storage",
+        "ta": "எண்ணிக்கைகள் எல்லாரும் பாக்கிற வேகமான storage-ல இருக்கணும்",
         "has": [
           "cache",
           "kv",
           "answers"
         ],
-        "say": "Counts are kept in fast shared storage",
         "why": "All copies of the gateway must agree, within 30 ms."
       },
       {
+        "say": "Usage is recorded away from the call",
+        "ta": "Usage-ஐ call-க்கு வெளிய தனியா பதிவு பண்ணணும்",
         "has": [
           "log",
           "queue",
           "warehouse",
           "logs"
         ],
-        "say": "Usage is recorded away from the call",
         "why": "So billing never slows an answer."
       },
       {
+        "say": "Provider keys sit in one safe place",
+        "ta": "Provider keys ஒரே பாதுகாப்பான இடத்துல இருக்கணும்",
         "has": [
           "secrets"
         ],
-        "say": "Provider keys sit in one safe place",
         "why": "Forty copies of a key will leak."
       }
     ],
@@ -806,14 +855,17 @@
     ],
     "checks": [
       {
+        "say": "Tasks wait in a queue",
+        "ta": "Tasks queue-ல காத்திருக்கணும்",
         "has": [
           "queue",
           "log"
         ],
-        "say": "Tasks wait in a queue",
         "why": "A six-hour task can't live inside a web request."
       },
       {
+        "say": "Every step is saved",
+        "ta": "ஒவ்வொரு step-ம் save ஆகணும்",
         "link": [
           [
             "agent",
@@ -826,47 +878,51 @@
             "shard"
           ]
         ],
-        "say": "Every step is saved",
         "why": "So another worker can carry on after a crash."
       },
       {
+        "say": "Tools run behind their own service",
+        "ta": "Tools தனி service-க்கு பின்னாடி ஓடணும்",
         "has": [
           "tools"
         ],
-        "say": "Tools run behind their own service",
         "why": "Rights and limits are checked there, not in the prompt."
       },
       {
+        "say": "A person can watch and approve",
+        "ta": "ஒரு ஆள் பாத்து approve பண்ண முடியணும்",
         "has": [
           "human",
           "web",
           "mobile"
         ],
-        "say": "A person can watch and approve",
         "why": "Sending and spending wait for a yes."
       },
       {
+        "say": "A limit on money and steps",
+        "ta": "பணத்துக்கும் steps-க்கும் ஒரு limit வேணும்",
         "has": [
           "budget",
           "limiter"
         ],
-        "say": "A limit on money and steps",
         "why": "An agent that goes round in circles must stop by itself."
       },
       {
+        "say": "Text from outside is checked",
+        "ta": "வெளிய இருந்து வர்ற text-ஐ சரிபார்க்கணும்",
         "has": [
           "guard"
         ],
-        "say": "Text from outside is checked",
         "why": "Pages and mails can carry instructions."
       },
       {
+        "say": "Every step can be replayed",
+        "ta": "ஒவ்வொரு step-ஐயும் திரும்ப ஓட்டிப் பாக்க முடியணும்",
         "has": [
           "traces",
           "logs",
           "audit"
         ],
-        "say": "Every step can be replayed",
         "why": "For support, for trust and for finding mistakes."
       }
     ],
@@ -913,59 +969,66 @@
     ],
     "checks": [
       {
+        "say": "An index of where riders are",
+        "ta": "Riders எங்க இருக்காங்கன்னு ஒரு index வேணும்",
         "has": [
           "geo"
         ],
-        "say": "An index of where riders are",
         "why": "Measuring the distance to 80,000 riders for each order is too slow."
       },
       {
+        "say": "Positions flow through a stream",
+        "ta": "Rider இடங்கள் ஒரு stream வழியா போகணும்",
         "has": [
           "log",
           "stream",
           "queue"
         ],
-        "say": "Positions flow through a stream",
         "why": "20,000 a second, needed by several readers."
       },
       {
+        "say": "Customers get pushed updates",
+        "ta": "Customers-க்கு updates தானா போகணும்",
         "has": [
           "socket",
           "pubsub"
         ],
-        "say": "Customers get pushed updates",
         "why": "Asking every second would be mostly wasted."
       },
       {
+        "say": "One rider can be given only once",
+        "ta": "ஒரு rider-ஐ ஒரு தடவை தான் கொடுக்க முடியணும்",
         "has": [
           "lock",
           "sql"
         ],
-        "say": "One rider can be given only once",
         "why": "Something must decide a tie."
       },
       {
+        "say": "Old positions go to cheap storage",
+        "ta": "பழைய இடங்கள் விலை குறைஞ்ச storage-க்கு போகணும்",
         "has": [
           "timeseries",
           "blob",
           "warehouse"
         ],
-        "say": "Old positions go to cheap storage",
         "why": "The live map needs only the last one."
       },
       {
+        "say": "Travel time comes from a maps service",
+        "ta": "போற நேரம் ஒரு maps service-ல இருந்து வரணும்",
         "has": [
           "maps"
         ],
-        "say": "Travel time comes from a maps service",
         "why": "The nearest rider may be across a river."
       },
       {
+        "say": "The load is split by city",
+        "ta": "Load-ஐ ஊர் வாரியா பிரிக்கணும்",
         "has": [
           "shard",
           "region"
         ],
-        "say": "The load is split by city",
         "why": "Chennai's dinner shouldn't slow down Madurai's."
       }
     ],
@@ -1012,33 +1075,38 @@
     ],
     "checks": [
       {
+        "say": "A waiting room in front",
+        "ta": "முன்னாடி ஒரு waiting room வேணும்",
         "has": [
           "queue",
           "limiter",
           "waf"
         ],
-        "say": "A waiting room in front",
         "why": "Letting everybody in at once helps nobody."
       },
       {
+        "say": "One place decides who holds a seat",
+        "ta": "Seat யாருக்குன்னு ஒரே இடம் தான் முடிவு பண்ணணும்",
         "has": [
           "sql",
           "lock",
           "kv"
         ],
-        "say": "One place decides who holds a seat",
         "why": "Copies that disagree would sell it twice."
       },
       {
+        "say": "The seat plan is read from a copy",
+        "ta": "Seat plan-ஐ ஒரு copy-ல இருந்து படிக்கணும்",
         "has": [
           "cache",
           "cdn",
           "replica"
         ],
-        "say": "The seat plan is read from a copy",
         "why": "Looking happens far more than booking."
       },
       {
+        "say": "Payment is connected",
+        "ta": "Payment இணைஞ்சிருக்கணும்",
         "link": [
           [
             "api",
@@ -1051,24 +1119,25 @@
             "payment"
           ]
         ],
-        "say": "Payment is connected",
         "why": "The provider tells you later, and sometimes twice."
       },
       {
+        "say": "Holds run out by themselves",
+        "ta": "பிடிச்சு வெச்ச seat நேரம் முடிஞ்சா தானா விடுபடணும்",
         "has": [
           "scheduler",
           "worker"
         ],
-        "say": "Holds run out by themselves",
         "why": "People close the page without saying so."
       },
       {
+        "say": "Every booking step is recorded",
+        "ta": "Booking-ன் ஒவ்வொரு step-ம் பதிவாகணும்",
         "has": [
           "ledger",
           "audit",
           "log"
         ],
-        "say": "Every booking step is recorded",
         "why": "For refunds and arguments."
       }
     ],
@@ -1115,62 +1184,69 @@
     ],
     "checks": [
       {
+        "say": "A ledger that is only added to",
+        "ta": "சேர்க்க மட்டும் முடியுற ஒரு ledger வேணும்",
         "has": [
           "ledger"
         ],
-        "say": "A ledger that is only added to",
         "why": "A balance is the sum of its history, and can be proved."
       },
       {
+        "say": "A database with transactions",
+        "ta": "Transactions இருக்கிற database வேணும்",
         "has": [
           "sql",
           "shard"
         ],
-        "say": "A database with transactions",
         "why": "Both sides of a transfer must happen together."
       },
       {
+        "say": "Repeated requests are recognised",
+        "ta": "திரும்ப வர்ற அதே request-ஐ அடையாளம் கண்டுபிடிக்கணும்",
         "has": [
           "kv",
           "cache",
           "sql"
         ],
-        "say": "Repeated requests are recognised",
         "why": "Each transfer has its own key from the phone."
       },
       {
+        "say": "Messages and history follow by events",
+        "ta": "Messages, history ரெண்டும் events மூலமா பின்னாடி வரணும்",
         "has": [
           "queue",
           "log"
         ],
-        "say": "Messages and history follow by events",
         "why": "They must not slow down or break the transfer."
       },
       {
+        "say": "A job checks that everything adds up",
+        "ta": "எல்லா கணக்கும் சரியா வருதான்னு ஒரு job பாக்கணும்",
         "has": [
           "audit",
           "warehouse",
           "scheduler"
         ],
-        "say": "A job checks that everything adds up",
         "why": "Find the error before a customer does."
       },
       {
+        "say": "Odd behaviour is held back",
+        "ta": "சந்தேகமான நடவடிக்கையை நிறுத்தி வைக்கணும்",
         "has": [
           "limiter",
           "guard",
           "auth"
         ],
-        "say": "Odd behaviour is held back",
         "why": "A stolen phone should not empty a wallet."
       },
       {
+        "say": "A copy somewhere else",
+        "ta": "வேற இடத்துல ஒரு copy வேணும்",
         "has": [
           "backup",
           "region",
           "replica"
         ],
-        "say": "A copy somewhere else",
         "why": "Losing the ledger is the one thing you can't repair."
       }
     ],
@@ -1217,49 +1293,55 @@
     ],
     "checks": [
       {
+        "say": "Videos live in object storage",
+        "ta": "Videos object storage-ல இருக்கணும்",
         "has": [
           "blob"
         ],
-        "say": "Videos live in object storage",
         "why": "Originals and converted pieces."
       },
       {
+        "say": "Videos are converted to several qualities",
+        "ta": "Videos-ஐ பல quality-க்கு மாத்தணும்",
         "has": [
           "transcoder"
         ],
-        "say": "Videos are converted to several qualities",
         "why": "The player picks what the network can carry."
       },
       {
+        "say": "Converting waits in a queue",
+        "ta": "மாத்துற வேலை queue-ல காத்திருக்கணும்",
         "has": [
           "queue",
           "log"
         ],
-        "say": "Converting waits in a queue",
         "why": "It is slow, and uploads come in bursts."
       },
       {
+        "say": "A CDN delivers the pieces",
+        "ta": "Video துண்டுகளை CDN கொடுக்கணும்",
         "has": [
           "cdn"
         ],
-        "say": "A CDN delivers the pieces",
         "why": "90,000 streams from your own servers would be slow and costly."
       },
       {
+        "say": "Links are signed for one person",
+        "ta": "Link ஒருத்தருக்கு மட்டும் sign ஆகி இருக்கணும்",
         "has": [
           "auth"
         ],
-        "say": "Links are signed for one person",
         "why": "And stop working after a while."
       },
       {
+        "say": "The stopping place is saved",
+        "ta": "நிறுத்தின இடம் save ஆகணும்",
         "has": [
           "kv",
           "cache",
           "document",
           "sql"
         ],
-        "say": "The stopping place is saved",
         "why": "So they can go on, on any device."
       }
     ],

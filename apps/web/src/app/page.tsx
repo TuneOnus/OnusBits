@@ -1,22 +1,26 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
 import { AccessNotice } from "@/features/access";
+import { Linked } from "@/features/home";
+import { getHome } from "@/features/home/server";
 import { hasBackend } from "@/shared/server/backend";
 import { available, getTopics } from "@/features/questions/server";
 import { Home } from "./Home";
 import { Header } from "@/shared/Header";
 import { LearningPaths } from "./LearningPaths";
+import { rounds } from "./rounds";
 import s from "./landing.module.css";
 
-export const metadata = {
-  title: "Learn tech in English and Tamil",
-  description: "Practise programming, AI and system design with hands-on exercises. Prepare for interviews in English and Tamil.",
-};
+export async function generateMetadata() {
+  return (await getHome()).search;
+}
 
 const arrow = <span aria-hidden="true">→</span>;
 
 export default async function Page() {
-  const topics = await available(getTopics());
+  const [topics, { hero, paths, challenge, career, faq }] = await Promise.all([available(getTopics()), getHome()]);
+  const task = topics?.[challenge.kind]?.find((t) => t.id === challenge.id);
+  const challengeOpen = !topics || Boolean(task); // a question that was hidden takes its section along
   return (
     <div className={s.site}>
       <Header current="home" />
@@ -24,12 +28,12 @@ export default async function Page() {
         <div className={s.hero}>
           <div className={s.wrap}>
             <div>
-              <p className={s.label}><i /> ENGLISH &amp; TAMIL</p>
-              <h1>Learn tech.<br/><em>Build real skills.</em></h1>
-              <p className={s.copy}>Write code, explore AI and design systems with hands-on exercises. Practise at your own pace in English or Tamil.</p>
+              <p className={s.label}><i /> {hero.label}</p>
+              <h1>{hero.title}<br/><em>{hero.accent}</em></h1>
+              <p className={s.copy}>{hero.text}</p>
               <div className={s.actions}>
-                <a href="#paths">Explore learning paths {arrow}</a>
-                <Link href="/interview">Mock interview</Link>
+                <a href="#paths">{hero.paths} {arrow}</a>
+                <Link href="/interview">{hero.interview}</Link>
               </div>
             </div>
             <div className={s.art} aria-hidden="true" />
@@ -39,27 +43,27 @@ export default async function Page() {
           <div className={s.progress}><Home topics={topics ?? {}} welcome={null} /></div>
           <section id="paths" className={s.paths}>
             <div className={s.heading}>
-              <h2>Learning paths</h2>
+              <h2>{paths.title}</h2>
               <Link href="/practice">View all practice {arrow}</Link>
             </div>
-            <LearningPaths />
+            <LearningPaths items={paths.items} />
           </section>
         </div>
-        <section className={s.challenge} id="challenge">
+        {challengeOpen && <section className={s.challenge} id="challenge">
           <div className={s.wrap}>
             <div>
-              <p className={s.label}><i /> FEATURED CHALLENGE</p>
-              <h2>Exam results day</h2>
-              <p>At 10 AM, 900,000 students can check their marks. How would you design a site that handles five million page views in the first hour?</p>
-              <p className={s.meta}>System design · Easy · 35 min</p>
-              <Link href="/practice/system-design/result-day">Open the design board {arrow}</Link>
+              <p className={s.label}><i /> {challenge.label}</p>
+              <h2>{challenge.title}</h2>
+              <p>{challenge.text}</p>
+              {task && <p className={s.meta}>{rounds[challenge.kind].name} · {task.level} · {task.minutes} min</p>}
+              <Link href={`/practice/${challenge.kind}/${challenge.id}`}>{challenge.button} {arrow}</Link>
             </div>
             <div className={s.diagram} aria-hidden="true" />
           </div>
-        </section>
+        </section>}
         <div className={s.wrap}>
           <section className={s.career} id="career">
-            <h2>Career toolkit</h2>
+            <h2>{career.title}</h2>
             <div className={s.tools}>
               <Link href="/resume">
                 <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -68,37 +72,32 @@ export default async function Page() {
                   <circle cx="26" cy="18" r="5" fill="#ff895d"/>
                   <path d="M17 29q9-12 18 0" fill="#ff895d"/>
                 </svg>
-                <h3>Build your résumé</h3>
-                <p>Import a PDF or Word file and tailor your experience to a job description.</p>
-                <strong>Open resume builder {arrow}</strong>
+                <h3>{career.resume.title}</h3>
+                <p>{career.resume.text}</p>
+                <strong>{career.resume.button} {arrow}</strong>
               </Link>
               <Link href="/interview">
                 <svg viewBox="0 0 64 64" aria-hidden="true">
                   <rect x="18" y="4" width="28" height="37" rx="14" fill="#fffefa"/>
                   <path d="M10 28a22 22 0 0 0 44 0M32 50v10M21 60h22M18 18h8m-8 8h8m12-8h8m-8 8h8"/>
                 </svg>
-                <h3>Try a mock interview</h3>
-                <p>Choose a topic, explain your thinking aloud and review your score after the round.</p>
-                <strong>Choose an interview {arrow}</strong>
+                <h3>{career.interview.title}</h3>
+                <p>{career.interview.text}</p>
+                <strong>{career.interview.button} {arrow}</strong>
               </Link>
             </div>
             <AccessNotice />
           </section>
           <section className={s.faq} id="help">
-            <h2>Common questions</h2>
+            <h2>{faq.title}</h2>
             <div>
-              <details>
-                <summary>Where should I start?</summary>
-                <p>Try an easy <Link href="/practice/coding">programming exercise</Link> to practise writing code. If you prefer explaining a concept, choose a <Link href="/practice/tech-talk">tech talk</Link>.</p>
-              </details>
-              <details>
-                <summary>Can I practise in Tamil?</summary>
-                <p>Yes. Choose Tamil for coaching when you set up a round. You can also practise in English.</p>
-              </details>
-              <details>
-                <summary>Do I need a microphone?</summary>
-                <p>You can work through coding and design exercises without speaking. For voice input, use Chrome and allow microphone access. Chrome uses Google to turn speech into text.</p>
-              </details>
+              {faq.items.map(({ ask, answer }) => (
+                <details key={ask}>
+                  <summary>{ask}</summary>
+                  <p><Linked text={answer} /></p>
+                </details>
+              ))}
+              {/* Not in the admin: it must say what the app really does with the data. */}
               <details>
                 <summary>Where is my progress saved?</summary>
                 <p>{hasBackend()
@@ -113,9 +112,9 @@ export default async function Page() {
         <div className={s.wrap}>
           <a className={s.logo} href="#top"><b aria-hidden="true">&lt;/&gt;</b>{brand.name}</a>
           <nav aria-label="Footer">
-            <a href="#paths">Learning paths</a>
-            <a href="#challenge">Challenge</a>
-            <a href="#career">Career toolkit</a>
+            <a href="#paths">{paths.title}</a>
+            {challengeOpen && <a href="#challenge">Challenge</a>}
+            <a href="#career">{career.title}</a>
             <a href="#help">FAQ</a>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>

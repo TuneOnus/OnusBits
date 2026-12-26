@@ -4,7 +4,6 @@ import { Pick, RoomFrame, useInterview } from "@/features/interviewer";
 import { Editor, type EditorLang, languageNames } from "@/shared/Editor";
 import type { RoomProps } from "@/shared/types";
 import { Shape } from "./Details";
-import { hintsTa } from "./hintsTa";
 import { POINTS_PER_HINT } from "./rules";
 import type { ClassTopic, ClassWork } from "./types";
 
@@ -22,7 +21,7 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<ClassWo
   });
 
   const { coach } = iv.choices;
-  const inTamil = (hint: string): string | undefined => (coach === "ta" ? hintsTa[hint] : undefined);
+  const inTamil = (i: number) => (coach === "ta" ? t.hintsTa?.[i] : undefined);
 
   const openPart2 = () => {
     if (!code.current.trim()) return alert("Write your first version, then open part 2.");
@@ -48,7 +47,7 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<ClassWo
       )}
       {iv.live && (
         <>
-          {hints > 0 && <ol className="hints">{t.hints.slice(0, hints).map((h) => <li key={h} lang={inTamil(h) && "ta"}>{inTamil(h) ?? h}</li>)}</ol>}
+          {hints > 0 && <ol className="hints">{t.hints.slice(0, hints).map((h, i) => <li key={h} lang={inTamil(i) && "ta"}>{inTamil(i) ?? h}</li>)}</ol>}
           {hints < t.hints.length && <button className="quiet" onClick={() => setHints(hints + 1)}>Show a hint (−{POINTS_PER_HINT} points)</button>}
           {mode === "practice" && iv.stage === "change" && (
             <button className="quiet" aria-pressed={showShape} onClick={() => setShowShape(!showShape)}>See one good shape</button>

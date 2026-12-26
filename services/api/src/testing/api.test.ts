@@ -19,6 +19,7 @@ let server: Server;
 let core: Server;
 let visitor = 0;
 const seeds = path.join(__dirname, '..', '..', 'seed');
+const kinds = readdirSync(seeds).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json'));
 const starter = (kind: string) => JSON.parse(readFileSync(path.join(seeds, `${kind}.json`), 'utf8')) as Record<string, unknown>[];
 
 before(async () => {
@@ -70,8 +71,7 @@ test('health and readiness, and readiness fails without the tables', async () =>
 
 test('every starter question comes back from the database exactly as it was written, in order', async () => {
   const { questions } = (await call('/questions')).body;
-  for (const file of readdirSync(seeds)) {
-    const kind = path.basename(file, '.json');
+  for (const kind of kinds) {
     const list = starter(kind);
     assert.deepEqual(questions.filter((q: any) => q.kind === kind).map((q: any) => q.id), list.map((q) => q.id));
     for (const q of list) assert.deepEqual((await call(`/questions/${kind}/${q.id}`)).body, q);
@@ -95,6 +95,35 @@ test('running the migrations and the seed again keeps edits', async () => {
   const q = (await call('/questions/coding/context-window')).body;
   assert.equal(q.title, 'Edited');
   assert.equal((await call('/questions/coding/refund-pair')).status, 404);
+});
+
+test('the whole list for phones: published only, without tests and solutions, and quick coding keeps its answers', async () => {
+  const { status, body } = await call('/questions/all');
+  const listed = (await call('/questions')).body.questions.filter((q: any) => q.kind !== 'resume');
+  assert.deepEqual([status, body.questions.map((q: any) => `${q.kind}/${q.id}`)], [200, listed.map((q: any) => `${q.kind}/${q.id}`)]);
+  assert.ok(!body.questions.some((q: any) => q.id === 'refund-pair'));
+  const { tests, solution, ...coding } = starter('coding').find((q) => q.id === 'merge-chunks')!;
+  assert.ok(tests && solution);
+  assert.deepEqual(body.questions.find((q: any) => q.id === 'merge-chunks'), { ...coding, kind: 'coding' });
+  assert.deepEqual(body.questions.filter((q: any) => q.kind === 'quick-coding'), starter('quick-coding').map((q) => ({ ...q, kind: 'quick-coding' })));
+});
+
+test('setting up again adds the Tamil of a hint that has none, and leaves edited hints alone', async () => {
+  const q = async (kind: string, id: string) => (await call(`/questions/${kind}/${id}`)).body;
+  const [a, b] = starter('low-level-design') as any[];
+  const [c] = starter('system-design') as any[];
+  await db.exec(`UPDATE questions SET body = body - 'hintsTa' WHERE kind = 'low-level-design';
+    UPDATE questions SET body = jsonb_set(body, '{hints,0}', '"My own hint"') WHERE kind = 'low-level-design' AND slug = '${b.id}';
+    UPDATE questions SET body = jsonb_set(body #- '{checks,0,ta}' #- '{checks,1,ta}', '{checks,1,say}', '"My own check"') WHERE slug = '${c.id}'`);
+  await seedDb();
+  assert.deepEqual(await q('low-level-design', a.id), a);
+  assert.deepEqual([(await q('low-level-design', b.id)).hints[0], (await q('low-level-design', b.id)).hintsTa], ['My own hint', undefined]);
+  const checks = (await q('system-design', c.id)).checks;
+  assert.deepEqual([checks[0], checks[1].say, checks[1].ta, checks.slice(2)], [c.checks[0], 'My own check', undefined, c.checks.slice(2)]);
+  const versions = () => db.query('SELECT kind, slug, version FROM questions ORDER BY 1, 2').then((r) => r.rows);
+  const before = await versions();
+  await seedDb();
+  assert.deepEqual(await versions(), before);
 });
 
 test('setting up works only on the database of its own environment', async () => {
@@ -233,7 +262,7 @@ test('admin: only TuneOnus staff with OnusBits access get in, and only from the 
 });
 
 test('admin: every starter question has the shape that is asked for', () => {
-  for (const file of readdirSync(seeds)) for (const q of starter(path.basename(file, '.json'))) assert.deepEqual(check(path.basename(file, '.json'), q), { question: q });
+  for (const kind of kinds) for (const q of starter(kind)) assert.deepEqual(check(kind, q), { question: q });
 });
 
 test('admin: a new question is a draft at the end; publish, edit and hide it', async () => {
@@ -285,6 +314,16 @@ test('admin: mistakes that would break a round are caught', () => {
   assert.match(wrong('code-review', { bugs: [{ lines: [400, 401], severity: 'must', say: 'a', ta: 'b' }] }), /not in the code/);
   assert.match(wrong('behavioral', { count: 8, pool: (starter('behavioral')[0] as any).pool.slice(0, 1) }), /fewer questions/);
   assert.match(wrong('ai-build', { id: 'other' }), /agent-/);
+  assert.match(wrong('low-level-design', { hintsTa: ['a'] }), /hintsTa/);
+  assert.equal(wrong('low-level-design', { hintsTa: undefined }), 'accepted');
+  const quick = (id: string, change: object) => check('quick-coding', { ...starter('quick-coding').find((q) => q.id === id)!, ...change }).problems?.join(' ') ?? 'accepted';
+  assert.match(quick('slice', { solution: [4] }), /counted from 0/);
+  assert.match(quick('slice', { solution: [1, 2] }), /One choice/);
+  assert.match(quick('slice', { choices: ['a', 'b', 'c', 'd', 'e'] }), /At most 4/);
+  assert.match(quick('slice', { steps: ['a', 'b'] }), /Only a dry run/);
+  assert.match(quick('range', { code: 'print(1)' }), /___/);
+  assert.match(quick('square', { solution: [0, 1] }), /every line/);
+  assert.match(quick('evens', { steps: undefined }), /needs its steps/);
 });
 
 const line = (id: string, more: object = {}) => ({
@@ -404,4 +443,31 @@ test('AI limits: the app\'s own number until the admin sets one, for the day and
   await db.exec("UPDATE ai_use SET day = day - 9");
   assert.deepEqual(await use(), { allowed: true });
   assert.equal((await db.query('SELECT 1 FROM ai_use')).rows.length, 2);
+});
+
+test('home page: its words come from the database, and staff change them with the same rules as questions', async () => {
+  const first = JSON.parse(readFileSync(path.join(seeds, 'pages', 'home.json'), 'utf8'));
+  const save = (version: number, body: unknown, o: object = boss) => call('/admin/pages/home', { version, body }, { ...o, method: 'PUT' });
+  assert.deepEqual((await call('/pages/home')).body, first);
+  assert.equal((await call('/pages/other')).status, 404);
+  assert.deepEqual([(await call('/admin/pages/home')).status, (await save(1, first, { session: 'other' })).status], [401, 403]);
+  const read = (await call('/admin/pages/home', undefined, boss)).body;
+  assert.deepEqual([read.body, read.version], [first, 1]);
+
+  const next = { ...first, hero: { ...first.hero, title: 'Learn more.' }, faq: { ...first.faq, items: [{ ask: 'வணக்கம்?', answer: 'See [coding](/practice/coding).' }] } };
+  assert.equal((await save(1, next)).body.version, 2);
+  assert.deepEqual((await call('/pages/home')).body, next);
+  const late = await save(1, first);
+  assert.deepEqual([late.status, late.body.version], [409, 2]);
+  const problems = async (change: object) => { const r = await save(2, { ...next, ...change }); return `${r.status} ${r.body.problems}`; };
+  assert.match(await problems({ hero: { ...next.hero, title: ' ' } }), /^400 hero\.title/);
+  assert.match(await problems({ extra: 1 }), /^400 .*extra/);
+  assert.match(await problems({ paths: { ...next.paths, items: [next.paths.items[0], next.paths.items[0]] } }), /^400 .*same kind/);
+  for (const to of ['https://evil.example', '//evil.example', 'javascript:alert(1)', 'practice'])
+    assert.match(await problems({ faq: { title: 'x', items: [{ ask: 'a', answer: `[b](${to})` }] } }), /^400 faq\.items\.0\.answer/);
+  // A challenge that nobody could open is refused: this one is hidden.
+  assert.match(await problems({ challenge: { ...next.challenge, kind: 'coding', id: 'refund-pair' } }), /^400 challenge\.id/);
+  await migrateDb();
+  await seedDb();
+  assert.deepEqual((await call('/pages/home')).body, next);
 });
