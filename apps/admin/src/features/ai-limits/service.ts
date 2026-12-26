@@ -1,7 +1,14 @@
 import { api } from "@/shared/api";
 
 /** null: the app's own daily setting (`appCallsPerDay`, unknown until the first AI call), or no limit for one person. */
-export type Limits = { callsPerDay: number | null; callsPerPerson: number | null; appCallsPerDay: number | null; usedToday: number; version: number };
+export type Limits = { callsPerDay: number | null; callsPerPerson: number | null; appCallsPerDay: number | null; usedToday: number; version: number;
+  /** Days that had a call, today last, for a week. */
+  days: { day: string; calls: number }[];
+  /** Who used it most today, at most 20. */
+  people: { id: string | number; username: string; calls: number }[];
+  /** People without an account today: only how many addresses, and their calls together. */
+  guests: { addresses: number; calls: number };
+};
 export type Change = Pick<Limits, "callsPerDay" | "callsPerPerson">;
 
 export const readLimits = () => api<Limits>("/ai-limits");

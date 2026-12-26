@@ -109,6 +109,7 @@ accounts.post('/delete', perAddress, step(z.object({ password }), async (input, 
   const me = await person(req);
   if (!me) return refuse(res, 401, SIGN_IN);
   if (!(await matches(input.password, me.password_hash))) return refuse(res, 403, 'That password is not right.');
-  await sql`DELETE FROM users WHERE id = ${me.id} AND password_hash = ${me.password_hash}`;
+  await sql`WITH gone AS (DELETE FROM users WHERE id = ${me.id} AND password_hash = ${me.password_hash} RETURNING id)
+    DELETE FROM ai_use WHERE who IN (SELECT 'user:' || id FROM gone)`;
   return res.json({ ok: true });
 }));

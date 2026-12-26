@@ -9,11 +9,14 @@ export async function seedDb() {
   const dir = path.join(__dirname, '..', '..', 'seed');
   for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     const kind = path.basename(file, '.json');
-    const added = await sql`INSERT INTO questions (kind, slug, title, about, level, minutes, grouping, position, status, body)
-      SELECT ${kind}, q->>'id', q->>'title', q->>'about', q->>'level', (q->>'minutes')::int, q->>'group', n, 'published',
+    const added = await sql`INSERT INTO questions (kind, slug, title, about, level, minutes, grouping, position, status, released, body)
+      SELECT ${kind}, q->>'id', q->>'title', q->>'about', q->>'level', (q->>'minutes')::int, q->>'group', n, 'published', true,
         q - '{id,title,about,level,minutes,group}'::text[]
       FROM jsonb_array_elements(${readFileSync(path.join(dir, file), 'utf8')}::jsonb) WITH ORDINALITY AS t(q, n)
       ON CONFLICT DO NOTHING RETURNING slug`;
+    // The starters were in the app before this was noted: they can be hidden, never deleted.
+    await sql`UPDATE questions SET released = true WHERE kind = ${kind} AND NOT released
+      AND slug IN (SELECT q->>'id' FROM jsonb_array_elements(${readFileSync(path.join(dir, file), 'utf8')}::jsonb) q)`;
     console.log(`${kind}: ${added.length} added`);
   }
   await addTamil(readFileSync(path.join(dir, 'low-level-design.json'), 'utf8'), readFileSync(path.join(dir, 'system-design.json'), 'utf8'));

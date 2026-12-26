@@ -94,6 +94,13 @@ async function signedIn<T>(server: "core" | "api", path: string, method = "GET",
 export const core = <T>(path: string) => signedIn<T>("core", path);
 export const api = <T>(path: string, method?: string, body?: unknown) => signedIn<T>("api", `/admin${path}`, method, body);
 
+/** Whether the OnusBits server has all it needs, as its own host asks. False until the database is set up for this version. */
+export async function serverReady(): Promise<boolean> {
+  const res = await fetch(new URL("/ready", currentTarget()!.api), { cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(90_000) })
+    .catch(() => { throw new ApiError("The OnusBits server did not answer. It can take a minute to wake up.", 0); });
+  return res.ok;
+}
+
 export async function signIn(email: string, password: string, code: string): Promise<Staff> {
   const s = await send<Session>("core", "/auth/login", "POST", { email, password, code: code || undefined });
   token = s.accessToken;

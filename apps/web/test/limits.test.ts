@@ -56,13 +56,16 @@ test("the admin's limits win over the app's own, and each is said plainly", asyn
   expect(await talk()).toEqual({ from: "script", note: expect.stringContaining("Your AI limit for today is used up") });
 });
 
-test("when the API fails, is old or isn't set, the app's own limit holds", async () => {
-  for (const setUp of [() => { reply = [500, {}]; }, () => { reply = [404, { error: "Not found." }]; }, () => vi.stubEnv("API_URL", "http://127.0.0.1:1"), () => vi.stubEnv("API_URL", "")]) {
-    vi.resetModules();
+test("when the admin's limits can't be read, no AI call is made and the round goes on with the script", async () => {
+  for (const setUp of [() => { reply = [500, {}]; }, () => { reply = [404, { error: "Not found." }]; }, () => vi.stubEnv("API_URL", "http://127.0.0.1:1")]) {
     setUp();
-    expect([await talk(), await talk()]).toEqual([{ from: "ai" }, { from: "ai" }]);
-    expect(await talk()).toMatchObject({ from: "script" });
+    expect(await talk()).toEqual({ from: "script", note: expect.stringContaining("can't be checked just now") });
   }
+});
+test("an app without the API keeps its own daily limit", async () => {
+  vi.stubEnv("API_URL", "");
+  expect([await talk(), await talk()]).toEqual([{ from: "ai" }, { from: "ai" }]);
+  expect(await talk()).toEqual({ from: "script", note: expect.stringContaining("Today's AI limit is used up") });
 });
 
 test("the visitor's address: on Cloudflare, only the header it sets itself counts", () => {
@@ -74,5 +77,16 @@ test("the visitor's address: on Cloudflare, only the header it sets itself count
     expect(addressOf(req)).toBe("203.0.113.7");
   } finally {
     vi.unstubAllGlobals();
+  }
+});
+
+test("AI_CALLS_PER_DAY=0 turns the AI off, and an empty one means the default", async () => {
+  vi.stubEnv("API_URL", "");
+  vi.stubEnv("AI_CALLS_PER_DAY", "0");
+  expect(await talk()).toMatchObject({ from: "script" });
+  for (const [given, limit] of [["", 450], ["many", 450], [" 7 ", 7]] as const) {
+    vi.resetModules();
+    vi.stubEnv("AI_CALLS_PER_DAY", given);
+    expect((await import("@/config/ai")).ai.callsPerDay).toBe(limit);
   }
 });

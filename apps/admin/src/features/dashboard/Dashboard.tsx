@@ -27,7 +27,7 @@ export function Dashboard() {
         { name: "Published questions", value: count(rows, "published"), hint: rows && `of ${rows.length}` },
         { name: "Drafts", value: count(rows, "draft") },
         { name: "Hidden", value: count(rows, "hidden") },
-        { name: "Accounts", value: users.data?.total },
+        { name: "Accounts", value: users.data?.total, hint: users.data && `${users.data.blocked} blocked` },
         { name: "AI calls today", value: ai.data?.usedToday, hint: ai.data && (aiOff(ai.data) ? "The AI is off" : most === null ? "Daily limit not known yet" : `of ${most}`) },
       ]} />
       {rows && (

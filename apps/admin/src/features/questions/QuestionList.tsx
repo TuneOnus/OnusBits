@@ -9,7 +9,7 @@ import { listQuestions } from "./service";
 import { StatusBadge, StatusButtons } from "./StatusButtons";
 
 const PAGE = 50;
-const MESSAGES: Record<string, string> = { added: "Added as a draft. Publish it when it is ready.", imported: "Added as drafts. Publish each one when it is ready." };
+const MESSAGES: Record<string, string> = { deleted: "The draft is deleted.", added: "Added as a draft. Publish it when it is ready.", imported: "Added as drafts. Publish each one when it is ready." };
 
 /** Every question of every status. The filters are in the address, so a filtered list can be linked to. */
 export function QuestionList() {

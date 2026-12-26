@@ -87,7 +87,7 @@ export function ReportView({ id, rounds, topics }: { id: string; rounds: Record<
               </p>
             )}
             {error && <p role="alert" className="bad">{error} <button className="link" onClick={() => review(report)}>Try again</button></p>}
-            <p className="muted">{Math.max(1, Math.round(report.seconds / 60))} minutes, try {tries.length}{report.company && `, preparing for ${report.company}`}</p>
+            <p className="muted">{Math.max(1, Math.round(report.seconds / 60))} minutes, try {Math.max(1, tries.length)}{report.company && `, preparing for ${report.company}`}</p>
             {!!minus?.points && <p className="muted">{minus.why}: −{minus.points} points</p>}
           </div>
           <dl className="parts">

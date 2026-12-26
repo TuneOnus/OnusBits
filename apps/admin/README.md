@@ -10,12 +10,14 @@ The OnusBits section in Central Admin (TuneOnus-Platform) stays as it is, and is
 
 ## Folders
 
-- `src/features/<name>`: `session`, `dashboard`, `questions`, `home-page`, `users`, `ai-limits`, `payments`, `settings`. A feature uses another only through its `index.ts`; a test checks this.
+- `src/features/<name>`: `session`, `dashboard`, `questions`, `home-page`, `users`, `ai-limits`, `payments`, `change-log`, `settings`. A feature uses another only through its `index.ts`; a test checks this.
 - `src/shared`: the two servers (`api.ts`), loading, and small parts of the screen. It knows no feature.
 - `src/config/target.ts`: the only addresses this admin may use.
 - `src/app`: the pages and their frame.
 
 Questions are checked with the API's own rules (`services/api/src/questions/shapes.ts`), and the home page with `services/api/src/pages/shapes.ts`, so keep the full checkout when building. A new kind of question joins in `features/questions/kinds.ts`.
+
+"Run the tests" in a question runs its code in the browser, with the web app's own worker (`apps/web/public/runner/worker.js`) and Python (Pyodide). `scripts/copy-assets.mjs` puts both in `public/` before a build or a test; don't edit them there.
 
 ## Run and test
 
@@ -38,7 +40,7 @@ Two public values, read while building (`.env.example`). The build stops when th
 After the owner approves a staging Worker:
 
 1. This admin, while building: `NEXT_PUBLIC_ADMIN_ENV`, `NEXT_PUBLIC_ADMIN_ORIGIN`. Build root `apps/admin`, with the full checkout.
-2. OnusBits staging API: add the admin's address to `ADMIN_ORIGINS`, and set `CORE_API_URL` to the staging core. When it is empty, the live core is asked.
+2. OnusBits staging API: add the admin's address to `ADMIN_ORIGINS`, and set `CORE_API_URL` to the staging core. While it is empty, no staff get in.
 3. Staging core: add the address to `ADMIN_ORIGINS`. If the staging gateway has `CORS_ORIGINS` or `CORE_CORS_ORIGINS`, add it there too.
 
 The address must be on `tuneonus.workers.dev`, the same site as the staging gateway. Elsewhere the browser does not send core's refresh cookie, and each reload needs a new sign-in.
@@ -54,7 +56,6 @@ bits.tuneonus.com runs without the API for now, so nothing from this admin reach
 ## What the servers do not offer yet
 
 - Core has no `onusbits` product permission, so only superadmins get in.
-- `/health` and `/ready` can't be read from a browser. Settings makes a real request instead.
-- No delete for questions, no way to try a draft in the app, and no run of a question's code before publishing.
-- No count of blocked users, no AI use of earlier days or of one person, and no log of who changed what.
+- No way to try a draft in the learner app. It needs a link with a short-lived key, which is the owner's decision.
+- A published question can't be deleted, only hidden. AI use is kept for a week.
 - No order list, refund or proof of payment for staff.

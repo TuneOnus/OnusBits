@@ -10,7 +10,8 @@ const ROUNDS = 3000; // lines of history kept for one person
 
 const text = (max: number) => z.string().min(1).max(max);
 const entry = z.object({
-  id: z.string().regex(/^[\w-]{1,60}$/), kind: text(30), topicId: text(60), title: text(200), mode: z.enum(['interview', 'practice']),
+  // The mobile app's topicId is a track, the question's id (up to 60 letters) and a number: tech/llm-basics/2.
+  id: z.string().regex(/^[\w-]{1,60}$/), kind: text(30), topicId: text(80), title: text(200), mode: z.enum(['interview', 'practice']),
   level: z.enum(['Easy', 'Medium', 'Hard']).nullable(), at: z.iso.datetime(), score: z.number().min(0).max(100).nullable(), solved: z.boolean(),
 });
 const input = z.object({

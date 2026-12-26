@@ -16,12 +16,14 @@ type Props = {
   row: Pick<Row, "kind" | "id" | "title" | "status" | "version">;
   /** Only the likely next step, for a list. */
   short?: boolean;
+  /** Its code passed its tests in this browser, as it is saved. */
+  tested?: boolean;
   disabled?: boolean;
   onDone: (now: Changed, message: string) => void;
   onError: (error: Error) => void;
 };
-/** Draft, publish and hide, each after a confirmation. There is no delete: the API has none. */
-export function StatusButtons({ row, short, disabled, onDone, onError }: Props) {
+/** Draft, publish and hide, each after a confirmation. */
+export function StatusButtons({ row, short, tested, disabled, onDone, onError }: Props) {
   const [to, setTo] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
   const next = (["published", "hidden", "draft"] as const).filter((s) => s !== row.status && !(short && (s === "draft" || (s === "hidden" && row.status === "draft"))));
@@ -46,7 +48,7 @@ export function StatusButtons({ row, short, disabled, onDone, onError }: Props) 
         message={to && (
           <>
             <p>{ACTIONS[to].says}</p>
-            {to === "published" && KINDS[row.kind]?.code && <p>Its code and tests were not run here. Check that the solution passes them first.</p>}
+            {to === "published" && KINDS[row.kind]?.code && <p>{tested ? "Its code passed its tests here." : "Its code was not tested since it was opened. Open the question and run the tests first."}</p>}
           </>
         )}
         onCancel={() => setTo(null)} onConfirm={() => void change()}

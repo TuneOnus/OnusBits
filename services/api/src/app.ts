@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import { accounts } from './accounts/routes';
 import { clientIp } from './accounts/clientIp';
 import { admin } from './admin/routes';
+import { fromAdminPages } from './admin/staff';
 import { ai } from './ai/routes';
 import { config } from './config';
 import { sql } from './db';
@@ -23,14 +24,15 @@ export function createApp() {
 
   // /health: the process is up. /ready: it can serve, so the settings and the schema are there.
   app.get('/health', (_req, res) => { res.json({ status: 'ok' }); });
-  app.get('/ready', async (_req, res) => {
-    res.set('Cache-Control', 'no-store');
+  // The admin's pages may read /ready too.
+  app.get('/ready', fromAdminPages, async (_req, res) => {
     try {
       const [row] = await sql`SELECT to_regclass('public.sessions') IS NOT NULL
         AND to_regclass('public.questions') IS NOT NULL
         AND to_regclass('public.rounds') IS NOT NULL
         AND to_regclass('public.ai_use') IS NOT NULL
-        AND to_regclass('public.pages') IS NOT NULL AS ok`;
+        AND to_regclass('public.pages') IS NOT NULL
+        AND to_regclass('public.admin_log') IS NOT NULL AS ok`;
       if (row?.ok === true && (config.webSecret || process.env.NODE_ENV !== 'production')) {
         return res.json({ status: 'ready' });
       }

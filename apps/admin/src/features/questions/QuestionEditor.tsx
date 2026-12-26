@@ -8,10 +8,11 @@ import { useLoad } from "@/shared/useLoad";
 import { useUnsaved } from "@/shared/useUnsaved";
 import { byPath } from "@/shared/problems";
 import { parseList, pathName, problemsIn } from "./check";
+import { CodeTests } from "./CodeTests";
 import { Fields } from "./Fields";
 import { ADDABLE, KINDS, kindName, ordered } from "./kinds";
 import { Preview } from "./Preview";
-import { addQuestions, readQuestion, saveQuestion } from "./service";
+import { addQuestions, deleteQuestion, readQuestion, saveQuestion } from "./service";
 import { StatusBadge, StatusButtons } from "./StatusButtons";
 import type { Question, Saved } from "./types";
 
@@ -64,8 +65,9 @@ function Editor({ kind, saved, notice, onSaved }: { kind: string; saved?: Saved;
   const [broken, setBroken] = useState<Set<string>>(new Set());
   const [fromApi, setFromApi] = useState<string[]>([]);
   const [error, setError] = useState<Error | null>(null);
-  const [ask, setAsk] = useState<"save" | "reload" | null>(null);
+  const [ask, setAsk] = useState<"save" | "reload" | "delete" | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tested, setTested] = useState<Question | null>(null); // the question as it was when its tests passed
 
   const dirty = question !== start || jsonEdited;
   const leave = useUnsaved(dirty && !busy);
@@ -138,6 +140,26 @@ function Editor({ kind, saved, notice, onSaved }: { kind: string; saved?: Saved;
     setAsk(null);
   }
 
+  async function remove() {
+    setBusy(true);
+    try {
+      await deleteQuestion(kind, String(saved!.question.id), saved!.version);
+      router.push(`/questions?kind=${kind}&done=deleted`);
+    } catch (e) {
+      setError(e as Error);
+      setBusy(false);
+    }
+    setAsk(null);
+  }
+  /** The question for a test run: only one with the right shape can be run. */
+  function runnable() {
+    setError(null);
+    const now = current();
+    if (!now) return null;
+    setChecked(true);
+    return problemsIn(kind, now).length ? null : now;
+  }
+
   return (
     <form className="stack" onSubmit={submit} noValidate aria-label={saved ? "Edit the question" : "New question"}>
       <PageHeader
@@ -147,9 +169,10 @@ function Editor({ kind, saved, notice, onSaved }: { kind: string; saved?: Saved;
         {saved && (
           <StatusButtons
             row={{ kind, id: String(saved.question.id), title: String(saved.question.title), status: saved.status, version: saved.version }}
-            disabled={dirty || busy} onDone={(_, message) => void onSaved!(message)} onError={setError}
+            tested={tested === saved.question} disabled={dirty || busy} onDone={(_, message) => void onSaved!(message)} onError={setError}
           />
         )}
+        {saved?.status === "draft" && !saved.released && <button type="button" className="button" disabled={busy} onClick={() => setAsk("delete")}>Delete</button>}
         <button className="button main" disabled={busy || (Boolean(saved) && !dirty)}>{busy ? "Saving…" : saved ? "Save" : "Save as a draft"}</button>
       </PageHeader>
       {saved && dirty && <p className="muted">You have changes that are not saved. Save them before you publish or hide.</p>}
@@ -164,7 +187,7 @@ function Editor({ kind, saved, notice, onSaved }: { kind: string; saved?: Saved;
       </Problem>
       {said.length > 0 && (
         <div className="problem" role="alert">
-          <p>Not saved. Correct {said.length === 1 ? "this" : "these"} first:</p>
+          <p>Correct {said.length === 1 ? "this" : "these"} first:</p>
           <ul>{Object.entries(problems).flatMap(([path, says]) => says.map((say) => <li key={path + say}>{pathName(path)}: {say}</li>))}</ul>
         </div>
       )}
@@ -180,14 +203,16 @@ function Editor({ kind, saved, notice, onSaved }: { kind: string; saved?: Saved;
         </label>
       )}
       {view === "preview" && <Preview kind={kind} question={question} />}
+      {KINDS[kind].code && <CodeTests kind={kind} question={question} ready={runnable} onPassed={setTested} />}
       <ConfirmDialog
-        open={ask !== null} busy={busy} danger={ask === "reload"}
-        title={ask === "reload" ? "Open the latest version?" : "Save this published question?"}
-        message={ask === "reload" ? "The changes you did not save are lost." : "People see the change in the app within a minute."}
-        confirmLabel={ask === "reload" ? "Open it" : "Save"}
+        open={ask !== null} busy={busy} danger={ask !== "save"}
+        title={ask === "reload" ? "Open the latest version?" : ask === "delete" ? "Delete this draft for good?" : "Save this published question?"}
+        message={ask === "reload" ? "The changes you did not save are lost." : ask === "delete" ? `“${saved?.question.title}” was never published. It can't be brought back.` : "People see the change in the app within a minute."}
+        confirmLabel={ask === "reload" ? "Open it" : ask === "delete" ? "Delete" : "Save"}
         onCancel={() => setAsk(null)}
         onConfirm={() => {
           if (ask === "save") return void save(question);
+          if (ask === "delete") return void remove();
           setAsk(null);
           void onSaved!("This is the latest version.");
         }}

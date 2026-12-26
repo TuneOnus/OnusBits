@@ -8,7 +8,8 @@ export const config = {
   // Shared with the OnusBits web server only. It proves that a forwarded visitor address is real.
   webSecret: process.env.WEB_SECRET ?? '',
   // TuneOnus core, where staff sign in, and the admin's address. Public addresses, not secrets.
-  coreApiUrl: (process.env.CORE_API_URL || 'https://api.tuneonus.com').replace(/\/+$/, ''),
+  // A staging server must be told its core: without one nobody gets in, instead of the live core being asked.
+  coreApiUrl: (process.env.CORE_API_URL || (process.env.DATABASE_ENV === 'staging' ? '' : 'https://api.tuneonus.com')).replace(/\/+$/, ''),
   adminOrigins: (process.env.ADMIN_ORIGINS || (process.env.NODE_ENV === 'production'
     ? 'https://admin.tuneonus.com'
     : 'https://admin.tuneonus.com,http://localhost:3001')).split(',').map((o) => o.trim()).filter(Boolean),

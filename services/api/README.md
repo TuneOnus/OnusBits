@@ -2,36 +2,37 @@
 
 The questions and accounts of OnusBits, in its own database (Neon), as its own service (Render).
 
-- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions, and `questions/all` all of them at once for the mobile app, without tests and solutions. `pages/home` gives the words of the website's home page. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render.
+- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions, and `questions/all` all of them at once for the mobile app, without tests and solutions. `pages/home` gives the words of the website's home page. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render; the admin pages may read `/ready` too.
 - The web server calls it, with `WEB_SECRET` and the visitor's address, for the rate limits. Browsers call only `admin/*`, from the admin's address.
 - An account is a username and a password, with no email. A one-time recovery code, shown at sign-up, resets a forgotten password.
 - A question is one row: the columns every kind shares, and `body` for the rest, in the shape of the app's `features/<kind>/types.ts`. `status` is `draft`, `published` or `hidden`.
 - A finished round is one row in `rounds`: its line in the history (newest 3000) and its full report (newest 60). Rounds about a resume keep no report, because it quotes the resume. All of it is deleted with the account.
-- Before each AI call the web server asks `ai/use`, which counts it in `ai_use` against `ai_limits`. If the API can't be reached, the app falls back to its own `AI_CALLS_PER_DAY`.
+- Before each AI call the web server asks `ai/use`, which counts it in `ai_use` against `ai_limits`. If the limits can't be read, the app makes no AI call and goes on with the scripted interviewer.
 - `account/purchase` tells a signed-in person whether they have paid for the AI interviewer, and opens the checkout. OnusBuy (TuneOnus's shared checkout, in the core API) keeps the price, orders, payments and refunds. This API asks it, stores nothing, and has no Razorpay key or webhook. It works on staging only, in Test Mode, with `ONUSBUY_URL` and `ONUSBUY_PRODUCT_SECRET`. A refund ends the access within a minute.
 - `seed/` holds the starter questions. The web app uses the same files when it runs without this API. `seed/pages/home.json` holds the first words of the home page.
 
 ## For the admin (Central Admin in TuneOnus-Platform)
 
-Base: `/onusbits/v1/admin`. Called from the browser at `ADMIN_ORIGINS`, with the staff member's core access token as `Authorization: Bearer`. Each request is checked with core's `GET /api/auth/me`. Superadmins get in; an admin needs `products.onusbits` there.
+Base: `/onusbits/v1/admin`. Called from the browser at `ADMIN_ORIGINS`, with the staff member's core access token as `Authorization: Bearer`. Each request is checked with core's `GET /api/auth/me`, at `CORE_API_URL`. With `DATABASE_ENV=staging` that address must be set: a staging server never asks the live core by itself, and until then no staff get in. Superadmins get in; an admin needs `products.onusbits` there.
 
 ### Questions: `/admin/questions`
 
 | Request | Body | Answer |
 | --- | --- | --- |
-| `GET /` | | `{ questions: [{ kind, id, title, about, level, minutes, group, status, version, updatedAt }] }`, all statuses, in order |
-| `GET /:kind/:id` | | `{ question, status, version, updatedAt }` |
+| `GET /` | | `{ questions: [{ kind, id, title, about, level, minutes, group, status, released, version, updatedAt }] }`, all statuses, in order |
+| `GET /:kind/:id` | | `{ question, status, released, version, updatedAt }` |
 | `POST /` | `{ kind, questions: [...] }`, 1 to 200 | `201 { added }`. New ones are drafts, at the end. Saves all or none |
 | `PUT /:kind/:id` | `{ version, question }` (whole, same id) | `{ status, version, updatedAt }` |
 | `POST /:kind/:id/status` | `{ version, status }`: `draft`, `published`, `hidden` | `{ status, version, updatedAt }` |
+| `DELETE /:kind/:id?version=` | | `{ deleted }`. Only a draft that was never published (`released: false`); any other answers `409` |
 
 - Kinds: `coding`, `low-level-design`, `system-design`, `tech-talk`, `behavioral`, `ai-build`, `code-review`, `quick-coding` (only in the mobile app), and `resume` (only its card).
 - Shapes: `src/questions/shapes.ts`. For an example of a kind, read any question of that kind, or `seed/<kind>.json`.
 - `hintsTa` (low-level design) and `ta` in a check (system design) are the Tamil of a hint, and may be left out: then the English shows. After changing a hint, change its Tamil too.
 - Send back the `version` you read. `409` with `{ version }` means that someone else saved first.
 - Errors: `{ error }`, plus `problems: ["tests.0.args: ..."]` for one question, `questions: [{ index, id, problems }]` for a list, or `taken: [ids]`.
-- There is no delete: hide a question instead. Editing a published one goes live within a minute.
-- The API does not run code, so try a new coding question in the app before publishing it.
+- `released` is true from the first time people could see a question. Rounds may refer to it, so it can be hidden, not deleted. Editing a published one goes live within a minute.
+- The API does not run code. The standalone admin (`apps/admin`) runs a question's tests in the browser before publishing.
 
 ### Home page: `/admin/pages/home`
 
@@ -47,9 +48,10 @@ Base: `/onusbits/v1/admin`. Called from the browser at `ADMIN_ORIGINS`, with the
 
 | Request | Body | Answer |
 | --- | --- | --- |
-| `GET /?search=&before=` | | `{ users: [{ id, username, joined, rounds, blocked }], total, next }`, newest first, 100 at a time. For the next page send `next` as `before`; `null` means the end |
+| `GET /?search=&blocked=true&before=` | | `{ users: [{ id, username, joined, rounds, blocked, aiToday }], total, blocked, next }`, newest first, 100 at a time. For the next page send `next` as `before`; `null` means the end |
 | `POST /:id/blocked` | `{ blocked: true }` or `false` | `{ id, username, blocked }` |
 
+- `total` counts everyone the filters fit, `blocked` the blocked ones among those the search fits.
 - `rounds` counts finished rounds saved to the account (at most 3000). `search` is a part of the username.
 - Blocking signs every device out at once and stops new sign-ins. Nothing is deleted. The person can still use the app without an account, as anyone can.
 
@@ -57,13 +59,23 @@ Base: `/onusbits/v1/admin`. Called from the browser at `ADMIN_ORIGINS`, with the
 
 | Request | Body | Answer |
 | --- | --- | --- |
-| `GET /` | | `{ callsPerDay, callsPerPerson, appCallsPerDay, usedToday, version }` |
+| `GET /` | | `{ callsPerDay, callsPerPerson, appCallsPerDay, usedToday, version, days: [{ day, calls }], people: [{ id, username, calls }], guests: { addresses, calls } }` |
 | `PUT /` | `{ version, callsPerDay, callsPerPerson }`: whole numbers, or `null` | the same as `GET`; `409` with the current values when someone else saved first |
 
 - They count from the next AI call on, with no deploy. `0` turns the AI off.
 - `callsPerDay: null` means the app's own setting, shown in `appCallsPerDay` (`null` until the first AI call). `callsPerPerson: null` means no limit for one person. Both start as `null`.
 - One interview is many calls: one for each answer, and one for the report.
+- `days` has the days of the last week that had a call. `people` (20 at most) and `guests` are about today.
 - A day starts at midnight UTC, 5:30 AM in India. Someone without an account is counted by network address, so people behind one connection share a count.
+
+### Change log: `/admin/log`
+
+| Request | Body | Answer |
+| --- | --- | --- |
+| `GET /?before=` | | `{ changes: [{ id, at, staff, action, kind, target, details }], next }`, newest first, 100 at a time |
+
+- Written in the same statement as each change, by whichever admin made it. Refused changes are not in it, and nothing here changes or deletes a line.
+- `kind` is a kind of question, `home`, `ai-limits` or `user`. A person is kept by number: after their account is deleted, `target` is `null`.
 
 ## Local checks
 
@@ -75,7 +87,7 @@ Tests use a throwaway database in memory and open no Neon connection.
 
 ## Database
 
-`npm run db:setup` creates the tables and adds the starter questions. It needs `DATABASE_URL`, works only on this environment's own database, is safe to run again, and never changes a question or page that is there, except for adding the Tamil of a starter hint that has none. (One that was deleted comes back: hide it instead.)
+`npm run db:setup` creates the tables and adds the starter questions. It needs `DATABASE_URL`, works only on this environment's own database, is safe to run again, and never changes a question or page that is there, except for adding the Tamil of a starter hint that has none. (A starter question can't be deleted from the admin.)
 
 The database must be named `onusbits`, or `onusbits_staging` when `DATABASE_ENV=staging`. Any other pair is refused before anything is changed.
 

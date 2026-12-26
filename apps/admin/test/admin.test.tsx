@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { Shell } from "@/app/Shell";
 import { AiLimits } from "@/features/ai-limits";
+import { ChangeLog } from "@/features/change-log";
 import { Dashboard } from "@/features/dashboard";
 import { HomePage } from "@/features/home-page";
 import { Payments } from "@/features/payments";
@@ -12,6 +13,7 @@ import { EditQuestion, ImportQuestions, NewQuestion, QuestionList } from "@/feat
 import { SessionGate, SessionProvider } from "@/features/session";
 import { Settings } from "@/features/settings";
 import { Users } from "@/features/users";
+import { BrowserWorker } from "../../web/test/browser-worker";
 import { browserFetch, PAGE, startApi, startCore, WEB_SECRET } from "./servers";
 
 const at = vi.hoisted(() => ({ target: {} as Record<string, unknown>, query: "", went: [] as string[] }));
@@ -69,7 +71,7 @@ test("a superadmin signs in with the two-step code and sees the server's real nu
   const total = ["coding", "low-level-design", "system-design", "tech-talk", "behavioral", "ai-build", "code-review", "quick-coding", "resume"].map((k) => seed(k).length);
   expect(within(table).getAllByRole("row").slice(1).map((r) => Number(r.lastElementChild!.textContent))).toEqual(total);
   const sum = total.reduce((a, b) => a + b, 0);
-  await waitFor(() => expect(screen.getByLabelText("Now").textContent).toBe(`Published questions${sum}of ${sum}Drafts0Hidden0Accounts0AI calls today0Daily limit not known yet`));
+  await waitFor(() => expect(screen.getByLabelText("Now").textContent).toBe(`Published questions${sum}of ${sum}Drafts0Hidden0Accounts00 blockedAI calls today0Daily limit not known yet`));
   expect(screen.getByText("Test Owner")).toBeTruthy();
   // The token goes in a header, the cookie to core only, and neither into an address or the browser's storage.
   const toApi = browser.calls.filter((c) => c.url.startsWith(api.url));
@@ -236,6 +238,53 @@ test("quick coding: a new one is added in the form, and only the phones' list ha
   expect(questions.at(-1).kind + questions.find((q: { id: string }) => q.id === "last-item").solution).toBe("tech-talk2");
 });
 
+test("code tests: solutions pass, a wrong one is named, and code with a mistake must fail a test", async () => {
+  vi.stubGlobal("Worker", BrowserWorker);
+  const results = () => within(screen.getByRole("region", { name: "Code tests" })).findAllByRole("listitem", undefined, { timeout: 25_000 }).then((all) => all.map((x) => x.textContent));
+  const [q] = seed("coding") as { id: string; tests: object[]; solution: { javascript: string } }[];
+  await open(<EditQuestion kind="coding" id={q.id} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Run the tests" }));
+  const all = `${q.tests.length} of ${q.tests.length} tests passed`;
+  expect(await results()).toEqual([`OK Python solution: ${all}`, `OK JavaScript solution: ${all}`]);
+  fireEvent.change(screen.getAllByLabelText("Javascript").at(-1)!, { target: { value: "function nothing() {}" } });
+  await screen.findByText(/changed after this run/);
+  cleanup();
+
+  const [r] = seed("code-review") as { id: string; tests: object[]; code: string; solution: string }[];
+  await open(<EditQuestion kind="code-review" id={r.id} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Run the tests" }));
+  const [good, planted] = await results();
+  expect(good).toMatch(/^OK Solution/);
+  expect(planted).toMatch(/^OK Code with the mistakes: .*a test finds the mistake$/);
+  fireEvent.change(screen.getByLabelText("Code"), { target: { value: r.solution } });
+  fireEvent.change(screen.getByLabelText("Solution"), { target: { value: r.code } });
+  press("Run the tests");
+  await waitFor(async () => expect((await results())[0]).toMatch(/^Problem Solution: .*Test \d+/), { timeout: 25_000 });
+  expect((await results())[1]).toMatch(/No test finds the mistake/);
+}, 90_000);
+
+test("a draft nobody saw can be deleted, a published one can not, and the log says who did what", async () => {
+  await open(<ImportQuestions kind="tech-talk" />);
+  await screen.findByLabelText("Questions");
+  type("Questions", JSON.stringify({ ...seed("tech-talk")[0], id: "to-delete", title: "To delete" }));
+  press("Check the list");
+  fireEvent.click(await screen.findByRole("button", { name: "Add 1 as a draft" }));
+  await waitFor(() => expect(at.went).toHaveLength(1));
+  cleanup();
+  await open(<EditQuestion kind="tech-talk" id={String(seed("tech-talk")[1].id)} />);
+  await screen.findByLabelText("Title");
+  expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+  cleanup();
+  await open(<EditQuestion kind="tech-talk" id="to-delete" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+  await confirm("Delete");
+  await waitFor(() => expect(at.went.at(-1)).toBe("/questions?kind=tech-talk&done=deleted"));
+  cleanup();
+  await open(<ChangeLog />);
+  const rows = within(await screen.findByRole("table", { name: "Changes" })).getAllByRole("row").slice(1).map((r) => [...r.children].slice(1).map((c) => c.textContent).join(" | "));
+  expect(rows.slice(0, 2)).toEqual(["Test Owner | Deleted | Tech talk: to-delete (To delete)", "Test Owner | Added | Tech talk: to-delete"]);
+});
+
 test("home page: words change on the website, wrong ones are marked, and a stale page is told", async () => {
   const words = async () => (await browser.real(`${api.url}/pages/home`, { headers: { "x-onusbits-web": WEB_SECRET } })).json();
   const before = await words();
@@ -305,7 +354,7 @@ test("import: problems are named and nothing is saved; then all are added as dra
   await screen.findByText(/^2 of \d+ questions$/);
   // From the list too, publishing warns that code was not run.
   fireEvent.click(screen.getByRole("button", { name: `Publish: ${a.title}` }));
-  await screen.findByText(/were not run here/);
+  await screen.findByText(/was not tested/);
   await confirm("Publish");
   await screen.findByText(`“${a.title}” is published.`);
   expect((await learner("coding", "import-a")).status).toBe(200);
@@ -316,18 +365,24 @@ test("users: search, block and unblock, and nothing private is shown", async () 
   const account = (action: string, body: object) => browser.real(`${api.url}/account/${action}`, { method: "POST", headers: web, body: JSON.stringify(body) });
   for (const username of ["kavin_test", "meena_test"]) expect((await account("register", { username, password: "a long enough one" })).status).toBe(201);
   await open(<Users />);
-  await screen.findByText("2 accounts");
+  await screen.findByText("2 accounts, 0 blocked");
   type("Username", "Kavin");
   press("Search");
   await screen.findByText(/^1 account with/);
   expect(screen.queryByText("meena_test")).toBeNull();
-  expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Username", "Joined", "Finished rounds", "Status", "Action"]);
+  expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Username", "Joined", "Finished rounds", "AI calls today", "Status", "Action"]);
   press("Block kavin_test");
   await confirm("Cancel");
   expect((await account("login", { username: "kavin_test", password: "a long enough one" })).status).toBe(200);
   press("Block kavin_test");
   await confirm("Block");
   await screen.findByText("kavin_test is blocked.");
+  type("Username", "");
+  press("Search");
+  await screen.findByText("2 accounts, 1 blocked");
+  fireEvent.click(screen.getByLabelText("Only blocked"));
+  await screen.findByText("1 account, all blocked");
+  expect(screen.queryByText("meena_test")).toBeNull();
   expect((await account("login", { username: "kavin_test", password: "a long enough one" })).status).toBe(403);
   fireEvent.click(await screen.findByRole("button", { name: "Unblock kavin_test" }));
   await confirm("Unblock");
@@ -354,6 +409,8 @@ test("AI limits: wrong numbers are refused, 0 turns the AI off for the app, and 
   await screen.findByText(/^Limits saved/);
   await screen.findByText("The AI is off: a limit is 0.");
   expect(await mayCall()).toEqual({ allowed: false, reason: "day" });
+  expect(within(screen.getByRole("table", { name: "AI calls today by person" })).getByText("Without an account, from 1 address")).toBeTruthy();
+  expect(within(screen.getByRole("table", { name: "AI calls by day" })).getAllByRole("row")).toHaveLength(2);
 
   type(/whole app/, "20");
   type(/one person/, "2");
@@ -381,14 +438,14 @@ test("payments: unavailable where OnusBuy is off, real figures where it is on, a
 
 test("settings: the servers, the role core reports, and a real check of both", async () => {
   await open(<Settings />);
-  await waitFor(() => expect(screen.getAllByText(/^Working, \d+ ms$/)).toHaveLength(2));
+  await waitFor(() => expect(screen.getAllByText(/^Working, \d+ ms$/)).toHaveLength(3));
   const text = screen.getByRole("main").textContent;
   for (const part of [core.url, api.url, "superadmin", "Two-step sign-inOn"]) expect(text).toContain(part);
 });
 
 test("an expired session: a new token is fetched quietly; when that fails, the same page waits behind a sign-in", async () => {
   await open(<Users />);
-  await screen.findByText(/accounts?$/);
+  await screen.findByText(/accounts?, \d+ blocked$/);
   core.tokens.clear(); // the short token has run out, the cookie is still good
   type("Username", "nobody");
   press("Search");
@@ -410,7 +467,7 @@ test("an expired session: a new token is fetched quietly; when that fails, the s
 
 test("signing out while core is down clears everything here, and is finished on the next visit", async () => {
   await open(<Users />);
-  await screen.findByText(/accounts?$/);
+  await screen.findByText(/accounts?, \d+ blocked$/);
   core.down = true;
   press("Sign out");
   await confirm("Sign out");

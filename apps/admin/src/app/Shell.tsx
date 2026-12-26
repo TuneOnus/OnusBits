@@ -7,7 +7,7 @@ import { currentTarget } from "@/config/target";
 import { AccessGate, useSession } from "@/features/session";
 import { ConfirmDialog } from "@/shared/ui";
 
-const PAGES = [["/", "Dashboard"], ["/questions", "Questions"], ["/home", "Home page"], ["/users", "Users"], ["/ai", "AI usage & limits"], ["/payments", "Payments"], ["/settings", "Settings"]];
+const PAGES = [["/", "Dashboard"], ["/questions", "Questions"], ["/home", "Home page"], ["/users", "Users"], ["/ai", "AI usage & limits"], ["/payments", "Payments"], ["/log", "Change log"], ["/settings", "Settings"]];
 
 /** The frame of every page: a sidebar on a computer, a menu on a phone. */
 export function Shell({ children }: { children: React.ReactNode }) {

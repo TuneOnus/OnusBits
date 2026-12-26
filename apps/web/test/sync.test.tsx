@@ -5,7 +5,7 @@ import { Home } from "@/app/Home";
 import { Report } from "@/app/report/[id]/Report";
 import { rounds } from "@/app/rounds";
 import { Account, Sync } from "@/features/account";
-import { sync } from "@/features/account/sync";
+import { addGuestRounds, sync } from "@/features/account/sync";
 import { type Entry, getHistory, getUnsaved } from "@/features/progress";
 import { getTopics } from "@/features/questions/server";
 import { starter } from "@/features/questions/starter";
@@ -152,4 +152,36 @@ test("when the session has ended, the rounds stay in the browser until the perso
   signIn("kavin");
   expect(await sync()).toBe(true);
   expect(shelves.kavin.has(id)).toBe(true);
+});
+
+/** A browser with room for `max` letters in all. */
+function smallBrowser(max: number) {
+  const real = Storage.prototype.setItem;
+  const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+    const others = Object.keys(this).filter((k) => k !== key).reduce((n, k) => n + k.length + this.getItem(k)!.length, 0);
+    if (others + key.length + value.length > max) throw new DOMException("full", "QuotaExceededError");
+    real.call(this, key, value);
+  });
+  return () => spy.mockRestore();
+}
+const big = { ...work, answers: ["x".repeat(4000)] };
+
+test("in a full browser the newest report is kept and the oldest go", () => {
+  const free = smallBrowser(60_000);
+  const ids = Array.from({ length: 20 }, () => finish("tech-talk", big));
+  free();
+  expect(getReport(ids.at(-1)!)).toBeDefined();
+  expect(getReport(ids[0])).toBeUndefined();
+  expect(getHistory()).toHaveLength(20);
+});
+
+test("rounds done without an account are not lost when the browser has no room for two copies", async () => {
+  const ids = Array.from({ length: 6 }, () => finish("tech-talk", big));
+  signIn("kavin");
+  const used = Object.keys(localStorage).reduce((n, k) => n + k.length + localStorage.getItem(k)!.length, 0);
+  const free = smallBrowser(used + 3000);
+  await addGuestRounds();
+  free();
+  expect(getHistory()).toHaveLength(6);
+  for (const id of ids) expect(shelves.kavin.get(id)?.report?.work.answers[0]).toHaveLength(4000);
 });

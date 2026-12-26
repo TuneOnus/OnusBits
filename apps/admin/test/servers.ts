@@ -83,19 +83,20 @@ export function browserFetch() {
   const real = globalThis.fetch;
   const jar = new Map<string, string>(); // by server
   const calls: { method: string; url: string; headers: Record<string, string> }[] = [];
-  async function run(url: string, init: RequestInit = {}) {
+  async function run(input: string | URL, init: RequestInit = {}) {
+    const url = String(input);
     const method = init.method ?? "GET";
     const { origin } = new URL(url);
-    const given = init.headers as Record<string, string>;
+    const given = (init.headers ?? {}) as Record<string, string>;
     const withCookies = init.credentials === "include";
     const allowed = (res: Response, what: string) => {
       const ok = res.headers.get("access-control-allow-origin") === PAGE && (!withCookies || res.headers.get("access-control-allow-credentials") === "true");
       if (!ok) throw new TypeError(`CORS: ${what} ${method} ${url}`);
     };
-    if (method === "PUT" || Object.keys(given).length) {
+    if (["PUT", "DELETE"].includes(method) || Object.keys(given).length) {
       const ask = await real(url, { method: "OPTIONS", headers: { origin: PAGE, "access-control-request-method": method } });
       allowed(ask, "preflight");
-      if (method === "PUT" && !ask.headers.get("access-control-allow-methods")?.includes("PUT")) throw new TypeError("CORS: method");
+      if (["PUT", "DELETE"].includes(method) && !ask.headers.get("access-control-allow-methods")?.includes(method)) throw new TypeError("CORS: method");
       for (const h of Object.keys(given)) if (!ask.headers.get("access-control-allow-headers")?.includes(h)) throw new TypeError(`CORS: header ${h}`);
     }
     const headers = { ...given, origin: PAGE, ...(withCookies && jar.has(origin) && { cookie: jar.get(origin)! }) };

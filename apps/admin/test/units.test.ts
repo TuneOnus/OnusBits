@@ -4,6 +4,7 @@ import { readTarget } from "@/config/target";
 import { readLimit } from "@/features/ai-limits/service";
 import { byPath } from "@/shared/problems";
 import { checkList, parseList, problemsIn, readable } from "@/features/questions/check";
+import { codeChecks } from "@/features/questions/runCode";
 import { blank } from "@/features/questions/Fields";
 import { ADDABLE, KINDS, ordered } from "@/features/questions/kinds";
 import type { Question } from "@/features/questions/types";
@@ -66,4 +67,11 @@ test("problems are named as the form names them", () => {
 test("a limit is empty or a whole number from 0 to a million", () => {
   expect(["", " ", "0", " 20 ", "1000000"].map(readLimit)).toEqual([null, null, 0, 20, 1_000_000]);
   for (const bad of ["-1", "1.5", "1e3", "1000001", "x", "٣"]) expect(readLimit(bad), bad).toBeUndefined();
+});
+
+test("every kind that says it holds code has code to run, and the others have none", () => {
+  for (const [kind, { code }] of Object.entries(KINDS)) {
+    const [q] = JSON.parse(readFileSync(`../../services/api/seed/${kind}.json`, "utf8")) as Question[];
+    expect(codeChecks(kind, q).length > 0, kind).toBe(Boolean(code));
+  }
 });

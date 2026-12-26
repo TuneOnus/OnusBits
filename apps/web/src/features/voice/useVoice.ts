@@ -36,14 +36,14 @@ export function useVoice(coach: Coach) {
 
   useEffect(() => {
     setCanListen(Boolean(recognitionClass()));
-    const synth = window.speechSynthesis;
-    if (!synth) return;
-    const load = () => setVoices(synth.getVoices());
+    // Either half can be missing in a browser, and the microphone must close in any case.
+    const synth = window.speechSynthesis as SpeechSynthesis | undefined;
+    const load = () => setVoices(synth?.getVoices() ?? []);
     load();
-    synth.addEventListener("voiceschanged", load);
+    synth?.addEventListener("voiceschanged", load);
     return () => {
-      synth.removeEventListener("voiceschanged", load);
-      synth.cancel();
+      synth?.removeEventListener("voiceschanged", load);
+      synth?.cancel();
       wanted.current = false;
       recognition.current?.abort();
     };

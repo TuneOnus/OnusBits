@@ -20,6 +20,9 @@ const csp = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// Only the worker that runs a question's code may do so. It has no session, and can reach neither server.
+const workerCsp = "default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'";
+
 const config: NextConfig = {
   // The question shapes are read from services/api. Production keeps its root here, so OpenNext finds the output.
   turbopack: dev ? { root: path.resolve(__dirname, "../..") } : {},
@@ -27,7 +30,7 @@ const config: NextConfig = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        source: "/((?!runner/).*)",
         headers: [
           { key: "Content-Security-Policy", value: csp },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
@@ -37,6 +40,7 @@ const config: NextConfig = {
           { key: "Permissions-Policy", value: "microphone=(), camera=(), geolocation=()" },
         ],
       },
+      { source: "/runner/:path*", headers: [{ key: "Content-Security-Policy", value: workerCsp }, { key: "X-Content-Type-Options", value: "nosniff" }] },
     ];
   },
 };

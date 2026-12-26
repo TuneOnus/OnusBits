@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ApiError } from "@/shared/api";
-import { ConfirmDialog, LoadState, Notice, PageHeader, Problem, Stats } from "@/shared/ui";
+import { ConfirmDialog, day, LoadState, Notice, PageHeader, Problem, Stats, Table } from "@/shared/ui";
 import { useLoad } from "@/shared/useLoad";
 import { aiOff, dayLimit, type Limits, readLimit, readLimits, saveLimits } from "./service";
 
@@ -26,6 +26,14 @@ export function AiLimits() {
           ]} />
           {typeof most === "number" && most > 0 && <p><progress aria-label="Calls used today" value={Math.min(l.usedToday, most)} max={most} /> <span className="muted">{Math.max(0, most - l.usedToday)} left today</span></p>}
           {aiOff(l) && <p className="notice">The AI is off: a limit is 0.</p>}
+          <Table label="AI calls by day" empty="No AI calls in the last week." rows={[...l.days].reverse().map((d) => ({ id: d.day, cells: [{ name: "Day", value: day(d.day) }, { name: "AI calls", value: d.calls }] }))} />
+          {l.usedToday > 0 && (
+            <Table label="AI calls today by person" empty="Nobody used the AI today."
+              rows={[
+                ...l.people.map((p) => ({ id: String(p.id), cells: [{ name: "Who, today", value: <strong>{p.username}</strong> }, { name: "AI calls", value: p.calls }] })),
+                ...(l.guests.calls ? [{ id: "guests", cells: [{ name: "Who, today", value: `Without an account, from ${l.guests.addresses} ${l.guests.addresses === 1 ? "address" : "addresses"}` }, { name: "AI calls", value: l.guests.calls }] }] : []),
+              ]} />
+          )}
           <Form key={l.version} limits={l} busy={limits.busy} onSaved={(message) => { setNotice(message); void limits.reload(); }} />
         </>
       )}

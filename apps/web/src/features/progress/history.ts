@@ -22,10 +22,12 @@ export const setHistory = (all: Entry[]) => writeOwn("history", all.slice(0, 300
 export const getUnsaved = () => readOwn<Record<string, number>>("unsaved", {});
 export const setUnsaved = (u: Record<string, number>) => writeOwn("unsaved", u);
 
+/** False when the browser had no room for it. */
 export function record(e: Entry) {
   const all = getHistory();
   const old = all.findIndex((x) => x.id === e.id);
-  setHistory(old < 0 ? [e, ...all] : all.with(old, e));
+  if (!setHistory(old < 0 ? [e, ...all] : all.with(old, e))) return false;
   const unsaved = getUnsaved();
   if (getPerson()) setUnsaved({ ...unsaved, [e.id]: (unsaved[e.id] ?? 0) + 1 });
+  return true;
 }

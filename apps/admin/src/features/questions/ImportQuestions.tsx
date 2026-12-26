@@ -93,7 +93,7 @@ export function ImportQuestions({ kind: first }: { kind: string }) {
             <div className="card" role="status">
               <p><strong>{ready.length === 1 ? "1 question is" : `${ready.length} questions are`} ready to add as {ready.length === 1 ? "a draft" : "drafts"}.</strong> Nobody sees a draft.</p>
               <ul>{ready.map((q) => <li key={String(q.id)}>{String(q.title)} <span className="muted">{String(q.id)} · {String(q.level)}</span></li>)}</ul>
-              {KINDS[kind].code && <p className="muted">Their code and tests were not run. Check that each solution passes before you publish.</p>}
+              {KINDS[kind].code && <p className="muted">Their code and tests were not run. Open each one and run its tests before you publish.</p>}
             </div>
           )}
           <div className="row">

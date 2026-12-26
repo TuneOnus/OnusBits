@@ -10,3 +10,5 @@ next-env.d.ts
 !.env.example
 apps/web/public/pyodide
 apps/web/public/pdf.worker.min.mjs
+apps/admin/public/pyodide
+apps/admin/public/runner

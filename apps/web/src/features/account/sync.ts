@@ -1,7 +1,7 @@
 import { type Entry, getHistory, getUnsaved, setHistory, setUnsaved } from "@/features/progress";
 import { getReport, moveReports } from "@/features/score";
 import { api } from "@/shared/api";
-import { getPerson, removeOwn, setPerson } from "@/shared/storage";
+import { getPerson, removeOwn, setPerson, writeOwn } from "@/shared/storage";
 
 // The browser's copy is what the pages read. This keeps it and the account the same.
 const newestFirst = (a: Entry, b: Entry) => (a.at < b.at ? 1 : -1);
@@ -59,11 +59,13 @@ export const guestRounds = () => getHistory("").length;
 
 export function addGuestRounds() {
   const mine = getHistory();
-  const added = getHistory("").filter((e) => !mine.some((m) => m.id === e.id));
+  const guest = getHistory("");
+  const added = guest.filter((e) => !mine.some((m) => m.id === e.id));
   moveReports("");
   setUnsaved({ ...getUnsaved(), ...Object.fromEntries(added.map((e) => [e.id, 1])) });
-  setHistory([...mine, ...added].sort(newestFirst));
+  // Removed first, because the browser may not have room for both copies.
   removeOwn("history", "");
+  if (!setHistory([...mine, ...added].sort(newestFirst))) writeOwn("history", guest, "");
   return sync();
 }
 

@@ -34,5 +34,12 @@ export class PersonQuota extends OutOfQuota {
   }
 }
 
+/** The admin's limits can't be read, so nothing is spent: the cost must stay within them. */
+export class LimitUnknown extends OutOfQuota {
+  constructor() {
+    super("AI limit-ஐ இப்போ சரிபார்க்க முடியல, கொஞ்ச நேரம் கழிச்சு மறுபடி முயற்சி பண்ணுங்க. (The AI limit can't be checked just now. Try again in a while.)");
+  }
+}
+
 export const START = "The candidate joined the interview and can see the screen.";
 export const spoken = (t: Turn) => (t.who === "event" ? `<event>${t.text}</event>` : t.text);

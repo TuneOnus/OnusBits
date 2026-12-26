@@ -29,7 +29,7 @@ before(async () => {
   server = createApp().listen(0);
   // A stand-in for TuneOnus core: the token names who is asking.
   const staff: Record<string, [number, object]> = {
-    boss: [200, { user: { id: 1, role: 'superadmin' } }], editor: [200, { user: { id: 2, role: 'admin', products: { onusbits: 'editor' } } }],
+    boss: [200, { user: { id: 1, name: 'Test Owner', role: 'superadmin' } }], editor: [200, { user: { id: 2, role: 'admin', products: { onusbits: 'editor' } } }],
     other: [200, { user: { id: 3, role: 'admin', products: { skillonus: 'editor' } } }], early: [200, { user: { id: 4, role: 'admin' } }],
     odd: [200, { hello: 1 }], down: [500, {}], client: [403, {}],
   };
@@ -228,6 +228,14 @@ test('deleting the account needs the password and leaves nothing', async () => {
   assert.equal((await call('/account/delete', { password }, { session })).status, 200);
   assert.equal((await db.query("SELECT 1 FROM users WHERE username = 'leaving'")).rows.length, 0);
   assert.equal((await call('/account/me', undefined, { session })).status, 401);
+
+  const again = await join('leaving_ai');
+  await call('/ai/use', { appCallsPerDay: 5 }, { session: again.session });
+  const rows = async () => (await db.query("SELECT 1 FROM ai_use WHERE who LIKE 'user:%'")).rows.length;
+  assert.equal(await rows(), 1);
+  await call('/account/delete', { password }, { session: again.session });
+  assert.equal(await rows(), 0);
+  await db.exec('DELETE FROM ai_use; UPDATE ai_limits SET app_calls_per_day = NULL');
 });
 
 test('guessing is slowed down by address, by name, and a made-up address without the secret counts for nothing', async () => {
@@ -350,6 +358,13 @@ test('finished rounds follow the account to another device, and nobody else sees
   assert.equal((await call('/account/rounds', { rounds: [{ entry: line('bad', { score: 900 }), report: null }] }, { session })).status, 400);
 });
 
+test('a mobile round of a question with the longest id is saved', async () => {
+  const { session } = await join('mobile_long');
+  const topicId = `behavior/${'x'.repeat(60)}/12`;
+  assert.equal((await call('/account/rounds', { rounds: [{ entry: line('m1', { kind: 'mobile', topicId, level: null }), report: null }] }, { session })).status, 200);
+  assert.equal((await call('/account/rounds', undefined, { session })).body.entries[0].topicId, topicId);
+});
+
 test('a round about a resume keeps its score and never its text', async () => {
   const { session } = await join('has_resume');
   await call('/account/rounds', { rounds: [{ entry: line('cv', { kind: 'resume' }), report: { work: { context: 'my private resume' } } }] }, { session });
@@ -376,12 +391,15 @@ test('admin: see who joined, block someone, and let them back in', async () => {
   await call('/account/rounds', { rounds: [{ entry: line('t1'), report: null }] }, { session });
   const list = async (query = '') => (await call(`/admin/users${query}`, undefined, boss)).body;
   const found = await list('?search=Trouble');
-  assert.deepEqual([found.users.map((u: any) => [u.username, u.rounds, u.blocked]), found.total, found.next], [[['trouble_2', 0, false], ['trouble_1', 1, false]], 2, null]);
-  assert.deepEqual(Object.keys(found.users[0]).sort(), ['blocked', 'id', 'joined', 'rounds', 'username']);
+  assert.deepEqual([found.users.map((u: any) => [u.username, u.rounds, u.blocked]), found.total, found.blocked, found.next], [[['trouble_2', 0, false], ['trouble_1', 1, false]], 2, 0, null]);
+  assert.deepEqual(Object.keys(found.users[0]).sort(), ['aiToday', 'blocked', 'id', 'joined', 'rounds', 'username']);
   assert.equal((await list('?search=%25')).total, 0);
   const { id } = found.users[1];
   const block = (blocked: unknown, who: string = id) => call(`/admin/users/${who}/blocked`, { blocked }, boss);
   assert.deepEqual((await block(true)).body, { id, username: 'trouble_1', blocked: true });
+  await block(true);
+  const blocked = await list('?search=trouble&blocked=true');
+  assert.deepEqual([blocked.users.map((u: any) => u.username), blocked.total, blocked.blocked, (await list('?search=trouble')).blocked], [['trouble_1'], 1, 1, 1]);
   assert.equal((await call('/account/me', undefined, { session })).status, 401);
   assert.deepEqual((await call('/account/login', { username: 'trouble_1', password })).body, { error: 'This account is blocked.' });
   assert.equal((await block(false)).body.blocked, false);
@@ -405,7 +423,7 @@ test('AI limits: the app\'s own number until the admin sets one, for the day and
   const use = (o: object = { ip: '10.7.0.1' }, appCallsPerDay = 5) => call('/ai/use', { appCallsPerDay }, o).then((r) => r.body);
   const get = () => call('/admin/ai-limits', undefined, boss).then((r) => r.body);
   const set = async (callsPerDay: unknown, callsPerPerson: unknown) => call('/admin/ai-limits', { version: (await get()).version, callsPerDay, callsPerPerson }, { ...boss, method: 'PUT' });
-  assert.deepEqual(await get(), { callsPerDay: null, callsPerPerson: null, appCallsPerDay: null, version: 1, usedToday: 0 });
+  assert.deepEqual(await get(), { callsPerDay: null, callsPerPerson: null, appCallsPerDay: null, version: 1, usedToday: 0, days: [], people: [], guests: { addresses: 0, calls: 0 } });
   assert.equal((await call('/ai/use', { appCallsPerDay: 5 }, { secret: 'wrong' })).status, 403);
   for (let i = 0; i < 5; i++) assert.deepEqual(await use(), { allowed: true });
   for (let i = 0; i < 3; i++) assert.deepEqual(await use(), { allowed: false, reason: 'day' });
@@ -423,7 +441,9 @@ test('AI limits: the app\'s own number until the admin sets one, for the day and
   for (const ip of ['10.7.1.1', '10.7.1.2']) assert.deepEqual(await use({ session, ip }), { allowed: true });
   assert.deepEqual(await use({ session, ip: '10.7.1.3' }), { allowed: false, reason: 'person' });
   assert.deepEqual(await use({ ip: '10.7.1.3' }), { allowed: true });
-  assert.equal((await get()).usedToday, 11);
+  const now = await get();
+  assert.deepEqual([now.usedToday, now.days.map((d: any) => d.calls), now.people.map((p: any) => [p.username, p.calls]), now.guests], [11, [11], [['ai_fan', 2]], { addresses: 2, calls: 9 }]);
+  assert.equal((await call('/admin/users?search=ai_fan', undefined, boss)).body.users[0].aiToday, 2);
   assert.ok(!JSON.stringify((await db.query('SELECT * FROM ai_use')).rows).includes('10.7'));
 
   // Many at the same moment never go over.
@@ -470,4 +490,70 @@ test('home page: its words come from the database, and staff change them with th
   await migrateDb();
   await seedDb();
   assert.deepEqual((await call('/pages/home')).body, next);
+});
+
+test('admin: a draft nobody saw can be deleted; a question that was ever published, or is a starter, can not', async () => {
+  const del = (route: string, o: object = boss) => call(`/admin/questions${route}`, undefined, { ...o, method: 'DELETE' });
+  await asBoss('', { kind: 'behavioral', questions: [fresh('behavioral', 'oops'), fresh('behavioral', 'seen')] });
+  assert.equal((await del('/behavioral/oops')).status, 400);
+  assert.equal((await del('/behavioral/oops?version=1', { session: 'other' })).status, 403);
+  assert.deepEqual([(await del('/behavioral/oops?version=9')).status, (await del('/behavioral/nope?version=1')).status], [409, 404]);
+  assert.deepEqual((await del('/behavioral/oops?version=1')).body, { deleted: 'oops' });
+  assert.equal((await asBoss('/behavioral/oops')).status, 404);
+  assert.equal((await asBoss('/behavioral/seen')).body.released, false);
+  await asBoss('/behavioral/seen/status', { version: 1, status: 'published' });
+  assert.deepEqual([(await asBoss('/behavioral/seen/status', { version: 2, status: 'draft' })).body.released, (await del('/behavioral/seen?version=3')).status], [true, 409]);
+  // A starter was in the app from the first day, also when it is a draft now.
+  const [talk] = starter('behavioral') as any[];
+  const { version } = (await asBoss(`/behavioral/${talk.id}`)).body;
+  await asBoss(`/behavioral/${talk.id}/status`, { version, status: 'draft' });
+  assert.match((await del(`/behavioral/${talk.id}?version=${version + 1}`)).body.error, /never published/);
+  await asBoss(`/behavioral/${talk.id}/status`, { version: version + 1, status: 'published' });
+});
+
+test('admin: every change is in the log once with who made it, refused ones are not, and a deleted account leaves no name', async () => {
+  const read = async (query = '') => (await call(`/admin/log${query}`, undefined, boss)).body;
+  assert.equal((await call('/admin/log', undefined, { session: 'other' })).status, 403);
+  await db.exec('DELETE FROM admin_log');
+  const as = (session: string) => adminOf({ session });
+  await as('editor')('', { kind: 'behavioral', questions: [fresh('behavioral', 'logged')] });
+  await as('editor')('', { kind: 'behavioral', questions: [fresh('behavioral', 'logged')] }); // taken
+  await asBoss('/behavioral/logged', { version: 1, question: { ...fresh('behavioral', 'logged'), title: 'Two' } }, 'PUT');
+  await asBoss('/behavioral/logged', { version: 1, question: fresh('behavioral', 'logged') }, 'PUT'); // too late
+  await asBoss('/behavioral/logged/status', { version: 2, status: 'published' });
+  await asBoss('/behavioral/logged/status', { version: 3, status: 'hidden' });
+  await call('/admin/ai-limits', { version: (await call('/admin/ai-limits', undefined, boss)).body.version, callsPerDay: 7, callsPerPerson: null }, { ...boss, method: 'PUT' });
+  const home = (await call('/admin/pages/home', undefined, boss)).body;
+  await call('/admin/pages/home', { version: home.version, body: home.body }, { ...boss, method: 'PUT' });
+  const { session } = await join('soon_gone');
+  const { id } = (await call('/admin/users?search=soon_gone', undefined, boss)).body.users[0];
+  for (const blocked of [true, true, false]) await call(`/admin/users/${id}/blocked`, { blocked }, boss);
+  const said = ({ staff, action, kind, target }: any) => [staff, action, kind, target].join(' ');
+  const { changes, next } = await read();
+  assert.deepEqual([changes.map(said).reverse(), next], [[
+    'Staff 2 add behavioral logged', 'Test Owner edit behavioral logged', 'Test Owner published behavioral logged', 'Test Owner hidden behavioral logged',
+    'Test Owner edit ai-limits ', 'Test Owner edit home ', 'Test Owner block user soon_gone', 'Test Owner unblock user soon_gone',
+  ], null]);
+  assert.deepEqual([changes[0].details, changes.find((c: any) => c.kind === 'ai-limits').details], [null, { callsPerDay: 7, callsPerPerson: null }]);
+  assert.equal((await call('/account/me', undefined, { session })).status, 401);
+  const back = (await call('/account/login', { username: 'soon_gone', password })).body.session;
+  await call('/account/delete', { password }, { session: back });
+  assert.ok(!JSON.stringify([await read(), (await db.query('SELECT * FROM admin_log')).rows]).includes('soon_gone'));
+  await db.exec("INSERT INTO admin_log (staff_id, staff, action) SELECT '1', 'x', 'edit' FROM generate_series(1, 100)");
+  const one = await read();
+  assert.deepEqual([one.changes.length, (await read(`?before=${one.next}`)).changes.length], [100, 8]);
+});
+
+test('/ready can be read by the admin pages only, and staging without its own core lets no staff in', async () => {
+  const at = 'https://admin.tuneonus.com';
+  const ready = (origin?: string) => call('/ready', undefined, { root: true, origin });
+  assert.equal((await ready(at)).headers.get('access-control-allow-origin'), at);
+  assert.deepEqual([(await ready()).status, (await ready('https://evil.example')).status], [200, 403]);
+  const { coreApiUrl } = config;
+  const { error } = console;
+  console.error = () => {};
+  config.coreApiUrl = '';
+  assert.equal((await asBoss('')).status, 503);
+  config.coreApiUrl = coreApiUrl;
+  console.error = error;
 });

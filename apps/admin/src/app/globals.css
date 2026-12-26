@@ -17,6 +17,7 @@ pre { padding: 12px; border-radius: 6px; background: var(--ground); overflow-x: 
 :focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
 [tabindex="-1"]:focus { outline: 0; }
 .muted, .hint { color: var(--muted); }
+.results { display: grid; gap: 8px; padding-left: 18px; overflow-wrap: anywhere; }
 .good { color: var(--good); font-weight: 600; }
 .wrong { color: var(--bad); }
 small { display: block; font-size: .85rem; }

@@ -1,7 +1,7 @@
 "use client";
 import { brand } from "@/config/brand";
 import { currentTarget } from "@/config/target";
-import { api, core, type Staff } from "@/shared/api";
+import { api, ApiError, core, serverReady, type Staff } from "@/shared/api";
 import { PageHeader } from "@/shared/ui";
 import { type Loaded, useLoad } from "@/shared/useLoad";
 
@@ -29,18 +29,22 @@ export function Settings() {
   const target = currentTarget()!;
   const staff = useLoad(() => timed(async () => (await core<{ user: Staff }>("/auth/me")).user));
   const server = useLoad(() => timed(() => api("/ai-limits")));
+  const setup = useLoad(() => timed(async () => {
+    if (!(await serverReady())) throw new ApiError("Not ready. Its database may need the setup of this version (services/api/README.md).", 503);
+  }));
   const me = staff.data?.answer;
   const grant = me?.products?.onusbits;
   return (
     <>
       <PageHeader title="Settings" note="What this admin is connected to. These are set when it is built, so they can't be changed here.">
-        <button type="button" className="button" disabled={staff.busy || server.busy} onClick={() => { void staff.reload(); void server.reload(); }}>Check again</button>
+        <button type="button" className="button" disabled={staff.busy || server.busy || setup.busy} onClick={() => [staff, server, setup].forEach((x) => void x.reload())}>Check again</button>
       </PageHeader>
       <section className="card">
         <h2>Connections</h2>
         <dl className="facts">
           <Health name="TuneOnus sign-in" what="Asked who you are" of={staff} />
           <Health name="OnusBits API and database" what="Read the AI limits, which needs the API, its database and the staff check" of={server} />
+          <Health name="Database setup" what="Asked the server’s own readiness check" of={setup} />
         </dl>
       </section>
       <section className="card">

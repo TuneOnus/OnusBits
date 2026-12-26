@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "assets": "node scripts/copy-assets.mjs",
+    "predev": "npm run assets",
     "dev": "NEXT_PUBLIC_ADMIN_ENV=local NEXT_PUBLIC_ADMIN_ORIGIN=http://localhost:3002 next dev -p 3002",
+    "prebuild": "npm run assets",
     "build": "next build --webpack",
     "start": "next start -p 3002",
     "lint": "tsc --noEmit",
+    "pretest": "npm run assets",
     "test": "vitest run",
     "cf:build": "opennextjs-cloudflare build",
     "cf:dry-run": "opennextjs-cloudflare build && wrangler deploy --dry-run"
@@ -15,6 +19,7 @@
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/mukta-malar": "^5.3.1",
     "next": "^16.5.3",
+    "pyodide": "^314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
