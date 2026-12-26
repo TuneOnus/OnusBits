@@ -23,12 +23,18 @@ test("features use each other only through index, and shared code uses no featur
 });
 
 test("only the exact servers, and no default: a missing, unknown or look-alike setting gives none", () => {
-  const good = readTarget("staging", "https://onusbits-admin-staging.tuneonus.workers.dev");
+  const stageOrigin = "https://development-onusbits-admin.tuneonus.workers.dev";
+  const good = readTarget("staging", stageOrigin);
+  expect(readTarget("staging", stageOrigin, "development")).toEqual(good);
+  for (const branch of ["main", "review", "staging", "admin-preview"])
+    expect(readTarget("staging", stageOrigin, branch)).toBeNull();
+  expect(readTarget("local", "http://localhost:3002", "development")).toBeNull();
   expect([good?.core, good?.api]).toEqual(["https://tuneonus-api-router-staging.tuneonus.workers.dev", "https://onusbits-api.onrender.com/onusbits/v1"]);
   expect(readTarget("local", "http://localhost:3002")?.api).toBe("http://localhost:5000/onusbits/v1");
   for (const [env, origin] of [
     [undefined, undefined], ["staging", undefined], ["staging", ""], ["", "http://localhost:3002"], ["production", "https://onusbits-admin.tuneonus.com"],
-    ["staging", "https://onusbits-admin.tuneonus.com"], ["staging", "http://localhost:3002"], ["staging", "https://x.tuneonus.workers.dev/"],
+    ["staging", "https://onusbits-admin.tuneonus.com"], ["staging", "https://onusbits-admin-staging.tuneonus.workers.dev"], ["staging", "https://x.tuneonus.workers.dev"],
+    ["staging", `${stageOrigin}/`], ["staging", `${stageOrigin}?x`], ["staging", "http://localhost:3002"], ["staging", "https://x.tuneonus.workers.dev/"],
     ["staging", "https://x.tuneonus.workers.dev.evil.example"], ["staging", "https://eviltuneonus.workers.dev"], ["staging", "http://x.tuneonus.workers.dev"],
     ["local", "https://x.tuneonus.workers.dev"], ["local", "http://localhost.evil.example:3002"], ["constructor", "http://localhost:3002"],
   ]) expect(readTarget(env, origin), `${env} ${origin}`).toBeNull();

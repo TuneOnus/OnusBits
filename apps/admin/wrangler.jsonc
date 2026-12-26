@@ -1,12 +1,15 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // PROPOSED, NOT APPROVED. This Worker does not exist yet, and nothing here creates it: package.json has only a dry run.
-  // It is never "onusbits" (bits.tuneonus.com) or "onusbits-preview" (the learner preview).
-  "name": "onusbits-admin-staging",
+  // Staging-only named Preview: development-onusbits-admin.tuneonus.workers.dev.
+  // This config does not create a Worker or enable the production route.
+  // Never use "onusbits" (bits.tuneonus.com) or "onusbits-preview" (learner preview).
+  "name": "onusbits-admin",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-16",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  // A workers.dev address only. No routes, custom domains, storage, variables or secrets.
-  "workers_dev": true
+  // Named workers.dev Preview only; no default Worker route, custom domain, storage, variables or secrets.
+  "workers_dev": false,
+  "preview_urls": true,
+  "previews": {}
 }

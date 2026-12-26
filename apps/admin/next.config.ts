@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 import { readTarget } from "./src/config/target";
 
 const dev = process.env.NODE_ENV !== "production";
-const target = readTarget(process.env.NEXT_PUBLIC_ADMIN_ENV, process.env.NEXT_PUBLIC_ADMIN_ORIGIN);
-if (!target) throw new Error("Set NEXT_PUBLIC_ADMIN_ENV and NEXT_PUBLIC_ADMIN_ORIGIN to an allowed pair. See .env.example and src/config/target.ts.");
+const target = readTarget(process.env.NEXT_PUBLIC_ADMIN_ENV, process.env.NEXT_PUBLIC_ADMIN_ORIGIN, process.env.WORKERS_CI_BRANCH);
+if (!target) throw new Error("Set the exact local or staging admin target. Cloudflare Builds may use only the development branch with the approved staging origin. See .env.example and src/config/target.ts.");
 
 const csp = [
   "default-src 'self'",

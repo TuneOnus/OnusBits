@@ -33,17 +33,29 @@ The tests run the screens against the real API code with a database in memory an
 
 Two public values, read while building (`.env.example`). The build stops when they are missing or not an allowed pair, and the page signs nobody in at any other address. There are no secrets, and there is no production entry until the owner approves one.
 
-## Cloudflare: prepared, not deployed
+## Cloudflare: staging configuration, not deployed
 
-`npm run cf:dry-run` builds the Worker and shows what a deploy would send, without an account. There is no deploy script on purpose. The Worker `onusbits-admin-staging` and the address `onusbits-admin.tuneonus.com` are proposals.
+The only approved staging target for this configuration is the `development` Preview of Worker `onusbits-admin`, at `https://development-onusbits-admin.tuneonus.workers.dev`. The default Worker route is disabled; there are no custom domains, production settings, variables or secrets in Wrangler. The Central Admin section remains unchanged.
 
-After the owner approves a staging Worker:
+From a clean full checkout (Node 24), review the local bundle without a Cloudflare account:
 
-1. This admin, while building: `NEXT_PUBLIC_ADMIN_ENV`, `NEXT_PUBLIC_ADMIN_ORIGIN`. Build root `apps/admin`, with the full checkout.
-2. OnusBits staging API: add the admin's address to `ADMIN_ORIGINS`, and set `CORE_API_URL` to the staging core. While it is empty, no staff get in.
-3. Staging core: add the address to `ADMIN_ORIGINS`. If the staging gateway has `CORS_ORIGINS` or `CORE_CORS_ORIGINS`, add it there too.
+    npm --prefix services/api ci
+    cd apps/admin
+    npm ci
+    npm run lint
+    npm test -- test/units.test.ts -t "only the exact servers"
+    NEXT_PUBLIC_ADMIN_ENV=staging NEXT_PUBLIC_ADMIN_ORIGIN=https://development-onusbits-admin.tuneonus.workers.dev npm run cf:dry-run
 
-The address must be on `tuneonus.workers.dev`, the same site as the staging gateway. Elsewhere the browser does not send core's refresh cookie, and each reload needs a new sign-in.
+Keep `services/api` and `apps/web/public/runner/worker.js` available when building. Do not include `.env` or `.dev.vars` files or any live keys. `cf:dry-run` does not create a Worker or deploy anything.
+
+Only after separate hosting approval and the existing staging API schema, home row and `/ready` have passed verification:
+
+1. Build root `apps/admin`; keep full checkout. Build command `npm run cf:build`; Preview command `npx wrangler preview --name development`. Only `development` may run the Cloudflare Builds job; do not enable production builds or a production deploy command.
+2. Build public values: `NEXT_PUBLIC_ADMIN_ENV=staging` and `NEXT_PUBLIC_ADMIN_ORIGIN=https://development-onusbits-admin.tuneonus.workers.dev`.
+3. Existing OnusBits staging API `https://onusbits-api.onrender.com/onusbits/v1`: append the approved admin origin to `ADMIN_ORIGINS`, and verify `CORE_API_URL` is staging only. If core is not set, no staff get in. No other API or database changes are authorized by this configuration.
+4. Existing staging core/gateway: allow exactly the same admin origin, preserving existing origins. Core `https://tuneonus-api-router-staging.tuneonus.workers.dev` stays on the same site as the admin for its refresh cookie. Neither production nor live payment is enabled here.
+
+Only after verifying the guest sign-in page and old/new credentials-enabled CORS should approved synthetic staff test authenticated admin operations. Do not create storage, routes or extra Workers.
 
 ## What is changed in the code, not here
 

@@ -19,7 +19,7 @@ const servers = {
     core: "https://tuneonus-api-router-staging.tuneonus.workers.dev",
     api: "https://onusbits-api.onrender.com/onusbits/v1",
     payments: "https://development-tuneonus-dashboard.tuneonus.workers.dev/commerce",
-    origin: /^https:\/\/[a-z0-9-]+\.tuneonus\.workers\.dev$/,
+    origin: /^https:\/\/development-onusbits-admin\.tuneonus\.workers\.dev$/,
   },
   local: {
     core: "http://localhost:5001",
@@ -30,7 +30,9 @@ const servers = {
 };
 
 /** The servers for these settings, or null when they are missing or not allowed. */
-export function readTarget(env: string | undefined, origin: string | undefined): Target | null {
+export function readTarget(env: string | undefined, origin: string | undefined, workersBranch?: string): Target | null {
+  // A Cloudflare Builds job may use the approved staging branch only. Local/test builds have no CI branch.
+  if (workersBranch && (workersBranch !== "development" || env !== "staging")) return null;
   if (env !== "staging" && env !== "local") return null;
   const { origin: allowed, ...rest } = servers[env];
   return origin && allowed.test(origin) ? { env, origin, ...rest } : null;
