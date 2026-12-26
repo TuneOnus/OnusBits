@@ -4,6 +4,7 @@ import { RoomFrame, useInterview } from "@/features/interviewer";
 import type { RoomProps } from "@/shared/types";
 import { Board } from "./Board";
 import { Walk } from "./Details";
+import { hintsTa } from "./hintsTa";
 import { checkBoard, POINTS_PER_HINT } from "./rules";
 import type { DesignTopic, DesignWork } from "./types";
 
@@ -19,6 +20,9 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<DesignW
     work: () => ({ ...board.current, notes, hintsUsed: hints.length }),
   });
 
+  const { coach } = iv.choices;
+  const inTamil = (hint: string): string | undefined => (coach === "ta" ? hintsTa[hint] : undefined);
+
   // The next thing missing from the board as it is now.
   const hint = () => {
     const next = checkBoard(t, { ...board.current, notes, hintsUsed: 0 }).find((c) => !c.ok && !hints.includes(c.say));
@@ -31,7 +35,7 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<DesignW
       <h1>{t.title}</h1>
       <p className="muted">{t.group}, {t.level.toLowerCase()}</p>
       {t.brief.map((x) => <p key={x}>{x}</p>)}
-      {iv.choices.coach === "ta" && <p lang="ta" className="tamil">{t.ta}</p>}
+      {coach === "ta" && <p lang="ta" className="tamil">{t.ta}</p>}
       <h2>Numbers</h2>
       <ul>{t.numbers.map((x) => <li key={x}>{x}</li>)}</ul>
       {iv.live && (
@@ -41,10 +45,10 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<DesignW
             <textarea rows={8} maxLength={8000} value={notes} onChange={(e) => setNotes(e.target.value)}
               placeholder="What must it do? Rough load. Main API calls. What you store. Trade-offs." />
           </label>
-          {hints.length > 0 && <ul className="hint">{hints.map((h) => <li key={h}>{h}</li>)}</ul>}
+          {hints.length > 0 && <ul className="hint">{hints.map((h) => <li key={h} lang={inTamil(h) && "ta"}>{inTamil(h) ?? h}</li>)}</ul>}
           {iv.stage !== "scope" && <button className="quiet" onClick={hint}>What is missing? (−{POINTS_PER_HINT} points)</button>}
           {mode === "practice" && <button className="quiet" aria-pressed={walk} onClick={() => setWalk(!walk)}>See one strong design</button>}
-          {walk && <Walk t={t} />}
+          {walk && <Walk t={t} coach={coach} />}
         </>
       )}
     </>

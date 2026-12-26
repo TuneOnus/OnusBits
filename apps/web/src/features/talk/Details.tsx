@@ -3,10 +3,10 @@ import Link from "next/link";
 import type { Coach } from "@/shared/types";
 import type { Question, TalkWork } from "./types";
 
-export const StrongAnswer = ({ q }: { q: Question }) => (
+export const StrongAnswer = ({ q, coach }: { q: Question; coach: Coach }) => (
   <>
     <ul>{q.points.map((p) => <li key={p}>{p}</li>)}</ul>
-    {q.ta && <p lang="ta">{q.ta}</p>}
+    {coach === "ta" && q.ta && <p lang="ta">{q.ta}</p>}
   </>
 );
 
@@ -19,7 +19,7 @@ export function Details({ work, coach, again }: { work: TalkWork; coach: Coach; 
         <div key={q.ask.en} className="qa">
           <h3 lang={coach}>{i + 1}. {q.ask[coach]}</h3>
           {work.answers[i] && <details><summary>Your answer</summary><p>{work.answers[i]}</p></details>}
-          <StrongAnswer q={q} />
+          <StrongAnswer q={q} coach={coach} />
           {again && <p><Link href={again(q)}>Answer this one again</Link></p>}
         </div>
       ))}

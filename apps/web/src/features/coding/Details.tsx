@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Ticks } from "@/shared/Ticks";
 import type { Coach } from "@/shared/types";
 import type { CodingWork, Problem } from "./types";
 
@@ -7,7 +8,7 @@ export function Explanation({ p, lang, codeLang }: { p: Problem; lang: Coach; co
   return (
     <>
       <p lang={lang}><strong>Pattern: {p.pattern[lang]}</strong></p>
-      <ol lang={lang}>{p.explain[lang].map((x) => <li key={x}>{x}</li>)}</ol>
+      <ol lang={lang}>{p.explain[lang].map((x) => <li key={x}><Ticks>{x}</Ticks></li>)}</ol>
       <pre>{p.solution[codeLang]}</pre>
     </>
   );

@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { RoomFrame, useInterview } from "@/features/interviewer";
 import { api, ApiError } from "@/shared/api";
 import { Editor } from "@/shared/Editor";
+import { Ticks } from "@/shared/Ticks";
 import type { RoomProps } from "@/shared/types";
 import { diff, join, type Piece } from "./diff";
 import { SeniorityPick, useTests } from "./parts";
@@ -76,10 +77,10 @@ export function BuildRoom({ question: t, mode, onFinish, initial }: RoomProps<Bu
   const task = (
     <>
       <h1>{t.title}</h1>
-      {t.brief.map((x) => <p key={x}>{x}</p>)}
+      {t.brief.map((x) => <p key={x}><Ticks>{x}</Ticks></p>)}
       {iv.choices.coach === "ta" && <p lang="ta" className="tamil">{t.ta}</p>}
       <h2>It must</h2>
-      <ul>{t.must.map((x) => <li key={x}>{x}</li>)}</ul>
+      <ul>{t.must.map((x) => <li key={x}><Ticks>{x}</Ticks></li>)}</ul>
       <p className="hint">The assistant {edits ? "changes the file, and you take or refuse each change" : "only talks: you read its code and write your own"}. It makes mistakes on purpose, as real ones do. Check its work.</p>
       {iv.stage === "plan" && (
         <form onSubmit={(e) => { e.preventDefault(); iv.note(`Wrote a plan\n${plan}`, "work", "quiet"); }}>

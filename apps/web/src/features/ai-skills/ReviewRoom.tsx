@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { RoomFrame, useInterview } from "@/features/interviewer";
 import { Editor } from "@/shared/Editor";
+import { Ticks } from "@/shared/Ticks";
 import type { RoomProps } from "@/shared/types";
 import { SeniorityPick, useTests } from "./parts";
 import type { Comment, Result, ReviewTopic, ReviewWork, Severity } from "./types";
@@ -98,7 +99,7 @@ export function ReviewRoom({ question: t, mode, onFinish }: RoomProps<ReviewWork
           body: (
             <>
               <h1>{t.title}</h1>
-              {t.description.map((x) => <p key={x}>{x}</p>)}
+              {t.description.map((x) => <p key={x}><Ticks>{x}</Ticks></p>)}
               {iv.choices.coach === "ta" && <p lang="ta" className="tamil">{t.ta}</p>}
               {iv.stage === "after" && comments.length > 0 && (
                 <><h2>Your comments</h2><ul>{comments.map((c, i) => <li key={i}>Line {c.line}: {c.text}</li>)}</ul></>

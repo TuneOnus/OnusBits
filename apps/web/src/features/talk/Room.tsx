@@ -71,7 +71,7 @@ export function Talk({ kind, question: topic, mode, questions, context = "", sto
               : <button className="quiet" onClick={voice.listen}>Speak</button>)}
             <button className="quiet" aria-pressed={shown} onClick={() => setShown(!shown)}>What a strong answer covers</button>
           </div>
-          {shown && <div className="hint"><StrongAnswer q={q} /></div>}
+          {shown && <div className="hint"><StrongAnswer q={q} coach={coach} /></div>}
         </>
       )}
       <div className="bar">

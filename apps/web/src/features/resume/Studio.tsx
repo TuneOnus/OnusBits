@@ -10,13 +10,14 @@ import type { Doc } from "./types";
 
 const blank = `<h1>Your name</h1><p>Email | Phone | City | Links</p><h2>Summary</h2><p></p><h2>Skills</h2><p></p><h2>Experience</h2><h3>Role, company, dates</h3><ul><li><p>What you did, and what changed because of it</p></li></ul><h2>Projects</h2><ul><li><p></p></li></ul><h2>Education</h2><p></p>`;
 
-export function Studio() {
+/** `accounts` is false on a site without sign-in. */
+export function Studio({ accounts }: { accounts: boolean }) {
   const { owner, failed } = useResumeOwner();
   if (owner === null) return <main className="page">{failed ? "Could not verify your account. Reload to retry." : "Checking your account…"}</main>;
-  return <Workspace key={owner} owner={owner} />;
+  return <Workspace key={owner} owner={owner} accounts={accounts} />;
 }
 
-function Workspace({ owner }: { owner: string }) {
+function Workspace({ owner, accounts }: { owner: string; accounts: boolean }) {
   const router = useRouter();
   const [docs, setDocs] = useState<Doc[] | null>(null);
   const [openId, setOpenId] = useState("");
@@ -102,7 +103,7 @@ function Workspace({ owner }: { owner: string }) {
         <div>
           <h1>Resume builder</h1>
           <p className="muted">Keep one full resume, make a version for each job, and practise the interview it leads to. Drafts are stored on this device.</p>
-          <p>{owner ? "Your drafts are shown only when you sign in to this account in this browser." : "Guest drafts and older drafts without an account are shared with anyone using this browser. Sign in before adding personal information on a shared device."}</p>
+          <p>{owner ? "Your drafts are shown only when you sign in to this account in this browser." : accounts ? "Guest drafts and older drafts without an account are shared with anyone using this browser. Sign in before adding personal information on a shared device." : "Anyone using this browser can open them. On a shared device, delete them when you are done."}</p>
         </div>
         <div className="bar">
           <label className="button main">Upload PDF or Word<input type="file" accept=".pdf,.docx" className="hidden-input" onChange={(e) => { void fromFile(e.target.files?.[0]); e.target.value = ""; }} /></label>

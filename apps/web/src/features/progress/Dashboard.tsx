@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import type { RoundInfo, Topic } from "@/shared/types";
 import { activity, due, isSolved, levelFor, pickNext, roomPath, streak } from "./plan";
 import { useHistory } from "./useHistory";
@@ -11,18 +11,24 @@ const day = (at: string) => new Date(at).toLocaleDateString("en-IN", { day: "num
 /** What to do next and how it has been going. `welcome` shows until there is something to show. */
 export function Dashboard({ rounds, topics, welcome }: { rounds: Record<string, RoundInfo<any, any>>; topics: Record<string, Topic[]>; welcome: ReactNode }) {
   const history = useHistory();
+  const shown = Boolean(history?.length);
+  // This list appears after the page has jumped to a section below it, and pushes that section down. Jump again.
+  useEffect(() => {
+    if (shown && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [shown]);
   if (!history?.length) return welcome;
   const now = Date.now();
   const of = (kind: string) => topics[kind] ?? [];
   const today = due(history, now).filter((e) => rounds[e.kind] && of(e.kind).some((t) => t.id === e.topicId)).slice(0, 5);
   const last = history[0];
-  const info = rounds[last.kind];
-  const next = info && of(last.kind).length ? pickNext(last.kind, of(last.kind), history, last.topicId) : undefined;
+  // More of the same kind, or the first kind with something else to do: "Your resume" has only one round.
+  const kind = [last.kind, ...Object.keys(rounds)].find((k) => rounds[k] && of(k).some((t) => t.id !== last.topicId));
+  const next = kind === undefined ? undefined : { kind, topic: pickNext(kind, of(kind), history, last.topicId) };
   const days = activity(history, WEEKS * 7, now);
   const run = streak(history, now);
   return (
     <>
-      <section>
+      {(today.length > 0 || next) && <section>
         <h1>{today.length ? "Do these again today" : "Next for you"}</h1>
         {today.length > 0 && <p className="muted">Coming back after 3, 7 and 21 days is what makes it stick.</p>}
         <ul className="list">
@@ -36,14 +42,14 @@ export function Dashboard({ rounds, topics, welcome }: { rounds: Record<string, 
           ))}
           {next && (
             <li>
-              <Link href={roomPath(last.mode, last.kind, next.id)}>
-                <span><strong>{next.title}</strong><br /><span className="muted">New {info.name.toLowerCase()} round at your level</span></span>
-                <span className="muted">{next.level}</span>
+              <Link href={roomPath(last.mode, next.kind, next.topic.id)}>
+                <span><strong>{next.topic.title}</strong><br /><span className="muted">New {rounds[next.kind].name.toLowerCase()} round at your level</span></span>
+                <span className="muted">{next.topic.level}</span>
               </Link>
             </li>
           )}
         </ul>
-      </section>
+      </section>}
 
       <section>
         <h2>{run ? `${run} ${run === 1 ? "day" : "days"} in a row` : "Last 12 weeks"}</h2>

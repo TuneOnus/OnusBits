@@ -3,14 +3,14 @@ import type { Coach } from "@/shared/types";
 import { boardText, checkBoard } from "./rules";
 import type { DesignTopic, DesignWork } from "./types";
 
-export const Walk = ({ t }: { t: DesignTopic }) => (
+export const Walk = ({ t, coach }: { t: DesignTopic; coach: Coach }) => (
   <>
     <ol>{t.walk.map((x) => <li key={x}>{x}</li>)}</ol>
-    <p lang="ta">{t.walkTa}</p>
+    {coach === "ta" && <p lang="ta">{t.walkTa}</p>}
   </>
 );
 
-export function Details({ question: t, work }: { question: DesignTopic; work: DesignWork; coach: Coach }) {
+export function Details({ question: t, work, coach }: { question: DesignTopic; work: DesignWork; coach: Coach }) {
   return (
     <>
       <section>
@@ -25,7 +25,7 @@ export function Details({ question: t, work }: { question: DesignTopic; work: De
       </section>
       <section>
         <h2>One strong design</h2>
-        <Walk t={t} />
+        <Walk t={t} coach={coach} />
         <h3>Questions to be ready for</h3>
         <ul>{t.deeper.map((x) => <li key={x}>{x}</li>)}</ul>
       </section>

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pick, RoomFrame, useInterview } from "@/features/interviewer";
 import { type CodeLang, firstProblem, Results, type RunOutcome, type Test, useRunner } from "@/features/runner";
 import { Editor } from "@/shared/Editor";
+import { Ticks } from "@/shared/Ticks";
 import type { RoomProps } from "@/shared/types";
 import { getCodeLang, saveCodeLang } from "./choices";
 import { Explanation } from "./Details";
@@ -65,8 +66,8 @@ export function Room({ question: p, mode, onFinish, initial }: RoomProps<CodingW
     <>
       <h1>{p.title}</h1>
       <p className="muted">{p.about}, {p.level.toLowerCase()}</p>
-      {p.statement.map((s) => <p key={s}>{s.split("`").map((x, i) => (i % 2 ? <code key={i}>{x}</code> : x))}</p>)}
-      {coach === "ta" && <p lang="ta" className="tamil">{p.tamil}</p>}
+      {p.statement.map((s) => <p key={s}><Ticks>{s}</Ticks></p>)}
+      {coach === "ta" && <p lang="ta" className="tamil"><Ticks>{p.tamil}</Ticks></p>}
       {p.examples.map((e, i) => (
         <dl className="example" key={i}>
           <dt>Input</dt><dd>{e.input}</dd>
@@ -75,12 +76,12 @@ export function Room({ question: p, mode, onFinish, initial }: RoomProps<CodingW
         </dl>
       ))}
       <h2>Limits</h2>
-      <ul>{p.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+      <ul>{p.limits.map((l) => <li key={l}><Ticks>{l}</Ticks></li>)}</ul>
       {iv.live && (
         <>
           <h2>Find the pattern</h2>
           <ol className="hints">
-            {p.hints.slice(0, hints).map((h, i) => <li key={i} lang={coach}>{h[coach]}</li>)}
+            {p.hints.slice(0, hints).map((h, i) => <li key={i} lang={coach}><Ticks>{h[coach]}</Ticks></li>)}
           </ol>
           {hints < 3 && (
             <button className="quiet" onClick={() => setHints(hints + 1)}>

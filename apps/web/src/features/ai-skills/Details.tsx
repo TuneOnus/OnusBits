@@ -1,5 +1,6 @@
 "use client";
 import type { Coach } from "@/shared/types";
+import { Ticks } from "@/shared/Ticks";
 import { findBugs } from "./rules";
 import type { BuildTopic, BuildWork, ReviewTopic, ReviewWork } from "./types";
 
@@ -12,7 +13,7 @@ export function ReviewDetails({ question: t, work, coach }: { question: ReviewTo
       <ul className="checks">
         {findBugs(t, work.comments).map((b) => (
           <li key={b.say} data-ok={Boolean(b.found)}>
-            <strong>{b.found ? "Found" : "Missed"}, line {b.lines[0]}:</strong> <span lang={coach}>{coach === "ta" ? b.ta : b.say}</span>
+            <strong>{b.found ? "Found" : "Missed"}, line {b.lines[0]}:</strong> <span lang={coach}><Ticks>{coach === "ta" ? b.ta : b.say}</Ticks></span>
             <pre>{lines.slice(b.lines[0] - 1, b.lines[1]).join("\n")}</pre>
             {b.found && <p className="muted">You wrote: {b.found.text}</p>}
           </li>
@@ -24,13 +25,13 @@ export function ReviewDetails({ question: t, work, coach }: { question: ReviewTo
   );
 }
 
-export function BuildDetails({ question: t, work }: { question: BuildTopic; work: BuildWork; coach: Coach }) {
+export function BuildDetails({ question: t, work, coach }: { question: BuildTopic; work: BuildWork; coach: Coach }) {
   return (
     <>
       <section>
         <h2>Mistakes to catch</h2>
         <ul>{t.traps.map((x) => <li key={x}>{x}</li>)}</ul>
-        <p lang="ta">{t.trapsTa}</p>
+        {coach === "ta" && <p lang="ta">{t.trapsTa}</p>}
         <p className="muted">
           You took {work.taken} and refused {work.refused} of the assistant's changes, and ran the tests {work.runs} {work.runs === 1 ? "time" : "times"}.
         </p>

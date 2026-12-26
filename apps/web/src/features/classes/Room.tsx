@@ -4,6 +4,7 @@ import { Pick, RoomFrame, useInterview } from "@/features/interviewer";
 import { Editor, type EditorLang, languageNames } from "@/shared/Editor";
 import type { RoomProps } from "@/shared/types";
 import { Shape } from "./Details";
+import { hintsTa } from "./hintsTa";
 import { POINTS_PER_HINT } from "./rules";
 import type { ClassTopic, ClassWork } from "./types";
 
@@ -20,6 +21,9 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<ClassWo
     work: () => ({ lang, first: first.current, code: code.current.slice(0, 40_000), hintsUsed: hints }),
   });
 
+  const { coach } = iv.choices;
+  const inTamil = (hint: string): string | undefined => (coach === "ta" ? hintsTa[hint] : undefined);
+
   const openPart2 = () => {
     if (!code.current.trim()) return alert("Write your first version, then open part 2.");
     first.current = code.current.slice(0, 40_000);
@@ -31,7 +35,7 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<ClassWo
       <h1>{t.title}</h1>
       <p className="muted">{t.group}, {t.level.toLowerCase()}</p>
       {t.brief.map((x) => <p key={x}>{x}</p>)}
-      {iv.choices.coach === "ta" && <p lang="ta" className="tamil">{t.ta}</p>}
+      {coach === "ta" && <p lang="ta" className="tamil">{t.ta}</p>}
       <h2>It must</h2>
       <ul>{t.must.map((x) => <li key={x}>{x}</li>)}</ul>
       <h2>Walk through these</h2>
@@ -44,12 +48,12 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<ClassWo
       )}
       {iv.live && (
         <>
-          {hints > 0 && <ol className="hints">{t.hints.slice(0, hints).map((h) => <li key={h}>{h}</li>)}</ol>}
+          {hints > 0 && <ol className="hints">{t.hints.slice(0, hints).map((h) => <li key={h} lang={inTamil(h) && "ta"}>{inTamil(h) ?? h}</li>)}</ol>}
           {hints < t.hints.length && <button className="quiet" onClick={() => setHints(hints + 1)}>Show a hint (−{POINTS_PER_HINT} points)</button>}
           {mode === "practice" && iv.stage === "change" && (
             <button className="quiet" aria-pressed={showShape} onClick={() => setShowShape(!showShape)}>See one good shape</button>
           )}
-          {showShape && <Shape t={t} />}
+          {showShape && <Shape t={t} coach={coach} />}
         </>
       )}
     </>

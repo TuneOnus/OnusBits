@@ -67,7 +67,7 @@ test("on a free key nothing is sent before their yes; then changes are chosen on
       { line: 2, text: "Sped up the order screen with a PostgreSQL index", why: "Shorter" }], missing: ["Kubernetes"], refused: 1 });
   });
   localStorage.setItem(`${brand.id}:resumes`, JSON.stringify([{ id: "a", name: "Kavin", html, at: "2026-01-01" }]));
-  render(<Studio />);
+  render(<Studio accounts />);
   fireEvent.click(await screen.findByRole("button", { name: "Kavin" }));
   fireEvent.change(await screen.findByLabelText("Paste the job description"), { target: { value: job } });
   const go = (await screen.findByRole("button", { name: "Suggest changes" })) as HTMLButtonElement;
@@ -94,7 +94,7 @@ test("on a free key nothing is sent before their yes; then changes are chosen on
 
 test("a failed save keeps the draft open until a successful retry", async () => {
   vi.stubGlobal("fetch", async () => Response.json({ access: "demo" }));
-  render(<Studio />);
+  render(<Studio accounts />);
   fireEvent.click(await screen.findByText("Start from scratch"));
   const store = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Full", "QuotaExceededError"); });
   try {

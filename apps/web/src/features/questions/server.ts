@@ -9,6 +9,10 @@ export type Topics = Record<string, Topic[]>;
 
 class QuestionsUnavailable extends Error {}
 
+// Each "Build with an AI assistant" task comes twice under one title: the assistant edits the file, or it only talks.
+const named = <T extends Topic>(kind: string, q: T): T =>
+  kind === "ai-build" && q.id.startsWith("chat-") ? { ...q, title: `${q.title} (you write the code)` } : q;
+
 const card = ({ id, title, about, level, minutes, group }: Topic): Topic => ({ id, title, about, level, minutes, group });
 
 // Answers are kept for a minute, so an edit shows up within that time and a short outage goes unnoticed.
@@ -34,14 +38,16 @@ export const getTopics = cache(async (): Promise<Topics> => {
     : Object.entries(starter).flatMap(([kind, list]) => list.map((q) => ({ ...q, kind })));
   if (!Array.isArray(all)) throw new QuestionsUnavailable();
   const topics: Topics = {};
-  for (const q of all) (topics[q.kind] ??= []).push(card(q));
+  for (const q of all) (topics[q.kind] ??= []).push(card(named(q.kind, q)));
   return topics;
 });
 
-export const getQuestion = cache(async (kind: string, id: string): Promise<Question | null> =>
-  hasBackend()
-    ? load<Question>(`/questions/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`)
-    : ((Object.hasOwn(starter, kind) && starter[kind].find((q) => q.id === id)) || null));
+export const getQuestion = cache(async (kind: string, id: string): Promise<Question | null> => {
+  const q = hasBackend()
+    ? await load<Question>(`/questions/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`)
+    : Object.hasOwn(starter, kind) && starter[kind].find((x) => x.id === id);
+  return q ? named(kind, q) : null;
+});
 
 // Keep a missing exercise (null) distinct from a temporarily unreachable service.
 export async function available<T>(request: Promise<T>): Promise<T | undefined> {
