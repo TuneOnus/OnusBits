@@ -1,0 +1,33 @@
+{
+  "name": "onusbits-admin",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "NEXT_PUBLIC_ADMIN_ENV=local NEXT_PUBLIC_ADMIN_ORIGIN=http://localhost:3002 next dev -p 3002",
+    "build": "next build --webpack",
+    "start": "next start -p 3002",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:dry-run": "opennextjs-cloudflare build && wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/mukta-malar": "^5.3.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "4.176.0"
+  }
+}

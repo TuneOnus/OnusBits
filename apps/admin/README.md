@@ -1,0 +1,52 @@
+# OnusBits admin
+
+A separate admin for OnusBits: questions, users, AI limits, payments (read only) and settings. It has no server or database of its own. It uses:
+
+- `services/api`, the existing OnusBits API, for everything about OnusBits. Its contract is in [its README](../../services/api/README.md).
+- TuneOnus core, for the staff sign-in, two-step codes and permissions. The API checks each request with core, so the rules hold without this screen.
+- OnusBuy, through core, for the order summary.
+
+The OnusBits section in Central Admin (TuneOnus-Platform) stays as it is, and is the way back.
+
+## Folders
+
+- `src/features/<name>`: `session`, `dashboard`, `questions`, `users`, `ai-limits`, `payments`, `settings`. A feature uses another only through its `index.ts`; a test checks this.
+- `src/shared`: the two servers (`api.ts`), loading, and small parts of the screen. It knows no feature.
+- `src/config/target.ts`: the only addresses this admin may use.
+- `src/app`: the pages and their frame.
+
+Questions are checked with the API's own rules (`services/api/src/questions/shapes.ts`), so keep the full checkout when building. A new kind of question joins in `features/questions/kinds.ts`.
+
+## Run and test
+
+    npm ci
+    npm run lint     # type check
+    npm test         # needs npm ci in services/api first
+
+The tests run the screens against the real API code with a database in memory and a stand-in for core. They call no hosted server and no AI company.
+
+`npm run dev` opens http://localhost:3002. It expects the API at port 5000 with `ADMIN_ORIGINS=http://localhost:3002` and `CORE_API_URL=http://localhost:5001`, and core at port 5001 with the same `ADMIN_ORIGINS`.
+
+## Settings
+
+Two public values, read while building (`.env.example`). The build stops when they are missing or not an allowed pair, and the page signs nobody in at any other address. There are no secrets, and there is no production entry until the owner approves one.
+
+## Cloudflare: prepared, not deployed
+
+`npm run cf:dry-run` builds the Worker and shows what a deploy would send, without an account. There is no deploy script on purpose. The Worker `onusbits-admin-staging` and the address `onusbits-admin.tuneonus.com` are proposals.
+
+After the owner approves a staging Worker:
+
+1. This admin, while building: `NEXT_PUBLIC_ADMIN_ENV`, `NEXT_PUBLIC_ADMIN_ORIGIN`. Build root `apps/admin`, with the full checkout.
+2. OnusBits staging API: add the admin's address to `ADMIN_ORIGINS`, and set `CORE_API_URL` to the staging core. When it is empty, the live core is asked.
+3. Staging core: add the address to `ADMIN_ORIGINS`. If the staging gateway has `CORS_ORIGINS` or `CORE_CORS_ORIGINS`, add it there too.
+
+The address must be on `tuneonus.workers.dev`, the same site as the staging gateway. Elsewhere the browser does not send core's refresh cookie, and each reload needs a new sign-in.
+
+## What the servers do not offer yet
+
+- Core has no `onusbits` product permission, so only superadmins get in.
+- `/health` and `/ready` can't be read from a browser. Settings makes a real request instead.
+- No delete for questions, no way to try a draft in the app, and no run of a question's code before publishing.
+- No count of blocked users, no AI use of earlier days or of one person, and no log of who changed what.
+- No order list, refund or proof of payment for staff.
