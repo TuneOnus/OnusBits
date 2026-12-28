@@ -2,14 +2,14 @@
 
 The questions and accounts of OnusBits, in its own database (Neon), as its own service (Render).
 
-- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions, and `questions/all` all of them at once for the mobile app, without tests and solutions. `pages/home` gives the words of the website's home page. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render; the admin pages may read `/ready` too.
+- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions, and `questions/all` all of them at once for the mobile app, without tests and solutions. `pages/home` gives the words of the website's home page, `pages/learn` the study guide. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render; the admin pages may read `/ready` too.
 - The web server calls it, with `WEB_SECRET` and the visitor's address, for the rate limits. Browsers call only `admin/*`, from the admin's address.
 - An account is a username and a password, with no email. A one-time recovery code, shown at sign-up, resets a forgotten password.
 - A question is one row: the columns every kind shares, and `body` for the rest, in the shape of the app's `features/<kind>/types.ts`. `status` is `draft`, `published` or `hidden`.
 - A finished round is one row in `rounds`: its line in the history (newest 3000) and its full report (newest 60). Rounds about a resume keep no report, because it quotes the resume. All of it is deleted with the account.
 - Before each AI call the web server asks `ai/use`, which counts it in `ai_use` against `ai_limits`. If the limits can't be read, the app makes no AI call and goes on with the scripted interviewer.
 - `account/purchase` tells a signed-in person whether they have paid for the AI interviewer, and opens the checkout. OnusBuy (TuneOnus's shared checkout, in the core API) keeps the price, orders, payments and refunds. This API asks it, stores nothing, and has no Razorpay key or webhook. It works on staging only, in Test Mode, with `ONUSBUY_URL` and `ONUSBUY_PRODUCT_SECRET`. A refund ends the access within a minute.
-- `seed/` holds the starter questions. The web app uses the same files when it runs without this API. `seed/pages/home.json` holds the first words of the home page.
+- `seed/` holds the starter questions. The web app uses the same files when it runs without this API. `seed/pages/home.json` holds the first words of the home page, `seed/pages/learn.json` the study guide.
 
 ## For the admin (Central Admin in TuneOnus-Platform)
 
@@ -44,6 +44,10 @@ Base: `/onusbits/v1/admin`. Called from the browser at `ADMIN_ORIGINS`, with the
 - Shape: `src/pages/shapes.ts`. An answer to a question may link to a page of the app: `[words](/practice)`. The challenge must be a published question.
 - A change shows on the website within a minute. When the API can't be reached, the site shows the words it was built with.
 
+### Study guide: `/admin/pages/learn`
+
+Read and changed like the home page: `GET /` and `PUT /` with `{ version, body }`. It holds the pattern pages, the level paths, "Before you start", the level finder and the design coach's fixed questions. Shape: `src/pages/shapes.ts`. A question that a pattern or path names by id is left out of the website while it isn't published.
+
 ### Users: `/admin/users`
 
 | Request | Body | Answer |
@@ -75,7 +79,7 @@ Base: `/onusbits/v1/admin`. Called from the browser at `ADMIN_ORIGINS`, with the
 | `GET /?before=` | | `{ changes: [{ id, at, staff, action, kind, target, details }], next }`, newest first, 100 at a time |
 
 - Written in the same statement as each change, by whichever admin made it. Refused changes are not in it, and nothing here changes or deletes a line.
-- `kind` is a kind of question, `home`, `ai-limits` or `user`. A person is kept by number: after their account is deleted, `target` is `null`.
+- `kind` is a kind of question, `home`, `learn`, `ai-limits` or `user`. A person is kept by number: after their account is deleted, `target` is `null`.
 
 ## Local checks
 

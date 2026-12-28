@@ -101,7 +101,7 @@ export default async function Page() {
               <details>
                 <summary>Where is my progress saved?</summary>
                 <p>{hasBackend()
-                  ? "In your account, if you sign in: scores and reports, with your answers and code. Without an account, they stay in this browser, and clearing site data removes them. Your resume always stays in this browser."
+                  ? "In your account, if you sign in: scores and reports, with your answers and code. Without an account, they stay in this browser, and clearing site data removes them. Your resume, bookmarks and notes always stay in this browser."
                   : "Reports and practice history stay in this browser. Return here on the same device to see your scores and suggested exercises. Clearing site data removes that history."}</p>
               </details>
             </div>

@@ -27,3 +27,32 @@ export function checkHome(given: unknown): CheckedHome {
   const r = home.safeParse(given);
   return r.success ? { home: r.data } : { problems: r.error.issues.slice(0, 20).map((i) => `${i.path.join('.') || 'page'}: ${i.message}`) };
 }
+
+// The study guide of the website. A question is named by its id; one that isn't published is left out there.
+const both = z.strictObject({ en: words(600), ta: words(600) });
+const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,59}$/, 'Use small letters, digits and -');
+const ids = z.array(id).min(1).max(60);
+const level = z.enum(['fresher', 'sde-1', 'sde-2']);
+/** True when no two of them have the same key. */
+const apart = <T>(list: T[], key: (x: T) => string) => new Set(list.map(key)).size === list.length;
+
+const learn = z.strictObject({
+  patterns: z.array(z.strictObject({ slug: id, topic: words(60), name: words(80), spot: both, move: both, stop: both, mistakes: both, questions: ids }))
+    .min(1).max(150).refine((all) => apart(all, (p) => p.slug), 'Two patterns have the same slug'),
+  paths: z.array(z.strictObject({ id: level, name: words(40), about: both, steps: z.array(z.strictObject({ title: words(80), questions: ids })).min(1).max(20) }))
+    .min(1).max(3).refine((all) => apart(all, (p) => p.id), 'Two paths have the same id'),
+  before: z.array(z.strictObject({ title: words(80), why: both, link: words(80), url: z.string().max(300).regex(/^https:\/\/[^\s/]+\.[^\s]+$/, 'A full https:// address') }))
+    .min(1).max(20).refine((all) => apart(all, (x) => x.title), 'Two items have the same title'),
+  guide: z.strictObject({
+    questions: z.array(z.strictObject({ ask: both, options: z.tuple([both, both, both]) })).min(1).max(10),
+    results: z.array(z.strictObject({ path: level, upTo: z.number().int().min(0).max(20), say: both })).min(1).max(3),
+  }),
+  coach: z.strictObject({ start: z.array(both).min(1).max(10), parts: z.record(z.string().max(30), both), link: both, loose: both, other: both }),
+});
+export type Learn = z.infer<typeof learn>;
+
+export type CheckedLearn = { learn: Learn; problems?: undefined } | { learn?: undefined; problems: string[] };
+export function checkLearn(given: unknown): CheckedLearn {
+  const r = learn.safeParse(given);
+  return r.success ? { learn: r.data } : { problems: r.error.issues.slice(0, 20).map((i) => `${i.path.join('.') || 'page'}: ${i.message}`) };
+}

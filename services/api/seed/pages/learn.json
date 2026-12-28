@@ -1,0 +1,1964 @@
+{
+ "patterns": [
+  {
+   "slug": "fixed-window",
+   "topic": "Sliding window",
+   "name": "Fixed-size window",
+   "spot": {
+    "en": "The question gives the length of the run: k minutes, k letters, the size of a word.",
+    "ta": "Run-ஓட நீளம் கேள்விலேயே இருக்கும்: k நிமிஷம், k எழுத்து, ஒரு word-ஓட size."
+   },
+   "move": {
+    "en": "Build the first window, then slide: add the one that enters and remove the one that leaves. Never recount the whole window.",
+    "ta": "முதல் window-ஐ கட்டுங்க. அப்புறம் நகர்த்தும்போது உள்ள வர்றதை சேருங்க, வெளிய போறதை கழிங்க. முழு window-ஐ திரும்ப எண்ணாதீங்க."
+   },
+   "stop": {
+    "en": "Stop when the right end passes the last item. If the list is shorter than k, decide the answer first.",
+    "ta": "வலது முனை கடைசி item-ஐ தாண்டினா நிறுத்துங்க. List k-ஐ விட சின்னதா இருந்தா என்ன பதில்னு முதல்லயே முடிவு பண்ணுங்க."
+   },
+   "mistakes": {
+    "en": "Off by one when dropping the left item. Forgetting to check the very first window.",
+    "ta": "இடது item-ஐ எடுக்கும்போது ஒண்ணு கூட/குறைச்சல். முதல் window-ஐ check பண்ண மறக்கிறது."
+   },
+   "questions": [
+    "busiest-minutes",
+    "hidden-shuffles"
+   ]
+  },
+  {
+   "slug": "growing-window",
+   "topic": "Sliding window",
+   "name": "Window that grows and shrinks",
+   "spot": {
+    "en": "Longest or shortest run of neighbours that keeps a rule: a total within a limit, no repeats, every word present.",
+    "ta": "ஒரு rule-ஐ மீறாத அடுத்தடுத்த items-ல நீளமானது அல்லது சின்னது: total limit-க்குள்ள, repeat இல்லாம, எல்லா word-ம் இருக்கணும்."
+   },
+   "move": {
+    "en": "Move the right end one step at a time. While the rule is broken (longest) or still holds (shortest), move the left end in.",
+    "ta": "வலது முனையை ஒவ்வொரு step-ஆ நகர்த்துங்க. Rule உடைஞ்சா (longest), அல்லது இன்னும் சரியா இருந்தா (shortest), இடது முனையை உள்ள கொண்டு வாங்க."
+   },
+   "stop": {
+    "en": "The left end never goes back, so both ends move at most n times each. Update the best only when the window is valid.",
+    "ta": "இடது முனை பின்னாடி போகாது, அதனால ரெண்டு முனையும் அதிகபட்சம் n தடவை தான். Window valid-ஆ இருக்கும்போது மட்டும் best-ஐ மாத்துங்க."
+   },
+   "mistakes": {
+    "en": "Using `if` where `while` is needed to shrink. Trying this when numbers can be negative, where shrinking no longer helps.",
+    "ta": "சுருக்க `while` வேண்டிய இடத்துல `if` போடுறது. Negative numbers இருக்கும்போது இதை use பண்றது, அப்போ சுருக்கினா உதவாது."
+   },
+   "questions": [
+    "context-window",
+    "no-repeat-stretch",
+    "repaint",
+    "smallest-cover"
+   ]
+  },
+  {
+   "slug": "queue-window",
+   "topic": "Sliding window",
+   "name": "Window kept in a queue",
+   "spot": {
+    "en": "Only recent events count, or you need the biggest value of every window.",
+    "ta": "சமீபத்துல நடந்தது மட்டும் கணக்கு, அல்லது ஒவ்வொரு window-லயும் பெரிய value வேணும்."
+   },
+   "move": {
+    "en": "Keep times or places in a deque. Drop from the front what is too old; for peaks, drop from the back what is smaller than the new one.",
+    "ta": "Time அல்லது index-ஐ deque-ல வைங்க. பழசை முன்னாடி இருந்து எடுங்க; peak-க்கு, புதுசை விட சின்னதை பின்னாடி இருந்து எடுங்க."
+   },
+   "stop": {
+    "en": "Stop dropping from the front as soon as the oldest one is still inside the window.",
+    "ta": "முன்னாடி இருக்கிற பழசு இன்னும் window-குள்ள இருந்தா அதுக்கு மேல எடுக்காதீங்க."
+   },
+   "mistakes": {
+    "en": "Keeping values instead of places, so you can't tell what has expired. Using a list and removing from its front.",
+    "ta": "Index-க்கு பதிலா value-ஐ வைக்கிறது, அப்போ எது expire ஆச்சுன்னு தெரியாது. List-ஓட முன்னாடி இருந்து எடுக்கிறது."
+   },
+   "questions": [
+    "rate-limit",
+    "window-peaks"
+   ]
+  },
+  {
+   "slug": "bracket-matching",
+   "topic": "Stack",
+   "name": "Matching brackets with a stack",
+   "spot": {
+    "en": "Things open and close, and the last one opened must close first.",
+    "ta": "ஒண்ணு open ஆகி close ஆகணும், கடைசியா open ஆனது முதல்ல close ஆகணும்."
+   },
+   "move": {
+    "en": "Push each opening one. On a closing one, the top of the stack must be its partner. To measure a clean stretch, keep places, not characters.",
+    "ta": "Open-ஐ push பண்ணுங்க. Close வந்தா stack-ஓட மேல இருக்கிறது அதோட ஜோடியா இருக்கணும். சரியான stretch-ஐ அளக்க எழுத்தை விட index-ஐ வைங்க."
+   },
+   "stop": {
+    "en": "At the end of the text the stack must be empty; what is left was never closed.",
+    "ta": "Text முடிஞ்சதும் stack காலியா இருக்கணும்; மிச்சம் இருக்கிறது close ஆகலை."
+   },
+   "mistakes": {
+    "en": "Reading the top of an empty stack. Only counting opens and closes, which misses a wrong order.",
+    "ta": "காலி stack-ஓட top-ஐ படிக்கிறது. Open, close எண்ணிக்கையை மட்டும் பார்த்தா தப்பான order தெரியாது."
+   },
+   "questions": [
+    "prompt-brackets",
+    "clean-brackets"
+   ]
+  },
+  {
+   "slug": "nested-stack",
+   "topic": "Stack",
+   "name": "Stack for things inside things",
+   "spot": {
+    "en": "An expression or template has parts inside other parts, and the inner one must be worked out first.",
+    "ta": "Expression அல்லது template-ல ஒண்ணுக்குள்ள இன்னொண்ணு; உள்ள இருக்கிறதை முதல்ல முடிக்கணும்."
+   },
+   "move": {
+    "en": "Keep unfinished work on the stack. When something inner closes, work it out and put the result back into the level outside.",
+    "ta": "முடியாத வேலையை stack-ல வைங்க. உள்ள இருக்கிறது close ஆனதும் கணக்கு போட்டு, பதிலை வெளிய level-ல சேருங்க."
+   },
+   "stop": {
+    "en": "Stop when the input ends, then finish whatever is still on the stack.",
+    "ta": "Input முடிஞ்சதும் stack-ல மிச்சம் இருக்கிறதை முடிச்சுட்டு நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Taking the two sides in the wrong order for minus and divide. Missing numbers with more than one digit.",
+    "ta": "Minus, divide-க்கு ரெண்டு பக்கத்தையும் மாத்தி எடுக்கிறது. ஒரு digit-க்கு மேல இருக்கிற number-ஐ விடுறது."
+   },
+   "questions": [
+    "calculator-steps",
+    "expand-template"
+   ]
+  },
+  {
+   "slug": "monotonic-stack",
+   "topic": "Monotonic stack",
+   "name": "Stack that stays in order",
+   "spot": {
+    "en": "For each item you need the next or previous one that is bigger or smaller.",
+    "ta": "ஒவ்வொரு item-க்கும் அடுத்த அல்லது முந்தைய பெரிய/சின்ன ஒண்ணு வேணும்."
+   },
+   "move": {
+    "en": "Keep places whose answer is still unknown, in order. A new item answers and removes everything it beats.",
+    "ta": "இன்னும் பதில் தெரியாத index-களை order-ஆ வைங்க. புது item யாரை ஜெயிக்குதோ அவங்களுக்கு பதில் சொல்லி எடுத்துடுங்க."
+   },
+   "stop": {
+    "en": "Each place is pushed once and popped once. Whatever is left at the end has no bigger or smaller one.",
+    "ta": "ஒவ்வொரு index-ம் ஒரு தடவை push, ஒரு தடவை pop. கடைசில மிச்சம் இருக்கிறதுக்கு பெரியது/சின்னது இல்லை."
+   },
+   "mistakes": {
+    "en": "Mixing up which way the stack is ordered. Forgetting to empty it at the end for rectangle areas.",
+    "ta": "Stack எந்த order-ல இருக்கணும்னு குழம்புறது. Area கணக்குல கடைசில stack-ஐ காலி பண்ண மறக்கிறது."
+   },
+   "questions": [
+    "warmer-day",
+    "fence-poster"
+   ]
+  },
+  {
+   "slug": "extra-state",
+   "topic": "Design",
+   "name": "Structure that remembers one thing more",
+   "spot": {
+    "en": "You must build a stack or a cache where every action has to be fast.",
+    "ta": "ஒவ்வொரு action-ம் வேகமா இருக்கிற stack அல்லது cache செய்யணும்."
+   },
+   "move": {
+    "en": "Store the extra answer beside each item (the smallest so far), or pair a hash map with an order of use.",
+    "ta": "ஒவ்வொரு item கூட extra பதிலையும் (இதுவரை சின்னது) வைங்க, அல்லது hash map-ஓட use order-ஐ சேருங்க."
+   },
+   "stop": {
+    "en": "Nothing to loop over: if an action scans the items, the design is not done yet.",
+    "ta": "Loop எதுவும் வேண்டாம்: ஒரு action எல்லா items-ஐயும் தேடினா design இன்னும் முடியலை."
+   },
+   "mistakes": {
+    "en": "Keeping one `smallest` variable that can't be restored after a pop. Not refreshing the order on a read.",
+    "ta": "Pop-க்கு அப்புறம் திரும்ப கிடைக்காத ஒரே `smallest` variable. Read பண்ணும்போது order-ஐ update பண்ணாதது."
+   },
+   "questions": [
+    "smallest-stack",
+    "answer-cache"
+   ]
+  },
+  {
+   "slug": "merge-intervals",
+   "topic": "Intervals",
+   "name": "Sort, then merge intervals",
+   "spot": {
+    "en": "Ranges with a start and an end that may overlap.",
+    "ta": "Start, end இருக்கிற ranges, ஒண்ணோட ஒண்ணு overlap ஆகலாம்."
+   },
+   "move": {
+    "en": "Sort by start. If the next start is inside the current range, stretch the end; if not, close it and begin another.",
+    "ta": "Start படி sort பண்ணுங்க. அடுத்த start இப்போ இருக்கிற range-குள்ள இருந்தா end-ஐ நீட்டுங்க; இல்லைன்னா அதை முடிச்சு புதுசு ஆரம்பிங்க."
+   },
+   "stop": {
+    "en": "Add the last open range after the loop.",
+    "ta": "Loop முடிஞ்சதும் கடைசி range-ஐ சேர்க்கணும்."
+   },
+   "mistakes": {
+    "en": "Taking the new end instead of the bigger of the two. Not deciding whether touching ranges count as overlap.",
+    "ta": "ரெண்டுல பெரிய end-ஐ எடுக்காம புது end-ஐ எடுக்கிறது. தொட்டுக்கிற ranges overlap-ஆ இல்லையான்னு முடிவு பண்ணாதது."
+   },
+   "questions": [
+    "merge-chunks",
+    "one-more-booking"
+   ]
+  },
+  {
+   "slug": "sweep-line",
+   "topic": "Intervals",
+   "name": "Sweep over starts and ends",
+   "spot": {
+    "en": "How many things are going on at the same time.",
+    "ta": "ஒரே நேரத்துல எத்தனை நடக்குது."
+   },
+   "move": {
+    "en": "Sort starts and ends separately. Walk through time: a start adds one, an end removes one. Keep the highest count.",
+    "ta": "Start-களையும் end-களையும் தனித்தனியா sort பண்ணுங்க. Time வழியா போங்க: start +1, end −1. அதிக count-ஐ வைங்க."
+   },
+   "stop": {
+    "en": "Stop when the last start is handled; the ends after it only lower the count.",
+    "ta": "கடைசி start முடிஞ்சா நிறுத்தலாம்; அதுக்கு அப்புறம் end-கள் count-ஐ குறைக்கும் மட்டும்."
+   },
+   "mistakes": {
+    "en": "Counting a start before an end at the same minute when the room is already free.",
+    "ta": "ஒரே நிமிஷத்துல room free ஆகியிருந்தும் end-க்கு முன்னாடி start-ஐ எண்ணுறது."
+   },
+   "questions": [
+    "room-count"
+   ]
+  },
+  {
+   "slug": "top-k-heap",
+   "topic": "Heap",
+   "name": "Keep the best k in a heap",
+   "spot": {
+    "en": "Top k, k largest or k most frequent, out of many.",
+    "ta": "நிறைய இருக்கிறதுல top k, பெரிய k, அதிகம் வந்த k."
+   },
+   "move": {
+    "en": "Keep a min-heap of size k. Push each item; when it holds k+1, pop the weakest.",
+    "ta": "Size k min-heap வைங்க. ஒவ்வொண்ணையும் push பண்ணுங்க; k+1 ஆனா பலவீனமானதை pop பண்ணுங்க."
+   },
+   "stop": {
+    "en": "After the last item, the heap holds the answer. Sort it if the order matters.",
+    "ta": "கடைசி item-க்கு அப்புறம் heap-ல இருக்கிறது தான் பதில். Order வேணும்னா sort பண்ணுங்க."
+   },
+   "mistakes": {
+    "en": "Using a max-heap of everything. Ignoring what to do when two items tie.",
+    "ta": "எல்லாத்தையும் max-heap-ல போடுறது. ரெண்டு item சமமா இருந்தா என்னன்னு பார்க்காதது."
+   },
+   "questions": [
+    "top-documents",
+    "frequent-words"
+   ]
+  },
+  {
+   "slug": "k-way-merge",
+   "topic": "Heap",
+   "name": "Merge many sorted lists",
+   "spot": {
+    "en": "Several lists, each already sorted, must become one.",
+    "ta": "ஏற்கனவே sort ஆன பல lists ஒண்ணாகணும்."
+   },
+   "move": {
+    "en": "Put the head of each list in a heap. Take the smallest, then push the next one from the same list.",
+    "ta": "ஒவ்வொரு list-ஓட முதல் item-ஐ heap-ல போடுங்க. சின்னதை எடுத்து, அதே list-ல அடுத்ததை push பண்ணுங்க."
+   },
+   "stop": {
+    "en": "Stop when the heap is empty, or when you have as many items as asked.",
+    "ta": "Heap காலியானா, அல்லது கேட்ட அளவு items வந்தா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Forgetting empty lists. Joining everything and sorting again, which throws away the order you had.",
+    "ta": "காலி list-களை மறக்கிறது. எல்லாத்தையும் சேர்த்து திரும்ப sort பண்றது."
+   },
+   "questions": [
+    "merge-feeds"
+   ]
+  },
+  {
+   "slug": "max-heap-rounds",
+   "topic": "Heap",
+   "name": "Always take the largest",
+   "spot": {
+    "en": "Again and again take the biggest, change it, and put something back.",
+    "ta": "திரும்பத் திரும்ப பெரியதை எடுத்து, மாத்தி, திரும்ப போடணும்."
+   },
+   "move": {
+    "en": "Use a max-heap. In Python, store negative numbers in `heapq`.",
+    "ta": "Max-heap use பண்ணுங்க. Python-ல `heapq`-ல negative-ஆ வைங்க."
+   },
+   "stop": {
+    "en": "Stop when fewer than two items are left.",
+    "ta": "ரெண்டுக்கு குறைவா items இருந்தா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Sorting after every round. Forgetting the case where nothing is left.",
+    "ta": "ஒவ்வொரு round-க்கும் sort பண்றது. எதுவும் மிஞ்சாத case-ஐ மறக்கிறது."
+   },
+   "questions": [
+    "merge-tickets"
+   ]
+  },
+  {
+   "slug": "two-heaps",
+   "topic": "Heap",
+   "name": "Two heaps that face each other",
+   "spot": {
+    "en": "The middle value of a stream, asked again and again.",
+    "ta": "Stream-ல நடு value, திரும்பத் திரும்ப கேட்பாங்க."
+   },
+   "move": {
+    "en": "Lower half in a max-heap, upper half in a min-heap. After each number, keep their sizes within one.",
+    "ta": "கீழ் பாதி max-heap, மேல் பாதி min-heap. ஒவ்வொரு number-க்கும் அப்புறம் size வித்தியாசம் ஒண்ணுக்குள்ள."
+   },
+   "stop": {
+    "en": "No end condition: the middle is ready after every number.",
+    "ta": "முடிவு condition இல்லை: ஒவ்வொரு number-க்கும் அப்புறம் நடு value தயார்."
+   },
+   "mistakes": {
+    "en": "Balancing sizes but not the order: every lower number must not exceed any upper one.",
+    "ta": "Size மட்டும் balance பண்ணி order-ஐ விடுறது: கீழ் பாதில எதுவும் மேல் பாதியை விட பெருசா இருக்கக்கூடாது."
+   },
+   "questions": [
+    "running-middle"
+   ]
+  },
+  {
+   "slug": "classic-binary-search",
+   "topic": "Binary search",
+   "name": "Binary search in a sorted list",
+   "spot": {
+    "en": "The list is sorted and you need a value or the place where it belongs.",
+    "ta": "List sort ஆகி இருக்கு; ஒரு value அல்லது அது வர வேண்டிய இடம் வேணும்."
+   },
+   "move": {
+    "en": "Look at the middle and throw away the half that can't hold the answer. For first and last, don't stop at a match; keep narrowing.",
+    "ta": "நடுவை பார்த்து பதில் இருக்க முடியாத பாதியை விடுங்க. First/last-க்கு match கிடைச்சாலும் நிறுத்தாம சுருக்குங்க."
+   },
+   "stop": {
+    "en": "Decide whether `hi` is inside the range, and stop when `lo` meets it. The range must shrink every turn.",
+    "ta": "`hi` range-குள்ள இருக்கா இல்லையான்னு முடிவு பண்ணி, `lo` அதை சந்திச்சா நிறுத்துங்க. ஒவ்வொரு தடவையும் range சுருங்கணும்."
+   },
+   "mistakes": {
+    "en": "`lo = mid` with a rounded-down mid, which loops for ever. Returning −1 where the insert place was asked.",
+    "ta": "Mid கீழ round ஆகும்போது `lo = mid` போட்டா முடிவே இல்லாத loop. Insert இடம் கேட்டப்போ −1 கொடுக்கிறது."
+   },
+   "questions": [
+    "version-slot",
+    "first-last-log"
+   ]
+  },
+  {
+   "slug": "search-on-answer",
+   "topic": "Binary search",
+   "name": "Binary search on the answer",
+   "spot": {
+    "en": "Find the smallest or largest number that works, and a bigger number is always easier (or always harder).",
+    "ta": "வேலை செய்யுற சின்ன/பெரிய number வேணும், பெரிய number எப்பவும் சுலபம் (அல்லது கஷ்டம்)."
+   },
+   "move": {
+    "en": "Write a check `works(x)`. Then binary search between the lowest and highest possible answers.",
+    "ta": "`works(x)`-ன்னு ஒரு check எழுதுங்க. சின்ன, பெரிய possible பதிலுக்கு நடுவுல binary search."
+   },
+   "stop": {
+    "en": "Stop when `lo` and `hi` meet; that value is the first (or last) one that works.",
+    "ta": "`lo`, `hi` சேர்ந்ததும் நிறுத்துங்க; அது தான் வேலை செய்யுற முதல் (அல்லது கடைசி) value."
+   },
+   "mistakes": {
+    "en": "Wrong bounds, so the answer lies outside them. Trying it when `works` is not true-after-a-point.",
+    "ta": "தப்பான bounds, பதில் வெளிய போயிடும். `works` ஒரு இடத்துக்கு அப்புறம் true-ஆ இல்லாதப்போ இதை use பண்றது."
+   },
+   "questions": [
+    "embedding-speed",
+    "square-floor",
+    "split-documents"
+   ]
+  },
+  {
+   "slug": "rotated-search",
+   "topic": "Binary search",
+   "name": "Search a rotated sorted list",
+   "spot": {
+    "en": "The list was sorted and then turned round at some point.",
+    "ta": "Sort ஆன list-ஐ ஏதோ ஒரு இடத்துல சுத்தி வெச்சிருக்காங்க."
+   },
+   "move": {
+    "en": "One half around the middle is always in order. See if the target lies inside it, and keep that half or the other.",
+    "ta": "நடுவுக்கு ரெண்டு பக்கத்துல ஒரு பாதி எப்பவும் order-ல இருக்கும். Target அதுக்குள்ள இருக்கான்னு பார்த்து பாதியை தேர்ந்தெடுங்க."
+   },
+   "stop": {
+    "en": "Stop on a match or when the range is empty.",
+    "ta": "Match கிடைச்சா அல்லது range காலியானா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Using `<` where the two ends can be the same item. Looking for the turning point first when it isn't needed.",
+    "ta": "ரெண்டு முனையும் ஒரே item ஆகக்கூடிய இடத்துல `<` போடுறது. தேவையில்லாம சுத்தின இடத்தை முதல்ல தேடுறது."
+   },
+   "questions": [
+    "shifted-timetable"
+   ]
+  },
+  {
+   "slug": "partition-two-lists",
+   "topic": "Binary search",
+   "name": "Binary search for the cut",
+   "spot": {
+    "en": "The middle of two sorted lists, faster than merging them.",
+    "ta": "ரெண்டு sorted lists-ஓட நடு, merge பண்றதை விட வேகமா."
+   },
+   "move": {
+    "en": "Search how many items the shorter list gives to the left half; the other list gives the rest. Check that left never exceeds right.",
+    "ta": "சின்ன list இடது பாதிக்கு எத்தனை items கொடுக்கணும்னு தேடுங்க; மீதியை மத்தது கொடுக்கும். இடது பக்கம் வலதை விட பெருசா இல்லைன்னு check பண்ணுங்க."
+   },
+   "stop": {
+    "en": "Stop at the first cut where both cross comparisons hold.",
+    "ta": "ரெண்டு cross comparison-ம் சரியா இருக்கிற முதல் cut-ல நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Searching the longer list. Not handling a cut at the very start or end.",
+    "ta": "பெரிய list-ல search பண்றது. ஆரம்பத்துல/முடிவுல வர்ற cut-ஐ handle பண்ணாதது."
+   },
+   "questions": [
+    "two-list-middle"
+   ]
+  },
+  {
+   "slug": "topological-sort",
+   "topic": "Graphs",
+   "name": "Order by what comes first",
+   "spot": {
+    "en": "Some steps must come before others and you need one full order.",
+    "ta": "சில step-கள் மத்ததுக்கு முன்னாடி வரணும்; ஒரு முழு order வேணும்."
+   },
+   "move": {
+    "en": "Count what each node waits for. Take the ones waiting for nothing, and lower the counts of those after them.",
+    "ta": "ஒவ்வொரு node எத்தனைக்கு காத்திருக்குன்னு எண்ணுங்க. எதுக்கும் காத்திருக்காததை எடுத்து, அதுக்கு அப்புறம் இருக்கிறதோட count-ஐ குறைங்க."
+   },
+   "stop": {
+    "en": "Stop when nothing is ready. If some nodes are left, there is a loop and no order.",
+    "ta": "தயாரா எதுவும் இல்லைன்னா நிறுத்துங்க. Node மிச்சம் இருந்தா loop இருக்கு, order இல்லை."
+   },
+   "mistakes": {
+    "en": "Drawing the arrows the wrong way. Forgetting nodes that have no arrows at all.",
+    "ta": "Arrow-ஐ தலைகீழா போடுறது. Arrow இல்லாத node-களை மறக்கிறது."
+   },
+   "questions": [
+    "pipeline-order",
+    "unknown-alphabet"
+   ]
+  },
+  {
+   "slug": "breadth-first",
+   "topic": "Graphs",
+   "name": "Breadth-first search for fewest steps",
+   "spot": {
+    "en": "The fewest moves, minutes or changes, where every step costs the same.",
+    "ta": "குறைந்த move, நிமிஷம், change; ஒவ்வொரு step-ம் ஒரே cost."
+   },
+   "move": {
+    "en": "Put the start (or all the starts) in a queue. Visit level by level and mark a place as seen when you add it.",
+    "ta": "Start-ஐ (அல்லது எல்லா start-களையும்) queue-ல போடுங்க. Level level-ஆ போய், queue-ல சேர்க்கும்போதே seen-னு குறிங்க."
+   },
+   "stop": {
+    "en": "Stop the first time you reach the target; an empty queue means it can't be reached.",
+    "ta": "Target-ஐ முதல் தடவை தொட்டதும் நிறுத்துங்க; queue காலியானா போக முடியாது."
+   },
+   "mistakes": {
+    "en": "Marking seen only when taking it out, so places enter many times. Using depth-first search for the shortest path.",
+    "ta": "வெளிய எடுக்கும்போது seen குறிச்சா ஒரே இடம் பல தடவை queue-க்கு வரும். Shortest path-க்கு DFS use பண்றது."
+   },
+   "questions": [
+    "rainy-streets",
+    "rumour-minutes",
+    "letter-steps"
+   ]
+  },
+  {
+   "slug": "flood-fill",
+   "topic": "Graphs",
+   "name": "Flood fill",
+   "spot": {
+    "en": "Cells of a grid that touch each other form one area.",
+    "ta": "Grid-ல தொட்டுக்கிற cells ஒரு area."
+   },
+   "move": {
+    "en": "From a cell, visit its four neighbours that match, marking each. To count areas, start again from every unmarked cell.",
+    "ta": "ஒரு cell-ல இருந்து match ஆகிற நாலு பக்கத்து cells-க்கு போய் குறிங்க. Area எண்ண, குறிக்காத ஒவ்வொரு cell-ல இருந்தும் ஆரம்பிங்க."
+   },
+   "stop": {
+    "en": "Stop at the edge of the grid, at a different value, or at a marked cell.",
+    "ta": "Grid ஓரம், வேற value, குறிச்ச cell வந்தா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Painting with the same colour and looping for ever. Deep recursion on a big grid.",
+    "ta": "அதே color-ல paint பண்ணி முடிவில்லாம சுத்துறது. பெரிய grid-ல ஆழமான recursion."
+   },
+   "questions": [
+    "paint-bucket",
+    "park-count"
+   ]
+  },
+  {
+   "slug": "dijkstra",
+   "topic": "Graphs",
+   "name": "Dijkstra with a heap",
+   "spot": {
+    "en": "Shortest way where roads have different, non-negative costs.",
+    "ta": "ரோடுக்கு ரோடு cost வேற (negative இல்லை), shortest way வேணும்."
+   },
+   "move": {
+    "en": "Keep (distance, node) in a min-heap. The first time a node comes out, its distance is final.",
+    "ta": "(distance, node)-ஐ min-heap-ல வைங்க. ஒரு node முதல் தடவை வெளிய வரும்போது அந்த distance தான் final."
+   },
+   "stop": {
+    "en": "Stop when the heap is empty, or when the target comes out. A node never reached has no path.",
+    "ta": "Heap காலியானா அல்லது target வெளிய வந்தா நிறுத்துங்க. எட்டாத node-க்கு path இல்லை."
+   },
+   "mistakes": {
+    "en": "Not skipping old heap entries. Using it with negative costs.",
+    "ta": "பழைய heap entry-களை skip பண்ணாதது. Negative cost இருக்கும்போது use பண்றது."
+   },
+   "questions": [
+    "slowest-delivery"
+   ]
+  },
+  {
+   "slug": "union-find",
+   "topic": "Union-find",
+   "name": "Union-find",
+   "spot": {
+    "en": "Items join into groups and you ask whether two are already together.",
+    "ta": "Items group ஆகுது; ரெண்டு ஏற்கனவே ஒரே group-ஆன்னு கேட்கணும்."
+   },
+   "move": {
+    "en": "Keep a parent for each item. Join the two roots; shorten the path while finding. For the cheapest network, take links from cheapest and skip those that close a loop.",
+    "ta": "ஒவ்வொரு item-க்கும் parent வைங்க. ரெண்டு root-ஐ சேருங்க; தேடும்போதே path-ஐ சுருக்குங்க. Cheapest network-க்கு, விலை குறைவுல இருந்து எடுத்து loop ஆக்குறதை விடுங்க."
+   },
+   "stop": {
+    "en": "A network of n points is complete after n−1 links.",
+    "ta": "n points-க்கு n−1 link சேர்ந்தா network முழுசு."
+   },
+   "mistakes": {
+    "en": "Comparing parents instead of roots. Leaving out path shortening.",
+    "ta": "Root-க்கு பதிலா parent-ஐ compare பண்றது. Path compression விடுறது."
+   },
+   "questions": [
+    "friend-groups",
+    "cheapest-cable"
+   ]
+  },
+  {
+   "slug": "hash-lookup",
+   "topic": "Hashing",
+   "name": "Remember what you have seen",
+   "spot": {
+    "en": "For each item you ask: have I seen its partner, or this one, before?",
+    "ta": "ஒவ்வொரு item-க்கும்: இதோட ஜோடியை, அல்லது இதையே, முன்னாடி பார்த்தேனா?"
+   },
+   "move": {
+    "en": "Walk once. Look up in a hash map first, then store the item with its place.",
+    "ta": "ஒரே தடவை போங்க. முதல்ல hash map-ல தேடி, அப்புறம் item-ஐ index-ஓட வைங்க."
+   },
+   "stop": {
+    "en": "Stop at the first match if only one is asked.",
+    "ta": "ஒரே ஒரு பதில் கேட்டா முதல் match-ல நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Storing before looking, so an item pairs with itself. Using two loops.",
+    "ta": "தேடுறதுக்கு முன்னாடி store பண்ணி item தன்னோடவே ஜோடி ஆகுறது. ரெண்டு loop போடுறது."
+   },
+   "questions": [
+    "refund-pair",
+    "badge-soon"
+   ]
+  },
+  {
+   "slug": "counting",
+   "topic": "Hashing",
+   "name": "Count, then use the counts",
+   "spot": {
+    "en": "Only how many of each matters, not their order.",
+    "ta": "Order முக்கியமில்லை, ஒவ்வொண்ணும் எத்தனைன்னு தான்."
+   },
+   "move": {
+    "en": "Count in a map. Compare two counts, look through the original again, or use the counts as a group key.",
+    "ta": "Map-ல எண்ணுங்க. ரெண்டு count-ஐ compare பண்ணுங்க, original-ஐ திரும்ப பாருங்க, அல்லது count-ஐ group key ஆக்குங்க."
+   },
+   "stop": {
+    "en": "Two passes are enough; different lengths can end the check at once.",
+    "ta": "ரெண்டு pass போதும்; நீளம் வேறன்னா உடனே முடிக்கலாம்."
+   },
+   "mistakes": {
+    "en": "Reading the answer from the map's order. Ignoring capitals or spaces that the question mentions.",
+    "ta": "Map order-ல இருந்து பதிலை எடுக்கிறது. கேள்வி சொன்ன capital/space-ஐ விடுறது."
+   },
+   "questions": [
+    "shuffled-tags",
+    "first-once",
+    "group-shuffles"
+   ]
+  },
+  {
+   "slug": "set-start",
+   "topic": "Hashing",
+   "name": "Set, start only at the beginning of a run",
+   "spot": {
+    "en": "The longest run of numbers that follow each other, in any order.",
+    "ta": "எந்த order-ல இருந்தாலும் அடுத்தடுத்த numbers-ல நீளமான run."
+   },
+   "move": {
+    "en": "Put all in a set. Start counting only from a number whose previous one is missing.",
+    "ta": "எல்லாத்தையும் set-ல போடுங்க. முந்தைய number இல்லாத number-ல இருந்து மட்டும் எண்ணுங்க."
+   },
+   "stop": {
+    "en": "Stop each count at the first missing number.",
+    "ta": "அடுத்த number இல்லாத இடத்துல ஒவ்வொரு count-ம் நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Counting from every number, which becomes quadratic.",
+    "ta": "ஒவ்வொரு number-ல இருந்தும் எண்ணுனா quadratic ஆகிடும்."
+   },
+   "questions": [
+    "day-streak"
+   ]
+  },
+  {
+   "slug": "opposite-ends",
+   "topic": "Two pointers",
+   "name": "Two pointers from the ends",
+   "spot": {
+    "en": "A pair or a span judged from both ends, often a sorted list or a mirror check.",
+    "ta": "ரெண்டு முனையில இருந்து பார்க்கிற ஜோடி அல்லது span; sorted list, அல்லது mirror check."
+   },
+   "move": {
+    "en": "Start at both ends and move in the side that can't do better: the shorter pole, the lower wall.",
+    "ta": "ரெண்டு முனையிலும் ஆரம்பிச்சு, இனி better ஆக முடியாத பக்கத்தை உள்ள நகர்த்துங்க: குட்டையான pole, தாழ்ந்த சுவர்."
+   },
+   "stop": {
+    "en": "Stop when the two pointers meet.",
+    "ta": "ரெண்டு pointer சந்திச்சா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Moving the taller side. Skipping characters without checking the pointers have not crossed.",
+    "ta": "உயரமான பக்கத்தை நகர்த்துறது. Pointer cross ஆச்சான்னு பார்க்காம எழுத்தை skip பண்றது."
+   },
+   "questions": [
+    "both-ways",
+    "widest-banner",
+    "wall-water"
+   ]
+  },
+  {
+   "slug": "read-write",
+   "topic": "Two pointers",
+   "name": "A read pointer and a write pointer",
+   "spot": {
+    "en": "Change a list in place, keeping or grouping some items.",
+    "ta": "List-ஐ அதே இடத்துல மாத்தணும்: சிலதை வெச்சுக்கணும் அல்லது group பண்ணணும்."
+   },
+   "move": {
+    "en": "One pointer reads every item; another marks where the next kept item goes. For three kinds, keep three zones.",
+    "ta": "ஒரு pointer எல்லாத்தையும் படிக்கும்; இன்னொண்ணு அடுத்து வைக்க வேண்டிய இடத்தை குறிக்கும். மூணு வகைக்கு மூணு zone."
+   },
+   "stop": {
+    "en": "Stop when the reader passes the end (or the high zone).",
+    "ta": "Read pointer முடிவை (அல்லது high zone-ஐ) தாண்டினா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Using a second list when in-place was asked. Moving on after swapping with the unread end.",
+    "ta": "In-place கேட்டப்போ இன்னொரு list use பண்றது. படிக்காத பக்கத்தோட swap பண்ணிட்டு அப்படியே தாண்டுறது."
+   },
+   "questions": [
+    "clean-duplicates",
+    "empty-seats",
+    "three-priorities"
+   ]
+  },
+  {
+   "slug": "merge-two",
+   "topic": "Two pointers",
+   "name": "Merge two sorted lists",
+   "spot": {
+    "en": "Two sorted lists must become one sorted list.",
+    "ta": "ரெண்டு sorted list ஒரே sorted list ஆகணும்."
+   },
+   "move": {
+    "en": "Compare the two heads, take the smaller, move that pointer.",
+    "ta": "ரெண்டு முதல் item-ஐ compare பண்ணி சின்னதை எடுத்து அந்த pointer-ஐ நகர்த்துங்க."
+   },
+   "stop": {
+    "en": "When one list ends, add the rest of the other.",
+    "ta": "ஒரு list முடிஞ்சா மத்ததோட மீதியை சேருங்க."
+   },
+   "mistakes": {
+    "en": "Forgetting the rest. Sorting the joined list again.",
+    "ta": "மீதியை மறக்கிறது. சேர்த்து திரும்ப sort பண்றது."
+   },
+   "questions": [
+    "two-queues"
+   ]
+  },
+  {
+   "slug": "sort-then-pointers",
+   "topic": "Two pointers",
+   "name": "Sort, fix one, then two pointers",
+   "spot": {
+    "en": "Find three numbers that add to a target, without repeats.",
+    "ta": "ஒரு target வர்ற மூணு numbers, repeat இல்லாம."
+   },
+   "move": {
+    "en": "Sort. Fix one number, then search the rest with two pointers from both ends.",
+    "ta": "Sort பண்ணுங்க. ஒண்ணை fix பண்ணி, மீதில two pointers."
+   },
+   "stop": {
+    "en": "Stop early when the fixed number and the next two already add up to more than the target.",
+    "ta": "Fix பண்ண number-ஓட அடுத்த ரெண்டு சேர்த்தாலே target-ஐ தாண்டினா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Returning the same triple twice. Skip equal neighbours for all three places.",
+    "ta": "ஒரே triple ரெண்டு தடவை. மூணு இடத்துலயும் சமமான பக்கத்து value-ஐ skip பண்ணுங்க."
+   },
+   "questions": [
+    "cancel-three"
+   ]
+  },
+  {
+   "slug": "prefix-sums",
+   "topic": "Prefix sums",
+   "name": "Running totals from the left (and right)",
+   "spot": {
+    "en": "Sums or products of many ranges, or of everything but one.",
+    "ta": "பல ranges-ஓட sum/product, அல்லது ஒண்ணை தவிர எல்லாத்தோடது."
+   },
+   "move": {
+    "en": "Keep the total so far. A range is one total minus an earlier one; count earlier totals in a map. For products, multiply from both sides.",
+    "ta": "இதுவரை total வைங்க. ஒரு range = இப்போ total − முந்தைய total; முந்தைய total-களை map-ல எண்ணுங்க. Product-க்கு ரெண்டு பக்கத்துல இருந்து பெருக்குங்க."
+   },
+   "stop": {
+    "en": "One pass (two for products) gives every answer.",
+    "ta": "ஒரு pass (product-க்கு ரெண்டு) போதும்."
+   },
+   "mistakes": {
+    "en": "Forgetting the empty prefix (total 0 seen once). Using division when a zero may be there.",
+    "ta": "காலி prefix (0 ஒரு தடவை) சேர்க்க மறக்கிறது. Zero இருக்கும்போது divide பண்றது."
+   },
+   "questions": [
+    "even-spend",
+    "without-own"
+   ]
+  },
+  {
+   "slug": "slow-fast",
+   "topic": "Linked list",
+   "name": "Slow and fast pointers",
+   "spot": {
+    "en": "Find the middle or a loop in a chain with no extra memory.",
+    "ta": "Extra memory இல்லாம chain-ஓட நடு அல்லது loop."
+   },
+   "move": {
+    "en": "One pointer takes one step, the other two. They meet inside a loop; with no loop, slow is in the middle when fast ends.",
+    "ta": "ஒண்ணு ஒரு step, இன்னொண்ணு ரெண்டு step. Loop-ல சந்திக்கும்; loop இல்லைன்னா fast முடியும்போது slow நடுவுல."
+   },
+   "stop": {
+    "en": "Stop when fast or its next is empty, or when the two meet.",
+    "ta": "fast அல்லது அதோட next காலியானா, அல்லது ரெண்டும் சந்திச்சா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Reading `fast.next.next` without checking. Stopping at the meeting point when the loop's start was asked.",
+    "ta": "Check பண்ணாம `fast.next.next` படிக்கிறது. Loop start கேட்டப்போ சந்திச்ச இடத்துலயே நிறுத்துறது."
+   },
+   "questions": [
+    "loop-in-chain",
+    "chain-middle"
+   ]
+  },
+  {
+   "slug": "reverse-list",
+   "topic": "Linked list",
+   "name": "Reverse a linked list",
+   "spot": {
+    "en": "Turn the direction of the links.",
+    "ta": "Link-ஓட திசையை திருப்பணும்."
+   },
+   "move": {
+    "en": "Keep previous and current. Save the next one, point current back, then move both.",
+    "ta": "previous, current வைங்க. next-ஐ save பண்ணி, current-ஐ பின்னாடி point பண்ணி, ரெண்டையும் நகர்த்துங்க."
+   },
+   "stop": {
+    "en": "Stop when current is empty; previous is the new head.",
+    "ta": "current காலியானா நிறுத்துங்க; previous தான் புது head."
+   },
+   "mistakes": {
+    "en": "Changing the link before saving the next one. Returning the old head.",
+    "ta": "next-ஐ save பண்றதுக்கு முன்னாடி link-ஐ மாத்துறது. பழைய head-ஐ return பண்றது."
+   },
+   "questions": [
+    "turn-chain"
+   ]
+  },
+  {
+   "slug": "tree-levels",
+   "topic": "Trees",
+   "name": "Walk a tree level by level",
+   "spot": {
+    "en": "Depth, or anything asked for each level of a tree.",
+    "ta": "Depth, அல்லது tree-ஓட ஒவ்வொரு level பத்தின கேள்வி."
+   },
+   "move": {
+    "en": "Use a queue and handle one whole level per turn (or recurse and take the deepest child plus one).",
+    "ta": "Queue use பண்ணி ஒரு தடவைக்கு ஒரு level (அல்லது recursion: ஆழமான child + 1)."
+   },
+   "stop": {
+    "en": "Stop when the queue is empty; an empty tree has depth 0.",
+    "ta": "Queue காலியானா நிறுத்துங்க; காலி tree depth 0."
+   },
+   "mistakes": {
+    "en": "Counting nodes instead of levels.",
+    "ta": "Level-க்கு பதிலா node எண்ணுறது."
+   },
+   "questions": [
+    "team-depth"
+   ]
+  },
+  {
+   "slug": "tree-pass-down",
+   "topic": "Trees",
+   "name": "Pass something down the tree",
+   "spot": {
+    "en": "A node is judged by what is above it, or two sides are compared.",
+    "ta": "ஒரு node-ஐ மேல இருக்கிறதை வெச்சு பார்க்கணும், அல்லது ரெண்டு பக்கத்தை compare பண்ணணும்."
+   },
+   "move": {
+    "en": "Recurse with extra arguments: the rest of the sum, the allowed range, or the mirror node.",
+    "ta": "Extra argument-ஓட recursion: மீதி sum, allowed range, அல்லது mirror node."
+   },
+   "stop": {
+    "en": "An empty node ends the walk; decide what it returns. A path ends only at a leaf.",
+    "ta": "காலி node-ல முடிங்க; அது என்ன return பண்ணும்னு முடிவு பண்ணுங்க. Path leaf-ல தான் முடியும்."
+   },
+   "mistakes": {
+    "en": "Comparing only with the parent in a search tree. Treating a node with one child as a leaf.",
+    "ta": "Search tree-ல parent-ஓட மட்டும் compare பண்றது. ஒரு child உள்ள node-ஐ leaf-னு நினைக்கிறது."
+   },
+   "questions": [
+    "path-total",
+    "tree-in-order",
+    "mirror-tree"
+   ]
+  },
+  {
+   "slug": "tree-from-below",
+   "topic": "Trees",
+   "name": "Gather answers from below",
+   "spot": {
+    "en": "The best path or value that may bend at any node.",
+    "ta": "எந்த node-லயும் வளையக்கூடிய best path."
+   },
+   "move": {
+    "en": "Each call returns its best single arm. At the node, join both arms into a candidate answer.",
+    "ta": "ஒவ்வொரு call-ம் best ஒரு கிளையை return பண்ணும். அந்த node-ல ரெண்டு கிளையையும் சேர்த்து பதில் candidate."
+   },
+   "stop": {
+    "en": "Drop an arm that lowers the total: take zero instead.",
+    "ta": "Total-ஐ குறைக்கிற கிளையை விடுங்க: 0 எடுங்க."
+   },
+   "mistakes": {
+    "en": "Returning both arms to the parent. Starting the best at 0 when all values are negative.",
+    "ta": "Parent-க்கு ரெண்டு கிளையையும் return பண்றது. எல்லாம் negative-ஆ இருக்கும்போது best-ஐ 0-ல ஆரம்பிக்கிறது."
+   },
+   "questions": [
+    "richest-path"
+   ]
+  },
+  {
+   "slug": "tree-walk-up",
+   "topic": "Trees",
+   "name": "Walk up to a shared parent",
+   "spot": {
+    "en": "The closest common parent of two nodes, when each knows its parent.",
+    "ta": "ரெண்டு node-ஓட பக்கத்து common parent; ஒவ்வொண்ணுக்கும் parent தெரியும்."
+   },
+   "move": {
+    "en": "Walk up from the first and keep what you pass in a set, then walk up from the second until you hit one. With no extra memory: two walkers, each restarting at the other start after the top.",
+    "ta": "முதல்ல இருந்து மேல போய் பார்த்ததை set-ல வைங்க, ரெண்டாவதுல இருந்து அதுல ஒண்ணை தொடுற வரை. Extra memory இல்லாம: ரெண்டு walker, top தாண்டினதும் மத்தவரோட start-ல இருந்து."
+   },
+   "stop": {
+    "en": "Stop at the first shared one; the top always is shared.",
+    "ta": "முதல் common-ல நிறுத்துங்க; top எப்பவும் common."
+   },
+   "mistakes": {
+    "en": "Forgetting that one of the two may be the answer itself.",
+    "ta": "ரெண்டுல ஒண்ணே பதிலா இருக்கலாம்னு மறக்கிறது."
+   },
+   "questions": [
+    "shared-manager"
+   ]
+  },
+  {
+   "slug": "trie",
+   "topic": "Trie",
+   "name": "Trie (letter tree)",
+   "spot": {
+    "en": "Many words and questions about how they begin.",
+    "ta": "நிறைய words, அவை எப்படி ஆரம்பிக்குதுன்னு கேள்வி."
+   },
+   "move": {
+    "en": "One node per letter. Walk down the prefix, then collect words below in order.",
+    "ta": "ஒரு letter-க்கு ஒரு node. Prefix வழியா கீழ போய், கீழ இருக்கிற words-ஐ order-ஆ சேருங்க."
+   },
+   "stop": {
+    "en": "Stop collecting once you have as many as asked.",
+    "ta": "கேட்ட அளவு வந்ததும் நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "No mark for where a word ends. Scanning every word on each letter typed.",
+    "ta": "Word முடியுற இடத்துக்கு mark இல்லாதது. ஒவ்வொரு letter-க்கும் எல்லா word-ஐயும் தேடுறது."
+   },
+   "questions": [
+    "word-suggest"
+   ]
+  },
+  {
+   "slug": "choose-or-skip",
+   "topic": "Backtracking",
+   "name": "Choose, explore, undo",
+   "spot": {
+    "en": "List every possible combination or sequence that keeps a rule.",
+    "ta": "Rule-ஐ மீறாத எல்லா combination-ஐயும் list பண்ணணும்."
+   },
+   "move": {
+    "en": "Make one choice, recurse, then undo it. Cut a branch as soon as it can't succeed.",
+    "ta": "ஒரு choice பண்ணி recursion, அப்புறம் undo. ஜெயிக்க முடியாத branch-ஐ உடனே வெட்டுங்க."
+   },
+   "stop": {
+    "en": "Stop when the answer is complete, and save a copy of it.",
+    "ta": "பதில் முழுசானதும் நிறுத்தி அதோட copy-ஐ save பண்ணுங்க."
+   },
+   "mistakes": {
+    "en": "Saving the same list object, which changes later. Forgetting to undo.",
+    "ta": "அதே list object-ஐ save பண்றது. Undo மறக்கிறது."
+   },
+   "questions": [
+    "tool-combos",
+    "bracket-lines"
+   ]
+  },
+  {
+   "slug": "grid-backtracking",
+   "topic": "Backtracking",
+   "name": "Backtracking on a grid or board",
+   "spot": {
+    "en": "Place or trace something on a board where one choice blocks others.",
+    "ta": "Board-ல ஒண்ணு வைக்கணும்/தடம் பிடிக்கணும்; ஒரு choice மத்ததை தடுக்கும்."
+   },
+   "move": {
+    "en": "Mark the cell (or column and diagonals), go deeper, then unmark.",
+    "ta": "Cell-ஐ (அல்லது column, diagonal) குறிச்சு உள்ள போய், திரும்ப எடுங்க."
+   },
+   "stop": {
+    "en": "Stop at the full word or the last row; turn back at once on a clash.",
+    "ta": "முழு word அல்லது கடைசி row-ல நிறுத்துங்க; clash வந்தா உடனே திரும்புங்க."
+   },
+   "mistakes": {
+    "en": "Using one cell twice. Checking the whole board for every placement instead of keeping sets.",
+    "ta": "ஒரு cell-ஐ ரெண்டு தடவை use பண்றது. Set வைக்காம ஒவ்வொரு தடவையும் முழு board check பண்றது."
+   },
+   "questions": [
+    "grid-word",
+    "camera-spots"
+   ]
+  },
+  {
+   "slug": "dp-earlier-answers",
+   "topic": "DP, one line",
+   "name": "Build from answers of smaller sizes",
+   "spot": {
+    "en": "Ways, best total or yes/no for n, built from the same question for less than n.",
+    "ta": "n-க்கு வழிகள், best total, yes/no — சின்ன n-ஓட பதிலை வெச்சு."
+   },
+   "move": {
+    "en": "Say in words what `dp[i]` means. Write it from earlier entries, then fill from small to large.",
+    "ta": "`dp[i]`-ன்னா என்னன்னு வாயால சொல்லுங்க. முந்தைய entry-ல இருந்து எழுதி, சின்னதுல இருந்து பெருசு வரை நிரப்புங்க."
+   },
+   "stop": {
+    "en": "Stop at n. Set the base cases before the loop.",
+    "ta": "n-ல நிறுத்துங்க. Loop-க்கு முன்னாடி base case-ஐ set பண்ணுங்க."
+   },
+   "mistakes": {
+    "en": "Recursion without memory, which explodes. Using greedy for the fewest notes.",
+    "ta": "Memo இல்லாத recursion வெடிக்கும். Fewest notes-க்கு greedy use பண்றது."
+   },
+   "questions": [
+    "rest-days",
+    "stair-ways",
+    "fewest-notes",
+    "hashtag-split"
+   ]
+  },
+  {
+   "slug": "best-ending-here",
+   "topic": "DP, one line",
+   "name": "Best answer ending at each place",
+   "spot": {
+    "en": "The best run or rising sequence in a list.",
+    "ta": "List-ல best run அல்லது ஏறுகிற sequence."
+   },
+   "move": {
+    "en": "For each place, either extend what ended just before or start again. For the longest rise, keep the smallest ending value for each length.",
+    "ta": "ஒவ்வொரு இடத்துலயும்: முன்னாடியதை நீட்டு அல்லது புதுசா ஆரம்பி. Longest rise-க்கு ஒவ்வொரு length-க்கும் சின்ன ending value வைங்க."
+   },
+   "stop": {
+    "en": "One pass; the answer is the best seen anywhere, not the last one.",
+    "ta": "ஒரே pass; பதில் கடைசியது இல்லை, எங்கயும் பார்த்த best."
+   },
+   "mistakes": {
+    "en": "Starting the best at 0 when all numbers are negative.",
+    "ta": "எல்லாம் negative-ஆ இருக்கும்போது best-ஐ 0-ல ஆரம்பிக்கிறது."
+   },
+   "questions": [
+    "best-run",
+    "longest-rise"
+   ]
+  },
+  {
+   "slug": "dp-two-strings",
+   "topic": "DP, two lines",
+   "name": "Table over two strings",
+   "spot": {
+    "en": "Compare or match two sequences, letter by letter.",
+    "ta": "ரெண்டு sequence-ஐ letter-ஆ compare/match பண்ணணும்."
+   },
+   "move": {
+    "en": "`dp[i][j]` is the answer for the first i of one and first j of the other. Each cell looks left, up and diagonal.",
+    "ta": "`dp[i][j]` = ஒண்ணோட முதல் i, இன்னொண்ணோட முதல் j-க்கு பதில். Cell இடது, மேல, diagonal-ஐ பார்க்கும்."
+   },
+   "stop": {
+    "en": "Stop at the bottom right cell. Fill the empty row and column first.",
+    "ta": "கீழ் வலது cell-ல நிறுத்துங்க. காலி row, column-ஐ முதல்ல நிரப்புங்க."
+   },
+   "mistakes": {
+    "en": "Mixing table positions with string positions (off by one).",
+    "ta": "Table index, string index குழப்பம் (off by one)."
+   },
+   "questions": [
+    "typo-distance",
+    "shared-versions",
+    "file-pattern"
+   ]
+  },
+  {
+   "slug": "interval-dp",
+   "topic": "DP, two lines",
+   "name": "Best answer for every piece",
+   "spot": {
+    "en": "The order of cutting or joining changes the cost.",
+    "ta": "வெட்டுற/சேர்க்கிற order cost-ஐ மாத்தும்."
+   },
+   "move": {
+    "en": "Solve every short piece first. For a longer one, try each place to cut.",
+    "ta": "சின்ன piece-களை முதல்ல solve பண்ணுங்க. பெரியதுக்கு ஒவ்வொரு cut இடத்தையும் try பண்ணுங்க."
+   },
+   "stop": {
+    "en": "Loop by piece length, from short to the whole.",
+    "ta": "Piece length படி, சின்னதுல இருந்து முழுசு வரை."
+   },
+   "mistakes": {
+    "en": "Looping by start position, so smaller pieces are not ready. Forgetting the two ends as points.",
+    "ta": "Start position படி loop பண்ணா சின்ன piece தயாரா இருக்காது. ரெண்டு முனையையும் point-ஆ சேர்க்க மறக்கிறது."
+   },
+   "questions": [
+    "cut-the-rod"
+   ]
+  },
+  {
+   "slug": "greedy",
+   "topic": "Greedy",
+   "name": "Greedy: take the best now",
+   "spot": {
+    "en": "One simple choice at each step can be argued to be safe.",
+    "ta": "ஒவ்வொரு step-ல ஒரு simple choice safe-னு சொல்ல முடியும்."
+   },
+   "move": {
+    "en": "Sort by what matters (the earliest end, the most common) and take what fits.",
+    "ta": "முக்கியமானது படி sort (சீக்கிரம் முடியுறது, அதிகம் வர்றது) பண்ணி பொருந்துறதை எடுங்க."
+   },
+   "stop": {
+    "en": "One pass after sorting. Say why a different choice could never be better.",
+    "ta": "Sort-க்கு அப்புறம் ஒரு pass. வேற choice ஏன் better ஆகாதுன்னு சொல்லுங்க."
+   },
+   "mistakes": {
+    "en": "Sorting by start or length for meetings. Not testing with a small counter-example.",
+    "ta": "Meeting-ஐ start/length படி sort பண்றது. சின்ன counter-example-ல test பண்ணாதது."
+   },
+   "questions": [
+    "talks-attended",
+    "equal-jobs"
+   ]
+  },
+  {
+   "slug": "xor",
+   "topic": "Bits",
+   "name": "XOR or a sum cancels the rest",
+   "spot": {
+    "en": "Everything appears twice except one, or one number is missing from a range.",
+    "ta": "ஒண்ணை தவிர எல்லாம் ரெண்டு தடவை, அல்லது range-ல ஒரு number இல்லை."
+   },
+   "move": {
+    "en": "XOR everything together; equal numbers give zero. For a missing one, XOR the full range too.",
+    "ta": "எல்லாத்தையும் XOR பண்ணுங்க; சமமானது 0 ஆகும். Missing-க்கு முழு range-ஐயும் XOR."
+   },
+   "stop": {
+    "en": "One pass; what is left is the answer.",
+    "ta": "ஒரே pass; மிஞ்சுறது பதில்."
+   },
+   "mistakes": {
+    "en": "Getting the range's end wrong by one. Using a set when constant memory was asked.",
+    "ta": "Range முடிவு ஒண்ணு தப்பு. Constant memory கேட்டப்போ set use பண்றது."
+   },
+   "questions": [
+    "lonely-ticket",
+    "missing-page"
+   ]
+  },
+  {
+   "slug": "bit-counts",
+   "topic": "Bits",
+   "name": "Reuse the answer of a smaller number",
+   "spot": {
+    "en": "Count the set bits for every number up to n.",
+    "ta": "n வரை ஒவ்வொரு number-லயும் 1 bit-களை எண்ணணும்."
+   },
+   "move": {
+    "en": "The bits of i are the bits of i shifted right by one, plus its last bit.",
+    "ta": "i-ஓட bits = (i>>1)-ஓட bits + கடைசி bit."
+   },
+   "stop": {
+    "en": "Stop at n; entry 0 is 0.",
+    "ta": "n-ல நிறுத்துங்க; entry 0 = 0."
+   },
+   "mistakes": {
+    "en": "Counting bit by bit for every number. Leaving out n itself.",
+    "ta": "ஒவ்வொரு number-க்கும் bit bit-ஆ எண்ணுறது. n-ஐ விடுறது."
+   },
+   "questions": [
+    "switches-on"
+   ]
+  },
+  {
+   "slug": "running-best",
+   "topic": "Arrays",
+   "name": "One pass, keep the best so far",
+   "spot": {
+    "en": "One best thing from a list, maybe compared with something seen earlier.",
+    "ta": "List-ல ஒரு best; சில நேரம் முன்னாடி பார்த்ததோட compare."
+   },
+   "move": {
+    "en": "Carry the best (and the lowest so far, if you buy before you sell) while you walk once.",
+    "ta": "ஒரு தடவை போகும்போது best-ஐ (வாங்கி விற்கணும்னா இதுவரை குறைந்ததையும்) வெச்சுக்கோங்க."
+   },
+   "stop": {
+    "en": "The end of the list; decide the answer for an empty one.",
+    "ta": "List முடிவு; காலி list-க்கு பதில் முடிவு பண்ணுங்க."
+   },
+   "mistakes": {
+    "en": "Taking the lowest and highest of the whole list without regard to order. Sorting just to find one.",
+    "ta": "Order பார்க்காம முழு list-ஓட min, max எடுக்கிறது. ஒண்ணு கண்டுபிடிக்க sort பண்றது."
+   },
+   "questions": [
+    "ticket-profit",
+    "closest-vector"
+   ]
+  },
+  {
+   "slug": "majority-vote",
+   "topic": "Arrays",
+   "name": "Majority vote",
+   "spot": {
+    "en": "One value fills more than half the list.",
+    "ta": "ஒரு value பாதிக்கு மேல இருக்கு."
+   },
+   "move": {
+    "en": "Keep a candidate and a count. A match adds one, a different value takes one; at zero take the new one.",
+    "ta": "ஒரு candidate, count. Match +1, வேற −1; 0 ஆனா புதுசை candidate ஆக்குங்க."
+   },
+   "stop": {
+    "en": "One pass. If a majority is not promised, check the candidate once more.",
+    "ta": "ஒரு pass. Majority உறுதி இல்லைன்னா candidate-ஐ ஒரு தடவை check பண்ணுங்க."
+   },
+   "mistakes": {
+    "en": "Trusting the candidate when no majority may exist.",
+    "ta": "Majority இல்லாம இருக்கலாம்னாலும் candidate-ஐ நம்புறது."
+   },
+   "questions": [
+    "majority-answer"
+   ]
+  },
+  {
+   "slug": "list-as-map",
+   "topic": "Arrays",
+   "name": "Use the list itself as the map",
+   "spot": {
+    "en": "Find the smallest missing positive number with no extra memory.",
+    "ta": "Extra memory இல்லாம சின்ன missing positive number."
+   },
+   "move": {
+    "en": "Swap each value v into place v−1 while it is in range. Then the first wrong place gives the answer.",
+    "ta": "Range-குள்ள இருக்கிற v-ஐ v−1 இடத்துக்கு swap பண்ணுங்க. முதல் தப்பான இடம் பதில்."
+   },
+   "stop": {
+    "en": "Stop swapping when the target place already holds that value.",
+    "ta": "அந்த இடத்துல ஏற்கனவே அதே value இருந்தா swap நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Looping for ever on repeats. Using `if` where `while` is needed.",
+    "ta": "Repeat-ல முடிவில்லாத loop. `while` வேண்டிய இடத்துல `if`."
+   },
+   "questions": [
+    "free-seat"
+   ]
+  },
+  {
+   "slug": "chunking",
+   "topic": "Arrays",
+   "name": "Step through in chunks with overlap",
+   "spot": {
+    "en": "Cut a long text into pieces that share some words.",
+    "ta": "பெரிய text-ஐ கொஞ்சம் overlap-ஓட piece-களா வெட்டணும்."
+   },
+   "move": {
+    "en": "Move the start by size minus overlap each time and slice.",
+    "ta": "ஒவ்வொரு தடவையும் start-ஐ (size − overlap) நகர்த்தி slice பண்ணுங்க."
+   },
+   "stop": {
+    "en": "Stop once a chunk has reached the end of the text.",
+    "ta": "ஒரு chunk text முடிவை தொட்டதும் நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "An extra tiny last chunk. A step of zero when overlap equals size.",
+    "ta": "கடைசில தேவையில்லாத சின்ன chunk. Overlap = size ஆனா step 0."
+   },
+   "questions": [
+    "text-chunks"
+   ]
+  },
+  {
+   "slug": "string-scan",
+   "topic": "Strings",
+   "name": "Read a string once, carefully",
+   "spot": {
+    "en": "Change, read or compare text by simple rules.",
+    "ta": "சின்ன rules படி text-ஐ மாத்த/படிக்க/compare பண்ணணும்."
+   },
+   "move": {
+    "en": "Walk letter by letter, keeping only what you need: the last letter, a run length, the common part.",
+    "ta": "Letter letter-ஆ போய் தேவையானதை மட்டும் வைங்க: கடைசி letter, run length, common part."
+   },
+   "stop": {
+    "en": "After the loop, write the last run or word.",
+    "ta": "Loop முடிஞ்சதும் கடைசி run/word-ஐ எழுதுங்க."
+   },
+   "mistakes": {
+    "en": "Forgetting the last group. Extra spaces in the input.",
+    "ta": "கடைசி group-ஐ மறக்கிறது. Input-ல extra space."
+   },
+   "questions": [
+    "shared-opening",
+    "old-numerals",
+    "shorten-repeats",
+    "words-backwards"
+   ]
+  },
+  {
+   "slug": "repeated-merging",
+   "topic": "Strings",
+   "name": "Merge the best pair, again and again",
+   "spot": {
+    "en": "Rules are applied in order of priority until none fits, like a tokenizer.",
+    "ta": "Tokenizer மாதிரி, priority படி rule-ஐ பொருந்தாத வரை போடணும்."
+   },
+   "move": {
+    "en": "Find the best pair present, merge all its places from the left, and repeat.",
+    "ta": "இருக்கிற best pair-ஐ கண்டுபிடிச்சு இடதுல இருந்து எல்லா இடத்துலயும் சேருங்க; திரும்ப."
+   },
+   "stop": {
+    "en": "Stop when no pair in the list has a rule.",
+    "ta": "Rule உள்ள pair எதுவும் இல்லைன்னா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Merging overlapping places twice. Using the order pairs appear instead of rule priority.",
+    "ta": "Overlap ஆகிற இடத்தை ரெண்டு தடவை சேர்க்கிறது. Priority-க்கு பதிலா வர்ற order-ஐ use பண்றது."
+   },
+   "questions": [
+    "token-merges"
+   ]
+  },
+  {
+   "slug": "sieve",
+   "topic": "Math",
+   "name": "Sieve of primes",
+   "spot": {
+    "en": "All primes below n.",
+    "ta": "n-க்கு கீழ எல்லா prime-ம்."
+   },
+   "move": {
+    "en": "Mark everything prime, then cross out the multiples of each prime, starting at its square.",
+    "ta": "எல்லாத்தையும் prime-னு வெச்சு, ஒவ்வொரு prime-ஓட multiples-ஐ அதோட square-ல இருந்து அடிங்க."
+   },
+   "stop": {
+    "en": "Only primes up to the square root of n need crossing.",
+    "ta": "√n வரை உள்ள prime போதும்."
+   },
+   "mistakes": {
+    "en": "Treating 0 or 1 as prime. Including n when the question says below.",
+    "ta": "0, 1-ஐ prime ஆக்குறது. 'below'-ன்னு சொல்லியும் n-ஐ சேர்க்கிறது."
+   },
+   "questions": [
+    "primes-below"
+   ]
+  },
+  {
+   "slug": "closing-borders",
+   "topic": "Matrix",
+   "name": "Four borders that close in",
+   "spot": {
+    "en": "Read or turn a grid ring by ring.",
+    "ta": "Grid-ஐ ring ring-ஆ படிக்க/திருப்ப."
+   },
+   "move": {
+    "en": "Keep top, bottom, left and right. Walk one side, then move that border inward.",
+    "ta": "top, bottom, left, right வைங்க. ஒரு பக்கம் படிச்சு அந்த border-ஐ உள்ள நகர்த்துங்க."
+   },
+   "stop": {
+    "en": "Stop when top passes bottom or left passes right.",
+    "ta": "top, bottom-ஐ அல்லது left, right-ஐ தாண்டினா நிறுத்துங்க."
+   },
+   "mistakes": {
+    "en": "Reading the last single row or column twice.",
+    "ta": "கடைசி ஒரு row/column-ஐ ரெண்டு தடவை படிக்கிறது."
+   },
+   "questions": [
+    "spiral-read"
+   ]
+  },
+  {
+   "slug": "divide-and-merge",
+   "topic": "Sorting",
+   "name": "Split in halves, join the results",
+   "spot": {
+    "en": "The answer for two halves can be joined faster than doing it all again, often inside merge sort.",
+    "ta": "ரெண்டு பாதியோட பதிலை சேர்க்கிறது சுலபம்; பெரும்பாலும் merge sort-குள்ள."
+   },
+   "move": {
+    "en": "Solve each half, then merge them, counting or keeping heights while you merge.",
+    "ta": "ஒவ்வொரு பாதியையும் solve பண்ணி, merge பண்ணும்போதே count/height-ஐ பாருங்க."
+   },
+   "stop": {
+    "en": "A part with one item (or none) is already solved.",
+    "ta": "ஒரு item (அல்லது 0) உள்ள பகுதி ஏற்கனவே solved."
+   },
+   "mistakes": {
+    "en": "Losing each number's first place after sorting. Adding a point when the height did not change.",
+    "ta": "Sort-க்கு அப்புறம் original index-ஐ இழக்கிறது. Height மாறாதப்போ point சேர்க்கிறது."
+   },
+   "questions": [
+    "city-outline",
+    "smaller-later"
+   ]
+  }
+ ],
+ "paths": [
+  {
+   "id": "fresher",
+   "name": "Fresher",
+   "about": {
+    "en": "First job: the everyday tools, with short clear code.",
+    "ta": "முதல் வேலை: அடிப்படை tools, சின்ன தெளிவான code."
+   },
+   "steps": [
+    {
+     "title": "Arrays and strings",
+     "questions": [
+      "ticket-profit",
+      "majority-answer",
+      "closest-vector",
+      "words-backwards",
+      "shared-opening",
+      "shorten-repeats",
+      "old-numerals"
+     ]
+    },
+    {
+     "title": "Hashing",
+     "questions": [
+      "refund-pair",
+      "shuffled-tags",
+      "first-once",
+      "badge-soon"
+     ]
+    },
+    {
+     "title": "Two pointers",
+     "questions": [
+      "both-ways",
+      "clean-duplicates",
+      "empty-seats",
+      "two-queues"
+     ]
+    },
+    {
+     "title": "Stack and binary search",
+     "questions": [
+      "prompt-brackets",
+      "version-slot",
+      "square-floor"
+     ]
+    },
+    {
+     "title": "Linked list and trees",
+     "questions": [
+      "turn-chain",
+      "chain-middle",
+      "team-depth",
+      "mirror-tree",
+      "path-total"
+     ]
+    },
+    {
+     "title": "First steps in recursion and DP",
+     "questions": [
+      "stair-ways",
+      "rest-days"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sde-1",
+   "name": "SDE-1",
+   "about": {
+    "en": "Product company entry level: the common patterns, mostly Medium.",
+    "ta": "Product company entry level: முக்கிய pattern-கள், பெரும்பாலும் Medium."
+   },
+   "steps": [
+    {
+     "title": "Sliding window",
+     "questions": [
+      "busiest-minutes",
+      "context-window",
+      "no-repeat-stretch",
+      "repaint"
+     ]
+    },
+    {
+     "title": "Two pointers and prefix sums",
+     "questions": [
+      "cancel-three",
+      "widest-banner",
+      "even-spend",
+      "without-own"
+     ]
+    },
+    {
+     "title": "Hashing, stack and intervals",
+     "questions": [
+      "group-shuffles",
+      "day-streak",
+      "calculator-steps",
+      "warmer-day",
+      "merge-chunks",
+      "room-count"
+     ]
+    },
+    {
+     "title": "Heap and binary search",
+     "questions": [
+      "top-documents",
+      "frequent-words",
+      "shifted-timetable",
+      "first-last-log",
+      "embedding-speed"
+     ]
+    },
+    {
+     "title": "Trees and graphs",
+     "questions": [
+      "tree-in-order",
+      "shared-manager",
+      "park-count",
+      "rumour-minutes",
+      "rainy-streets",
+      "pipeline-order",
+      "friend-groups"
+     ]
+    },
+    {
+     "title": "Backtracking, DP and greedy",
+     "questions": [
+      "tool-combos",
+      "grid-word",
+      "best-run",
+      "fewest-notes",
+      "hashtag-split",
+      "talks-attended"
+     ]
+    },
+    {
+     "title": "Design a small structure",
+     "questions": [
+      "smallest-stack",
+      "answer-cache"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sde-2",
+   "name": "SDE-2",
+   "about": {
+    "en": "Two years or more: harder forms of the same patterns.",
+    "ta": "2 வருஷத்துக்கு மேல: அதே pattern-களோட கஷ்டமான வடிவம்."
+   },
+   "steps": [
+    {
+     "title": "Harder windows and stacks",
+     "questions": [
+      "smallest-cover",
+      "window-peaks",
+      "fence-poster",
+      "clean-brackets",
+      "wall-water"
+     ]
+    },
+    {
+     "title": "Heap and binary search",
+     "questions": [
+      "merge-feeds",
+      "running-middle",
+      "split-documents",
+      "two-list-middle"
+     ]
+    },
+    {
+     "title": "Graphs",
+     "questions": [
+      "slowest-delivery",
+      "letter-steps",
+      "unknown-alphabet",
+      "cheapest-cable"
+     ]
+    },
+    {
+     "title": "Trees, trie and backtracking",
+     "questions": [
+      "richest-path",
+      "word-suggest",
+      "bracket-lines",
+      "camera-spots"
+     ]
+    },
+    {
+     "title": "Dynamic programming",
+     "questions": [
+      "longest-rise",
+      "typo-distance",
+      "shared-versions",
+      "file-pattern",
+      "cut-the-rod"
+     ]
+    },
+    {
+     "title": "Sorting and arrays",
+     "questions": [
+      "city-outline",
+      "smaller-later",
+      "free-seat"
+     ]
+    }
+   ]
+  }
+ ],
+ "before": [
+  {
+   "title": "One language: Python",
+   "why": {
+    "en": "Variables, loops and functions. Pick Python or JavaScript, not both.",
+    "ta": "Variables, loops, functions. Python அல்லது JavaScript, ஒண்ணு போதும்."
+   },
+   "link": "The Python Tutorial (python.org)",
+   "url": "https://docs.python.org/3/tutorial/index.html"
+  },
+  {
+   "title": "Or one language: JavaScript",
+   "why": {
+    "en": "The same basics, if you write web code.",
+    "ta": "Web code எழுதுறவங்களுக்கு அதே அடிப்படை."
+   },
+   "link": "JavaScript Guide (MDN)",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+  },
+  {
+   "title": "Lists, sets and maps",
+   "why": {
+    "en": "Most patterns here stand on these.",
+    "ta": "இங்க இருக்கிற பெரும்பாலான pattern-கள் இதை வெச்சு தான்."
+   },
+   "link": "Data structures (python.org)",
+   "url": "https://docs.python.org/3/tutorial/datastructures.html"
+  },
+  {
+   "title": "Time and memory cost",
+   "why": {
+    "en": "Every round asks for Big-O. Watch the first lectures.",
+    "ta": "ஒவ்வொரு round-லயும் Big-O கேட்பாங்க. முதல் lectures பாருங்க."
+   },
+   "link": "Introduction to Algorithms (MIT OpenCourseWare)",
+   "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+  },
+  {
+   "title": "How the web talks",
+   "why": {
+    "en": "Needed before system design.",
+    "ta": "System design-க்கு முன்னாடி வேணும்."
+   },
+   "link": "Overview of HTTP (MDN)",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+  },
+  {
+   "title": "SQL basics",
+   "why": {
+    "en": "Needed for system design and many first rounds.",
+    "ta": "System design-க்கும், பல first round-க்கும் வேணும்."
+   },
+   "link": "SQLBolt",
+   "url": "https://sqlbolt.com/"
+  }
+ ],
+ "guide": {
+  "questions": [
+   {
+    "ask": {
+     "en": "How long have you written code at work?",
+     "ta": "வேலைல எவ்வளவு நாளா code எழுதுறீங்க?"
+    },
+    "options": [
+     {
+      "en": "Not yet, or under a year",
+      "ta": "இன்னும் இல்லை / 1 வருஷத்துக்குள்ள"
+     },
+     {
+      "en": "1 to 3 years",
+      "ta": "1–3 வருஷம்"
+     },
+     {
+      "en": "More than 3 years",
+      "ta": "3 வருஷத்துக்கு மேல"
+     }
+    ]
+   },
+   {
+    "ask": {
+     "en": "Given a list, can you find a pair that adds to a target in one pass?",
+     "ta": "ஒரு list-ல target வர்ற ஜோடியை ஒரே pass-ல கண்டுபிடிப்பீங்களா?"
+    },
+    "options": [
+     {
+      "en": "Not sure how",
+      "ta": "எப்படின்னு தெரியாது"
+     },
+     {
+      "en": "Yes, with some thought",
+      "ta": "கொஞ்சம் யோசிச்சா முடியும்"
+     },
+     {
+      "en": "Yes, at once",
+      "ta": "உடனே முடியும்"
+     }
+    ]
+   },
+   {
+    "ask": {
+     "en": "Trees and graphs: where are you?",
+     "ta": "Trees, graphs: எங்க இருக்கீங்க?"
+    },
+    "options": [
+     {
+      "en": "Haven't started",
+      "ta": "ஆரம்பிக்கலை"
+     },
+     {
+      "en": "Can walk them level by level",
+      "ta": "Level level-ஆ walk பண்ணுவேன்"
+     },
+     {
+      "en": "Comfortable with shortest paths",
+      "ta": "Shortest path வரை comfortable"
+     }
+    ]
+   },
+   {
+    "ask": {
+     "en": "Dynamic programming?",
+     "ta": "Dynamic programming?"
+    },
+    "options": [
+     {
+      "en": "New to me",
+      "ta": "புதுசு"
+     },
+     {
+      "en": "Simple one-row problems",
+      "ta": "Simple one-row problems முடியும்"
+     },
+     {
+      "en": "Two strings and intervals",
+      "ta": "Two strings, interval DP வரை"
+     }
+    ]
+   },
+   {
+    "ask": {
+     "en": "Have you designed a system that many people use?",
+     "ta": "நிறைய பேர் use பண்ற system design பண்ணிருக்கீங்களா?"
+    },
+    "options": [
+     {
+      "en": "No",
+      "ta": "இல்லை"
+     },
+     {
+      "en": "Parts of one",
+      "ta": "ஒரு பகுதி மட்டும்"
+     },
+     {
+      "en": "Yes, end to end",
+      "ta": "ஆமா, முழுசா"
+     }
+    ]
+   }
+  ],
+  "results": [
+   {
+    "path": "fresher",
+    "upTo": 3,
+    "say": {
+     "en": "Start with the Fresher path. Get each pattern clear before speed.",
+     "ta": "Fresher path-ல ஆரம்பிங்க. Speed-க்கு முன்னாடி pattern தெளிவாகட்டும்."
+    }
+   },
+   {
+    "path": "sde-1",
+    "upTo": 7,
+    "say": {
+     "en": "Start with the SDE-1 path. Say your idea aloud before you type.",
+     "ta": "SDE-1 path-ல ஆரம்பிங்க. Type பண்றதுக்கு முன்னாடி idea-வை சொல்லுங்க."
+    }
+   },
+   {
+    "path": "sde-2",
+    "upTo": 10,
+    "say": {
+     "en": "Start with the SDE-2 path, and add system design rounds.",
+     "ta": "SDE-2 path-ல ஆரம்பிங்க, system design round-ம் சேருங்க."
+    }
+   }
+  ]
+ },
+ "coach": {
+  "start": [
+   {
+    "en": "Who uses this, and what is the one thing that must never go wrong?",
+    "ta": "இதை யார் use பண்றாங்க? எது மட்டும் தப்பே ஆகக்கூடாது?"
+   },
+   {
+    "en": "At the busiest minute, how many requests arrive each second? Show your sum.",
+    "ta": "ரொம்ப busy நிமிஷத்துல ஒரு second-க்கு எத்தனை request? கணக்கு சொல்லுங்க."
+   },
+   {
+    "en": "Follow one request from the person to the data. Which boxes does it pass?",
+    "ta": "ஒரு request person-ல இருந்து data வரை எந்த box-கள் வழியா போகும்?"
+   }
+  ],
+  "parts": {
+   "cdn": {
+    "en": "The same files go to everybody. Must every visit reach your own servers?",
+    "ta": "ஒரே files எல்லாருக்கும் போகுது. ஒவ்வொரு visit-ம் உங்க server-க்கு வரணுமா?"
+   },
+   "cache": {
+    "en": "What is read again and again but rarely changes? Where could it wait?",
+    "ta": "எது திரும்பத் திரும்ப படிக்கப்படுது, அரிதா மாறுது? அதை எங்க வைக்கலாம்?"
+   },
+   "lb": {
+    "en": "What happens when your one server stops?",
+    "ta": "உங்க ஒரே server நின்னா என்ன ஆகும்?"
+   },
+   "gateway": {
+    "en": "Where do requests enter, and who checks them there?",
+    "ta": "Request எங்க உள்ள வருது, அங்க யார் check பண்றா?"
+   },
+   "limiter": {
+    "en": "What if one person, or a bot, sends a thousand times more than others?",
+    "ta": "ஒரு ஆள் அல்லது bot ஆயிரம் மடங்கு request அனுப்பினா?"
+   },
+   "queue": {
+    "en": "Some work is slow. Must the person wait for it? What if a burst arrives?",
+    "ta": "சில வேலை slow. Person காத்திருக்கணுமா? திடீர்னு நிறைய வந்தா?"
+   },
+   "log": {
+    "en": "If you must replay or check what happened, where would you read it?",
+    "ta": "நடந்ததை திரும்ப பார்க்க/replay பண்ண எங்க படிப்பீங்க?"
+   },
+   "sql": {
+    "en": "Where does the truth live, so that it survives a restart? What shape is it?",
+    "ta": "Restart ஆனாலும் இருக்கிற உண்மையான data எங்க? என்ன shape?"
+   },
+   "blob": {
+    "en": "Where do large files go? Should they sit in the database?",
+    "ta": "பெரிய files எங்க போகும்? Database-ல வைக்கணுமா?"
+   },
+   "kv": {
+    "en": "Which lookups are by one key only, and very frequent?",
+    "ta": "எந்த lookup ஒரே key-ல, அடிக்கடி நடக்குது?"
+   },
+   "shard": {
+    "en": "When one machine can't hold the data or the writes, how do you split it?",
+    "ta": "ஒரு machine-ல data/write அடங்கலைன்னா எப்படி பிரிப்பீங்க?"
+   },
+   "scheduler": {
+    "en": "Something must happen at a set time. Who wakes up to do it?",
+    "ta": "ஒரு நேரத்துல ஒண்ணு நடக்கணும். யார் அதை ஆரம்பிக்கிறா?"
+   },
+   "worker": {
+    "en": "Who does the slow work, away from the request?",
+    "ta": "Request-க்கு வெளிய slow வேலையை யார் செய்றா?"
+   },
+   "socket": {
+    "en": "How does the other person see it without asking again and again?",
+    "ta": "கேட்டுக்கிட்டே இருக்காம மத்தவங்களுக்கு எப்படி தெரியும்?"
+   },
+   "pubsub": {
+    "en": "Two people are connected to different servers. How does a message cross?",
+    "ta": "ரெண்டு பேர் வேற server-ல இருக்காங்க. Message எப்படி போகும்?"
+   },
+   "fanout": {
+    "en": "One post, a hundred thousand readers. When is each feed built?",
+    "ta": "ஒரு post, லட்சம் readers. Feed எப்போ கட்டப்படும்?"
+   },
+   "push": {
+    "en": "The app is closed. How does the person still learn of it?",
+    "ta": "App மூடி இருக்கு. Person-க்கு எப்படி தெரியும்?"
+   },
+   "sms": {
+    "en": "What reaches someone who has no internet on the phone?",
+    "ta": "Internet இல்லாதவருக்கு எப்படி போய் சேரும்?"
+   },
+   "dead": {
+    "en": "A job fails again and again. Where does it go, and who sees it?",
+    "ta": "ஒரு job திரும்பத் திரும்ப fail. எங்க போகும், யார் பார்ப்பா?"
+   },
+   "search": {
+    "en": "People type part of a name, with spelling mistakes. Can your database answer that fast?",
+    "ta": "பெயர்ல பாதி, spelling தப்போட type பண்றாங்க. Database வேகமா பதில் சொல்லுமா?"
+   },
+   "indexer": {
+    "en": "Something changes in the main data. How does search learn of it?",
+    "ta": "Main data மாறுது. Search-க்கு எப்படி தெரியும்?"
+   },
+   "vector": {
+    "en": "How do you find text with the same meaning but other words?",
+    "ta": "வேற words, அதே அர்த்தம் உள்ள text-ஐ எப்படி கண்டுபிடிப்பீங்க?"
+   },
+   "model": {
+    "en": "What actually writes the answer, and what do you give it?",
+    "ta": "பதிலை உண்மையா யார் எழுதுறா, அதுக்கு என்ன கொடுப்பீங்க?"
+   },
+   "modelgw": {
+    "en": "Many teams call many models. Where do keys, limits and switching live?",
+    "ta": "பல team, பல model. Keys, limits, switching எங்க?"
+   },
+   "evals": {
+    "en": "You change a prompt. How do you know the answers did not get worse?",
+    "ta": "Prompt மாத்துறீங்க. பதில் மோசமாகலைன்னு எப்படி தெரியும்?"
+   },
+   "guard": {
+    "en": "What if someone sends something harmful, or the output is wrong to show?",
+    "ta": "யாராவது தப்பானதை அனுப்பினா, அல்லது output காட்டக்கூடாததா இருந்தா?"
+   },
+   "auth": {
+    "en": "How do you know the person is allowed to see this?",
+    "ta": "இவருக்கு இதை பார்க்க அனுமதி இருக்குன்னு எப்படி தெரியும்?"
+   },
+   "human": {
+    "en": "When the system is unsure, who decides?",
+    "ta": "System-க்கு sure இல்லைன்னா யார் முடிவு பண்றா?"
+   },
+   "budget": {
+    "en": "What stops the bill from growing without end?",
+    "ta": "Bill கட்டுப்பாடில்லாம ஏறாம எது தடுக்கும்?"
+   },
+   "breaker": {
+    "en": "The service you call is slow or down. What do your requests do?",
+    "ta": "நீங்க call பண்ற service slow/down. உங்க request என்ன ஆகும்?"
+   },
+   "secrets": {
+    "en": "Where are the keys kept, and who can read them?",
+    "ta": "Keys எங்க இருக்கு, யார் படிக்கலாம்?"
+   },
+   "tools": {
+    "en": "How does the agent act on the outside world, and with what limits?",
+    "ta": "Agent வெளிய எப்படி செயல்படும், என்ன limit?"
+   },
+   "traces": {
+    "en": "A run went wrong yesterday. Can you see each step it took?",
+    "ta": "நேத்து ஒரு run தப்பா போச்சு. ஒவ்வொரு step-ம் பார்க்க முடியுமா?"
+   },
+   "metrics": {
+    "en": "How would you know it is broken before a person tells you?",
+    "ta": "Person சொல்றதுக்கு முன்னாடி உடைஞ்சதை எப்படி தெரிஞ்சுப்பீங்க?"
+   },
+   "geo": {
+    "en": "Find what is near a point, fast. How is location stored?",
+    "ta": "ஒரு point பக்கத்துல இருக்கிறதை வேகமா தேடணும். Location எப்படி store?"
+   },
+   "lock": {
+    "en": "Two people try to take the same thing at the same moment. What happens?",
+    "ta": "ஒரே நேரத்துல ரெண்டு பேர் ஒரே பொருளை எடுத்தா?"
+   },
+   "timeseries": {
+    "en": "A reading arrives every few seconds for ever. Where does it go?",
+    "ta": "சில second-க்கு ஒரு reading வந்துக்கிட்டே இருக்கு. எங்க போகும்?"
+   },
+   "maps": {
+    "en": "Who knows the roads and the travel time?",
+    "ta": "Road, travel time யாருக்கு தெரியும்?"
+   },
+   "ledger": {
+    "en": "Money or stock changed. Can you prove every step later?",
+    "ta": "பணம்/stock மாறுச்சு. பிறகு ஒவ்வொரு step-ஐயும் நிரூபிக்க முடியுமா?"
+   },
+   "audit": {
+    "en": "Someone asks who did what, and when. Where do you look?",
+    "ta": "யார், எப்போ, என்ன பண்ணாங்கன்னு கேட்டா எங்க பார்ப்பீங்க?"
+   },
+   "backup": {
+    "en": "The data is deleted by mistake. How do you get it back?",
+    "ta": "Data தப்பா delete ஆச்சு. எப்படி திரும்ப எடுப்பீங்க?"
+   },
+   "transcoder": {
+    "en": "Uploads come in many sizes and formats. What do viewers get?",
+    "ta": "பல size, format-ல upload வருது. பார்க்கிறவங்களுக்கு என்ன போகும்?"
+   }
+  },
+  "link": {
+   "en": "Look at your arrows. For each thing the system must do, can you trace a full way through?",
+   "ta": "Arrow-களை பாருங்க. System செய்ய வேண்டிய ஒவ்வொண்ணுக்கும் முழு வழி இருக்கா?"
+  },
+  "loose": {
+   "en": "Is every box joined to something? Who talks to the one that stands alone?",
+   "ta": "எல்லா box-ம் இணைஞ்சிருக்கா? தனியா இருக்கிறதோட யார் பேசுறா?"
+  },
+  "other": {
+   "en": "What is the weakest part of your board right now, and why?",
+   "ta": "உங்க board-ல இப்போ பலவீனமான பகுதி எது, ஏன்?"
+  }
+ }
+}

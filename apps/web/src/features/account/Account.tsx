@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { api, ApiError } from "@/shared/api";
 import { setPerson } from "@/shared/storage";
 import type { Me, Purchase } from "@/shared/types";
+import { dropMarks } from "@/features/marks";
 import { addGuestRounds, forget, guestRounds, sync } from "./sync";
 
 type Form = "login" | "register" | "reset";
@@ -100,7 +101,7 @@ export function Account() {
         <section>
           <h2>Delete the account</h2>
           <p className="muted">The account and every round saved in it are removed at once and can't be brought back.{paid && " The AI interviewer that you paid for goes with it."}</p>
-          <form onSubmit={submit("delete", signedOut)}>
+          <form onSubmit={submit("delete", () => { dropMarks(me!.username!); signedOut(); })}>
             <label>Your password<input name="password" type="password" autoComplete="current-password" required /></label>
             <button className="quiet" disabled={busy}>Delete my account</button>
           </form>

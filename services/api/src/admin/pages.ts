@@ -2,15 +2,15 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { sql } from '../db';
 import { jsonText } from '../json';
-import { checkHome } from '../pages/shapes';
+import { checkHome, checkLearn } from '../pages/shapes';
 import { staffOf } from './staff';
 
 export const pages = Router();
 
-const read = () => sql`SELECT body, version, updated_at AS "updatedAt" FROM pages WHERE name = 'home'`.then(([row]) => row);
+const read = (name: 'home' | 'learn') => sql`SELECT body, version, updated_at AS "updatedAt" FROM pages WHERE name = ${name}`.then(([row]) => row);
 
 pages.get('/home', (_req, res, next) => {
-  read().then((row) => (row ? res.json(row) : res.status(404).json({ error: 'The home page is not in the database yet. Run the database setup.' })), next);
+  read('home').then((row) => (row ? res.json(row) : res.status(404).json({ error: 'The home page is not in the database yet. Run the database setup.' })), next);
 });
 
 pages.put('/home', (req, res, next) => {
@@ -27,8 +27,31 @@ pages.put('/home', (req, res, next) => {
       log AS (INSERT INTO admin_log (staff_id, staff, action, kind, details) SELECT ${id}, ${name}, 'edit', 'home', jsonb_build_object('version', version) FROM done)
       SELECT * FROM done`;
     if (row) return res.json(row);
-    const now = await read();
+    const now = await read('home');
     return now ? res.status(409).json({ error: 'Someone else changed the home page. Open it again, then make your change.', version: now.version })
       : res.status(404).json({ error: 'The home page is not in the database yet. Run the database setup.' });
+  })().catch(next);
+});
+
+pages.get('/learn', (_req, res, next) => {
+  read('learn').then((row) => (row ? res.json(row) : res.status(404).json({ error: 'The study guide is not in the database yet. Run the database setup.' })), next);
+});
+
+// It is much longer than the home page, and the admin router has already let this much through.
+pages.put('/learn', (req, res, next) => {
+  const seen = z.number().int().min(1).safeParse(req.body?.version);
+  if (!seen.success) return void res.status(400).json({ error: 'Send { version, body }.' });
+  const { learn, problems } = checkLearn(req.body.body);
+  if (!learn) return void res.status(400).json({ error: 'Not saved. Correct these first.', problems });
+  (async () => {
+    const { id, name } = staffOf(res);
+    const [row] = await sql`WITH done AS (UPDATE pages SET body = ${jsonText(learn)}::jsonb, version = version + 1, updated_at = now()
+        WHERE name = 'learn' AND version = ${seen.data} RETURNING version, updated_at AS "updatedAt"),
+      log AS (INSERT INTO admin_log (staff_id, staff, action, kind, details) SELECT ${id}, ${name}, 'edit', 'learn', jsonb_build_object('version', version) FROM done)
+      SELECT * FROM done`;
+    if (row) return res.json(row);
+    const now = await read('learn');
+    return now ? res.status(409).json({ error: 'Someone else changed the study guide. Open it again, then make your change.', version: now.version })
+      : res.status(404).json({ error: 'The study guide is not in the database yet. Run the database setup.' });
   })().catch(next);
 });

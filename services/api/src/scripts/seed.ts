@@ -20,7 +20,9 @@ export async function seedDb() {
     console.log(`${kind}: ${added.length} added`);
   }
   await addTamil(readFileSync(path.join(dir, 'low-level-design.json'), 'utf8'), readFileSync(path.join(dir, 'system-design.json'), 'utf8'));
-  await sql`INSERT INTO pages (name, body) VALUES ('home', ${readFileSync(path.join(dir, 'pages', 'home.json'), 'utf8')}::jsonb) ON CONFLICT DO NOTHING`;
+  for (const name of ['home', 'learn']) {
+    await sql`INSERT INTO pages (name, body) VALUES (${name}, ${readFileSync(path.join(dir, 'pages', `${name}.json`), 'utf8')}::jsonb) ON CONFLICT DO NOTHING`;
+  }
 }
 
 // The Tamil hints came after the first questions were in the database.

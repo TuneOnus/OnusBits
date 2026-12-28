@@ -27,7 +27,7 @@ export default async function Page() {
         </div>
         <section>
           <h2>What stays in your browser</h2>
-          <p>Your scores, reports with your answers and code, resumes and settings are saved in this browser, on this device. {!accounts && "We can't see what is saved there. "}Anyone who uses the same browser profile can.</p>
+          <p>Your scores, reports with your answers and code, resumes, bookmarks, notes and settings are saved in this browser, on this device. {!accounts && "We can't see what is saved there. "}Anyone who uses the same browser profile can.</p>
           <p>Your code runs in your browser too, never on our server.</p>
         </section>
         <section>
@@ -38,7 +38,7 @@ export default async function Page() {
         {accounts && (
           <section>
             <h2>Your account</h2>
-            <p>An account is a username and a password, with no email address. We keep the password only in a form that can&apos;t be read back. While you are signed in, your scores and reports, with your answers and code, are saved to the account. Your resumes, and reports on them, are not.</p>
+            <p>An account is a username and a password, with no email address. We keep the password only in a form that can&apos;t be read back. While you are signed in, your scores and reports, with your answers and code, are saved to the account. Your resumes, reports on them, bookmarks and notes are not.</p>
             <p>One cookie keeps you signed in. You can delete the account, and everything saved in it, on the <Link href="/account">account page</Link>.</p>
           </section>
         )}

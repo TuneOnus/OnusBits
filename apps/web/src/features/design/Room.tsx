@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { RoomFrame, useInterview } from "@/features/interviewer";
 import type { RoomProps } from "@/shared/types";
 import { Board } from "./Board";
+import { Coach } from "./Coach";
 import { Walk } from "./Details";
 import { checkBoard, POINTS_PER_HINT } from "./rules";
 import type { DesignTopic, DesignWork } from "./types";
@@ -47,6 +48,7 @@ export function Room({ question: t, mode, onFinish, initial }: RoomProps<DesignW
           {iv.stage !== "scope" && <button className="quiet" onClick={hint}>What is missing? (−{POINTS_PER_HINT} points)</button>}
           {mode === "practice" && <button className="quiet" aria-pressed={walk} onClick={() => setWalk(!walk)}>See one strong design</button>}
           {walk && <Walk t={t} coach={coach} />}
+          {mode === "practice" && <Coach topicId={t.id} lang={coach} work={() => ({ ...board.current, notes, hintsUsed: hints.length })} />}
         </>
       )}
     </>

@@ -492,6 +492,23 @@ test('home page: its words come from the database, and staff change them with th
   assert.deepEqual((await call('/pages/home')).body, next);
 });
 
+test('study guide: it comes from the database, and staff change it under its own rules', async () => {
+  const first = JSON.parse(readFileSync(path.join(seeds, 'pages', 'learn.json'), 'utf8'));
+  const save = (version: number, body: unknown, o: object = boss) => call('/admin/pages/learn', { version, body }, { ...o, method: 'PUT' });
+  assert.deepEqual((await call('/pages/learn')).body, first);
+  assert.equal((await save(1, first, { session: 'other' })).status, 403);
+  // Every question it names is a starter question.
+  const ids = new Set((starter('coding') as { id: string }[]).map((q) => q.id));
+  for (const named of [...first.patterns, ...first.paths.flatMap((p: any) => p.steps)]) for (const id of named.questions) assert.ok(ids.has(id), id);
+  const next = { ...first, before: [first.before[0]] };
+  assert.equal((await save(1, next)).body.version, 2);
+  assert.deepEqual((await call('/pages/learn')).body, next);
+  assert.equal((await save(1, first)).status, 409);
+  const bad = await save(2, { ...next, before: [{ ...next.before[0], url: 'javascript:alert(1)' }] });
+  assert.match(`${bad.status} ${bad.body.problems}`, /^400 before\.0\.url/);
+  assert.equal((await save(2, first)).body.version, 3);
+});
+
 test('admin: a draft nobody saw can be deleted; a question that was ever published, or is a starter, can not', async () => {
   const del = (route: string, o: object = boss) => call(`/admin/questions${route}`, undefined, { ...o, method: 'DELETE' });
   await asBoss('', { kind: 'behavioral', questions: [fresh('behavioral', 'oops'), fresh('behavioral', 'seen')] });

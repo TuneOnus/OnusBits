@@ -6,6 +6,7 @@ import { interviewerPrompt, reviewerPrompt, transcript } from "./prompts";
 import type { Review } from "./types";
 
 export { AskInput, ReviewInput } from "./input";
+export { language } from "./prompts";
 
 type Common = { coach: Coach; company: string; mode: Mode; turns: Turn[] };
 

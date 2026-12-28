@@ -77,6 +77,7 @@ export function useInterview<Stage extends string, W>(o: Options<W>) {
   }
 
   return {
+    kind: o.kind, question: o.question,
     choices, choose, mode: o.mode, stage, live, turns, thinking, error, demo, seconds, voice,
     answered: turns.some((t) => t.who === "candidate"),
     begin(first: Stage) {

@@ -4,6 +4,9 @@ import { shape } from "./input";
 import { boardText, checkBoard } from "./rules";
 import type { DesignTopic, DesignWork } from "./types";
 
+export { coachPrompt, scriptedQuestion } from "./coach";
+export type { DesignTopic } from "./types";
+
 export const designRound: ServerRound<DesignWork, DesignTopic> = {
   shape,
   facts: (t) => `<brief>

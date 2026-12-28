@@ -1,5 +1,6 @@
 "use client";
 import { type ReactNode, useState } from "react";
+import { Mark } from "@/features/marks";
 import { Header } from "@/shared/Header";
 import { Lobby } from "./Lobby";
 import { TalkPane } from "./TalkPane";
@@ -53,7 +54,11 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
       {!together && !iv.live && open !== all.length - 1 && <button className="main start-here" onClick={() => setTab(all.length - 1)}>Start here</button>}
       <main className="panes" data-count={all.length} data-together={together}>
         {all.map((p, i) => (
-          <section key={p.className} className={`pane ${p.className}`} data-open={open === i} aria-label={p.label} tabIndex={p.className === "problem" ? 0 : undefined}>{p.body}</section>
+          <section key={p.className} className={`pane ${p.className}`} data-open={open === i} aria-label={p.label} tabIndex={p.className === "problem" ? 0 : undefined}>
+            {p.body}
+            {/* Under the question, where there is one to come back to. */}
+            {i === 0 && p.className.startsWith("problem") && iv.kind !== "resume" && <Mark href={`/practice/${iv.kind}/${iv.question.id}`} title={iv.question.title} />}
+          </section>
         ))}
       </main>
     </div>
