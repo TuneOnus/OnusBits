@@ -1,0 +1,22 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "onusbits-internal-android": {
+      "distribution": "store",
+      "environment": "preview",
+      "developmentClient": false,
+      "credentialsSource": "remote",
+      "autoIncrement": false,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "ONUSBITS_ANDROID_INTERNAL_VARIANT": "1",
+        "EXPO_PUBLIC_ONUSBITS_INTERNAL_OFFLINE": "1"
+      }
+    }
+  }
+}

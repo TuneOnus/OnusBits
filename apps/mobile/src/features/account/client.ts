@@ -1,7 +1,8 @@
 import { Platform } from 'react-native';
 
 // Only the public web origin belongs in the bundle. Next owns the session cookie.
-const configured = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/+$/, '');
+const offlineInternal = process.env.EXPO_PUBLIC_ONUSBITS_INTERNAL_OFFLINE === '1';
+const configured = offlineInternal ? undefined : process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/+$/, '');
 export const webOrigin =
   configured &&
   (/^https:\/\/[^/?#@]+$/.test(configured) ||
