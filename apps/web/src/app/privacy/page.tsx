@@ -23,7 +23,7 @@ export default async function Page() {
           <h1>Privacy</h1>
           <p>
             This page is about the {brand.name} website by {brand.parent}. In short: your practice stays in your browser
-            {accounts ? ", unless you sign in" : ""}. No ads and no tracking.
+            {accounts ? ", unless you sign in" : ""}. No ads, and we only count visits.
           </p>
           <p className="muted">Last updated: {brand.legalDate}</p>
         </div>
@@ -36,6 +36,7 @@ export default async function Page() {
           <h2>What is sent to our server</h2>
           <p>During a round, what you write or say, as text, and your work so far go to our server, which answers with the next question or the result. In an interview about your resume, that includes the parts of the resume it asks about. {withAi ? "Our server doesn't save this." : "A fixed script answers. Our server doesn't save any of this."}</p>
           <p>Like every website, ours receives your network address. We use it for a few minutes to stop misuse. Cloudflare delivers the site for us and handles it too.</p>
+          <p>Cloudflare also adds a small script, Web Analytics, that counts page visits and measures how fast pages load. It sets no cookies, and it doesn&apos;t receive your answers or code.</p>
         </section>
         {accounts && (
           <section>
