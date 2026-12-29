@@ -12,3 +12,4 @@ apps/web/public/pyodide
 apps/web/public/pdf.worker.min.mjs
 apps/admin/public/pyodide
 apps/admin/public/runner
+apps/web/private

@@ -428,3 +428,20 @@ footer { font-size: .9rem; }
 .coach li { background:var(--clue); border-radius:8px; padding:10px 12px; overflow-wrap:anywhere; }
 .coach [data-who="candidate"] { background:var(--surface); margin-left:24px; }
 .coach textarea { width:100%; padding:8px 10px; }
+
+/* Courses */
+.stage > summary { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+.stage > .list, .stage > h3 { margin-top:8px; }
+.lesson { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; overflow-wrap:break-word; }
+.markdown { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.markdown ul, .markdown ol { padding-left:22px; }
+.markdown .table { overflow-x:auto; }
+.markdown table { border-collapse:collapse; background:var(--surface); }
+.markdown th, .markdown td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+.code-block { display:grid; gap:4px; justify-items:end; grid-template-columns:minmax(0,1fr); }
+.code-block > button { justify-self:end; }
+.code-block pre { background:var(--surface); border:1px solid var(--line); margin:0; }
+.qa { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; }
+.qa h3 { margin:0; }
+.qa small { color:var(--accent); font-weight:700; }
+.turn { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }

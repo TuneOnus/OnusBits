@@ -24,6 +24,8 @@ const config: NextConfig = {
   // Turbopack needs the API seed directory in development. Keep the production
   // tracing root at apps/web so OpenNext finds the standalone output.
   turbopack: dev ? { root: path.resolve(__dirname, "../..") } : {},
+  // A course on a developer's machine must never ride along into a deploy.
+  outputFileTracingExcludes: { "*": ["private/**"] },
   poweredByHeader: false,
   async headers() {
     return [
