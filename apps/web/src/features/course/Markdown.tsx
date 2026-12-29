@@ -1,9 +1,9 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 // The part of Markdown that the handbook uses: paragraphs, lists, tables, code blocks, bold, italics, code and links.
 function inline(text: string): React.ReactNode[] {
-  return text.split(/(````.+?````|`[^`]+`|\*\*[\s\S]+?\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\)|(?<![\w\\*])\*(?!\s)[^*\n]+?(?<!\s)\*(?!\w))/).map((part, i) => {
+  return text.split(/(````.+?````|`[^`]+`|\*\*(?:`[^`]*`|[\s\S])+?\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\)|(?<![\w\\*])\*(?!\s)[^*\n]+?(?<!\s)\*(?!\w))/).map((part, i) => {
     if (i % 2 === 0) return part.replace(/\\([\\_*[\]|.+#!()<>~`{}-])/g, "$1");
     if (part.startsWith("`")) return <code key={i}>{part.replace(/^`+|`+$/g, "")}</code>;
     if (part.startsWith("**")) return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
@@ -80,7 +80,7 @@ export function Markdown({ children }: { children: string }) {
       i++;
     } else {
       const text = take((l) => Boolean(l.trim()) && !/^(```|\||#{1,6} )/.test(l) && !item.test(l));
-      out.push(<p key={out.length}>{text.flatMap((l, n) => (n ? [<br key={n} />, ...inline(l)] : inline(l)))}</p>);
+      out.push(<p key={out.length}>{text.flatMap((l, n) => (n ? [<br key={`br${n}`} />, <Fragment key={n}>{inline(l)}</Fragment>] : [<Fragment key={n}>{inline(l)}</Fragment>]))}</p>);
     }
   }
   return <div className="markdown">{out}</div>;

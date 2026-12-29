@@ -106,3 +106,9 @@ test("a course with tracks cuts to one track's stages, and a track without lesso
   expect(trackOf(course, "about")).toBeUndefined();
   expect(tracksOf({ ...course, tracks: undefined })).toEqual([]);
 });
+
+test("bold text may hold code with two stars in it", () => {
+  const { container } = render(<Lesson page={{ ...page, en: { before: "**Q: When should you avoid `**kwargs`?** Rarely.", after: null, qa: [] } }} />);
+  expect(container.querySelector("strong")!.textContent).toBe("Q: When should you avoid **kwargs?");
+  expect(container.querySelector("strong code")!.textContent).toBe("**kwargs");
+});

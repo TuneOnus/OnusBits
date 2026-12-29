@@ -131,10 +131,12 @@ for (const block of blocks) {
   });
 }
 
+const labFolders = new Map(); // the code folder of each lesson that has one
 if (added) addTopics();
 if (labs) addLabs(labs);
 if (added && existsSync(path.join(added, "manifest.json"))) addLabs(added);
 if (added && existsSync(path.join(added, "format"))) addFormat(path.join(added, "format"));
+fixPaths();
 // Added lessons go where their number says, not after the handbook's last one.
 for (const stage of stages) stage.lessons.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 if (pasted) add(stages[4].notes, "s5-run-and-verify-prompt", { title: "Stage 05: run and verify prompt", stage: 5, en: null, ta: { before: "```text\n" + pasted.replace(/\\([_.[\]])/g, "$1") + "\n```", qa: [], after: "" } });
@@ -219,6 +221,31 @@ function addFormat(folder) {
   }
 }
 
+/**
+ * The handbook names its code by an older folder layout (`stage01_programming/01_fundamentals/cart_bill.py`),
+ * which is not the one the lab code has (`stage-01/1.1.1-fundamentals/cart_bill.py`). The text is given the real
+ * folders, so that what it says to run works. A folder belongs to the first lesson that names it.
+ */
+function fixPaths() {
+  const sides = () => Object.entries(pages).flatMap(([id, page]) => ["en", "ta"].filter((l) => page[l]?.before).map((l) => ({ id, page, side: page[l] })));
+  const moved = new Map(); // old folder -> real folder
+  for (const { id, side } of sides()) {
+    const folder = labFolders.get(id);
+    if (!folder) continue;
+    for (const [, old] of side.before.matchAll(/\b(stage\d\d_[a-z_]+\/\d\d_\w+)/g)) if (!moved.has(old)) moved.set(old, folder);
+  }
+  for (const { page, side } of sides()) {
+    let text = side.before.replace(/\bstage\d\d_[a-z_]+\/\d\d_\w+/g, (old) => moved.get(old) ?? old);
+    // The stage's own folder, and a lesson folder named without it.
+    text = text.replace(/\bstage(\d\d)_[a-z_]+\//g, "stage-$1/");
+    for (const [old, folder] of moved) {
+      if (Number(old.slice(5, 7)) !== page.stage) continue;
+      text = text.replace(new RegExp(`(?<![\\w/-])${old.split("/")[1]}(?=[/\`])`, "g"), path.posix.basename(folder));
+    }
+    side.before = text;
+  }
+}
+
 /** The `=== name` parts of one added file. */
 function partsOf(file) {
   return Object.fromEntries(readFileSync(path.join(added, file), "utf8").split(/^=== /m).slice(1)
@@ -245,8 +272,11 @@ function addLabs(folder) {
   for (const lab of manifest.lessons) {
     const page = pages[lab.id.replaceAll(".", "-")];
     if (!page) throw new Error(`The code has lesson ${lab.id}, the handbook doesn't`);
-    const names = [...lab.files.map((f) => `${lab.folder}/${f}`), ...(lab.common_module ? [lab.common_module] : [])];
-    if (existsSync(inside(`${lab.folder}/requirements.txt`))) names.push(`${lab.folder}/requirements.txt`);
+    // `needs` are files of other lessons that this one imports, so that the lesson shows everything it runs.
+    const names = [...lab.files.map((f) => `${lab.folder}/${f}`), ...(lab.needs ?? []), ...(lab.common_module ? [lab.common_module] : [])];
+    const requirements = `${lab.folder}/requirements.txt`;
+    if (!names.includes(requirements) && existsSync(inside(requirements))) names.push(requirements);
+    labFolders.set(lab.id.replaceAll(".", "-"), lab.folder);
     const about = existsSync(inside(`${lab.folder}/README.md`)) ? text(`${lab.folder}/README.md`) : "";
     page.lab = {
       status: lab.status === "run" ? "run" : "not-run",
