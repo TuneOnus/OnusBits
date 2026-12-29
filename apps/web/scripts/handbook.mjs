@@ -134,6 +134,7 @@ for (const block of blocks) {
 if (added) addTopics();
 if (labs) addLabs(labs);
 if (added && existsSync(path.join(added, "manifest.json"))) addLabs(added);
+if (added && existsSync(path.join(added, "format"))) addFormat(path.join(added, "format"));
 if (pasted) add(stages[4].notes, "s5-run-and-verify-prompt", { title: "Stage 05: run and verify prompt", stage: 5, en: null, ta: { before: "```text\n" + pasted.replace(/\\([_.[\]])/g, "$1") + "\n```", qa: [], after: "" } });
 if (questions.length && asked !== questions.length) throw new Error(`${questions.length} Tamil questions, ${asked} English ones`);
 
@@ -186,6 +187,23 @@ function addTopics() {
       en: { before: parts.en, qa: [], after: null },
       ta: { before: parts.ta, qa: [], after: "" },
     });
+  }
+}
+
+/**
+ * Step-by-step code and "Try it" changes for a lesson that was written without them. Each `format/<number>.md`
+ * has `=== en` and `=== ta` parts, put in just before the lesson's "Advanced" part.
+ */
+function addFormat(folder) {
+  for (const file of readdirSync(folder).filter((f) => /^\d+\.\d+\.\d+\.md$/.test(f))) {
+    const page = pages[file.slice(0, -3).replaceAll(".", "-")];
+    if (!page) throw new Error(`format/${file} has no lesson`);
+    const parts = partsOf(`format/${file}`);
+    for (const lang of ["en", "ta"]) {
+      const at = page[lang].before.indexOf("**6. Advanced**");
+      if (!parts[lang] || at < 0) throw new Error(`format/${file} cannot be placed in the ${lang} lesson`);
+      page[lang].before = `${page[lang].before.slice(0, at)}${parts[lang]}\n\n${page[lang].before.slice(at)}`;
+    }
   }
 }
 
