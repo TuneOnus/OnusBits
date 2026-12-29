@@ -86,7 +86,7 @@ function other(num, original) {
 const questions = read("questions.ta.txt").split("\n").filter(Boolean);
 let asked = 0;
 const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security", 11: "GenAI Ops", 12: "Cloud", 13: "AI System Design" };
-const stages = Object.entries(stageNames).map(([n, name]) => ({ n: Number(n), name, hold: n === "2", lessons: [], notes: [] }));
+const stages = Object.entries(stageNames).map(([n, name]) => ({ n: Number(n), name, hold: false, lessons: [], notes: [] }));
 const general = [], pages = {};
 let stage = 0;
 
@@ -135,6 +135,8 @@ if (added) addTopics();
 if (labs) addLabs(labs);
 if (added && existsSync(path.join(added, "manifest.json"))) addLabs(added);
 if (added && existsSync(path.join(added, "format"))) addFormat(path.join(added, "format"));
+// Added lessons go where their number says, not after the handbook's last one.
+for (const stage of stages) stage.lessons.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 if (pasted) add(stages[4].notes, "s5-run-and-verify-prompt", { title: "Stage 05: run and verify prompt", stage: 5, en: null, ta: { before: "```text\n" + pasted.replace(/\\([_.[\]])/g, "$1") + "\n```", qa: [], after: "" } });
 if (questions.length && asked !== questions.length) throw new Error(`${questions.length} Tamil questions, ${asked} English ones`);
 
