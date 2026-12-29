@@ -60,6 +60,26 @@ test("a refused key is said in the chosen language, and the question is kept", a
   expect((screen.getByLabelText("இந்த lesson பத்தி கேளுங்க") as HTMLTextAreaElement).value).toBe("என்னை ஒரு கேள்வி கேளுங்க");
 });
 
+test("the test button says whether the key works, and gives Google's reason without showing the key", async () => {
+  const key = "AIzaTESTKEY0123456789";
+  let reply = new Response(JSON.stringify({ error: { status: "PERMISSION_DENIED", message: `Key ${key} is refused.`, details: [] } }), { status: 403 });
+  const sent: RequestInit[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (_: string, init: RequestInit) => (sent.push(init), reply)));
+  render(<Lesson page={page} />);
+  fireEvent.click(screen.getByRole("button", { name: "Ask the tutor" }));
+  fireEvent.change(screen.getByLabelText("Your Gemini API key"), { target: { value: key } });
+  fireEvent.click(screen.getByRole("button", { name: "Test key" }));
+  const bad = await screen.findByText(/403 PERMISSION_DENIED/);
+  expect(bad.textContent).toContain("Google refused this key");
+  expect(bad.textContent).not.toContain(key);
+  expect(localStorage.getItem("onusbits:tutor-key")).toBeNull(); // testing doesn't save
+  expect(String(sent[0]!.body)).not.toContain("Many items in order."); // the lesson isn't sent for a test
+  reply = Response.json({ candidates: [] });
+  fireEvent.click(screen.getByRole("button", { name: "Save key" }));
+  fireEvent.click(screen.getByRole("button", { name: "Test key" }));
+  expect(await screen.findByText(/The key works/)).toBeTruthy();
+});
+
 test("a lesson's lab code says whether it was run, and code that wasn't is marked", () => {
   const lab = { status: "not-run" as const, reason: "package 'x' not installed", run: "python a.py", key: true, what: { en: "Prints a list.", ta: "List-ஐ print பண்ணும்." }, files: [{ name: "a.py", text: "print([1])" }], others: ["a.pdf"], output: "" };
   render(<Lesson page={{ ...page, lab }} />);
