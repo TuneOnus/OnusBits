@@ -85,7 +85,7 @@ function other(num, original) {
 
 const questions = read("questions.ta.txt").split("\n").filter(Boolean);
 let asked = 0;
-const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security", 11: "GenAI Ops" };
+const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security", 11: "GenAI Ops", 12: "Cloud" };
 const stages = Object.entries(stageNames).map(([n, name]) => ({ n: Number(n), name, hold: n === "2", lessons: [], notes: [] }));
 const general = [], pages = {};
 let stage = 0;
