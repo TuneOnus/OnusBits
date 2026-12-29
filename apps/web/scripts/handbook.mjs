@@ -140,7 +140,17 @@ for (const stage of stages) stage.lessons.sort((a, b) => a.id.localeCompare(b.id
 if (pasted) add(stages[4].notes, "s5-run-and-verify-prompt", { title: "Stage 05: run and verify prompt", stage: 5, en: null, ta: { before: "```text\n" + pasted.replace(/\\([_.[\]])/g, "$1") + "\n```", qa: [], after: "" } });
 if (questions.length && asked !== questions.length) throw new Error(`${questions.length} Tamil questions, ${asked} English ones`);
 
-writeFileSync(out, JSON.stringify({ id: "ai-engineering", title: "AI Engineering", stages: stages.filter((s) => s.lessons.length || s.notes.length), general, pages }));
+// The courses people choose from on the website, each one some of the stages. The stages and lesson addresses
+// stay as they are, so a course file without `tracks` is the same thing as one course.
+const tracks = [
+  { id: "python-programming", title: "Python & Programming", stages: [1] },
+  { id: "machine-learning", title: "Machine Learning & Deep Learning", stages: [2] },
+  { id: "genai-agentic", title: "Generative AI & Agentic AI", stages: [3, 4, 5, 6, 7] },
+  { id: "llmops", title: "LLMOps", stages: [8, 9, 11, 12] },
+  { id: "ai-security", title: "AI Security", stages: [10] },
+  { id: "ai-system-design", title: "AI System Design", stages: [13] },
+];
+writeFileSync(out, JSON.stringify({ id: "ai-engineering", title: "AI Engineering", stages: stages.filter((s) => s.lessons.length || s.notes.length), general, tracks, pages }));
 const lessons = Object.values(pages).filter((p) => p.en);
 console.log({
   lessons: lessons.length,

@@ -19,7 +19,7 @@ const lesson = (title: string, text = 'From the file.') => ({ title, stage: 1, e
 const link = (id: string, title: string) => ({ id, title });
 /** A course file with the given lessons in stage 1. */
 const file = (ids: string[], text = 'From the file.') => JSON.stringify({
-  id: 'demo', title: 'Demo', general: [],
+  id: 'demo', title: 'Demo', general: [], tracks: [{ id: 'basics', title: 'Basics', stages: [1] }],
   stages: [{ n: 1, name: 'One', hold: false, lessons: ids.map((id) => link(id, `Lesson ${id}`)), notes: [link('s1-quiz', 'Quiz')] }],
   pages: Object.fromEntries([...ids, 's1-quiz'].map((id) => [id, lesson(`Lesson ${id}`, text)])),
 });
@@ -67,6 +67,7 @@ test('a draft is for staff only, a published lesson is for everyone, and the fil
   assert.equal((await call('POST', '/admin/course/pages/1-1-1/publish', { version: 1 })).body.version, 2);
   assert.equal((await learner('course-1-1-1')).body.en.before, 'My words.');
   assert.equal((await listed())[0], '1-1-1 Mine');
+  assert.equal((await learner('course')).body.tracks[0].id, 'basics');
 
   await saveCourse(file(['1-1-1', '1-1-2', '1-1-3'], 'A newer file.'));
   assert.equal((await learner('course-1-1-1')).body.en.before, 'My words.');

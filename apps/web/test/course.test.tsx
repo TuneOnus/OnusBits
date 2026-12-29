@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Lesson } from "@/features/course";
+import { inTrack, Lesson, trackOf, tracksOf } from "@/features/course";
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
 
@@ -91,4 +91,18 @@ test("a lesson's lab code says whether it was run, and code that wasn't is marke
   fireEvent.click(screen.getByRole("button", { name: "தமிழ்" }));
   expect(screen.getByText("இன்னும் ஓட்டல")).toBeTruthy();
   expect(screen.queryByText("Prints a list.")).toBeNull();
+});
+
+test("a course with tracks cuts to one track's stages, and a track without lessons is left out", () => {
+  const stage = (n: number, ids: string[]) => ({ n, name: `S${n}`, hold: false, lessons: ids.map((id) => ({ id, title: id })), notes: [] });
+  const course = {
+    id: "c", title: "All", general: [{ id: "about", title: "About" }], stages: [stage(1, ["1-1-1"]), stage(2, ["2-1-1"]), stage(3, [])],
+    tracks: [{ id: "two", title: "Two first", stages: [2, 1] }, { id: "empty", title: "Empty", stages: [3] }],
+  };
+  expect(tracksOf(course).map((t) => t.id)).toEqual(["two"]);
+  expect(inTrack(course, course.tracks[0]!).stages.map((s) => s.n)).toEqual([2, 1]);
+  expect(inTrack(course, course.tracks[0]!).general).toEqual([]);
+  expect(trackOf(course, "1-1-1")?.title).toBe("Two first");
+  expect(trackOf(course, "about")).toBeUndefined();
+  expect(tracksOf({ ...course, tracks: undefined })).toEqual([]);
 });

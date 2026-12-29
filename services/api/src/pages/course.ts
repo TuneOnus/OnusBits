@@ -30,7 +30,10 @@ export function checkLesson(given: unknown): CheckedLesson {
 }
 
 export type Link = { id: string; title: string };
-export type Outline = { id: string; title: string; stages: { n: number; name: string; hold: boolean; lessons: Link[]; notes: Link[] }[]; general: Link[] };
+export type Outline = {
+  id: string; title: string; stages: { n: number; name: string; hold: boolean; lessons: Link[]; notes: Link[] }[]; general: Link[];
+  tracks?: { id: string; title: string; stages: number[] }[];
+};
 /** What staff changed of one page. `title` is the published one, or null when nothing is published. */
 export type Change = { id: string; stage: number; added: boolean; title: string | null; hidden: boolean; position: number | null };
 

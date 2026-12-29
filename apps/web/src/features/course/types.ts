@@ -9,4 +9,8 @@ export type Lab = {
 /** One lesson or note, in each language it is written in. `en` is null for a note that only has Tamil. */
 export type CoursePage = { title: string; stage: number; lab?: Lab } & Record<Coach, Words | null>;
 type Link = { id: string; title: string };
-export type Course = { id: string; title: string; stages: { n: number; name: string; hold: boolean; lessons: Link[]; notes: Link[] }[]; general: Link[] };
+/** `tracks` are the courses people choose from, each some of the stages. A course file without them is one course. */
+export type Course = {
+  id: string; title: string; stages: { n: number; name: string; hold: boolean; lessons: Link[]; notes: Link[] }[]; general: Link[];
+  tracks?: { id: string; title: string; stages: number[] }[];
+};
