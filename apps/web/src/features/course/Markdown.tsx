@@ -3,9 +3,9 @@ import { useState } from "react";
 
 // The part of Markdown that the handbook uses: paragraphs, lists, tables, code blocks, bold, italics, code and links.
 function inline(text: string): React.ReactNode[] {
-  return text.split(/(`[^`]+`|\*\*[\s\S]+?\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\)|(?<![\w\\*])\*(?!\s)[^*\n]+?(?<!\s)\*(?!\w))/).map((part, i) => {
+  return text.split(/(````.+?````|`[^`]+`|\*\*[\s\S]+?\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\)|(?<![\w\\*])\*(?!\s)[^*\n]+?(?<!\s)\*(?!\w))/).map((part, i) => {
     if (i % 2 === 0) return part.replace(/\\([\\_*[\]|.+#!()<>~`{}-])/g, "$1");
-    if (part.startsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
+    if (part.startsWith("`")) return <code key={i}>{part.replace(/^`+|`+$/g, "")}</code>;
     if (part.startsWith("**")) return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
     if (part.startsWith("*")) return <em key={i}>{inline(part.slice(1, -1))}</em>;
     const [, words, href] = part.match(/^\[([^\]]+)\]\((.+)\)$/)!;
