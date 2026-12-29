@@ -20,5 +20,9 @@ services:
         generateValue: true
       - key: SETUP_DATABASE  # "yes" for the first deploy: makes the tables and adds the starter questions. Then "no".
         sync: false
+      - key: COURSE_URL      # optional: where the private course.json is; loaded while SETUP_DATABASE is "yes"
+        sync: false
+      - key: COURSE_TOKEN    # a read-only token for that address, entered by the owner in Render
+        sync: false
       - key: TRUST_PROXY
         value: "1"

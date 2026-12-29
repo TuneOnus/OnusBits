@@ -81,6 +81,12 @@ Read and changed like the home page: `GET /` and `PUT /` with `{ version, body }
 - Written in the same statement as each change, by whichever admin made it. Refused changes are not in it, and nothing here changes or deletes a line.
 - `kind` is a kind of question, `home`, `learn`, `ai-limits` or `user`. A person is kept by number: after their account is deleted, `target` is `null`.
 
+## The course
+
+The website's courses are pages in the same table (`course`, and `course-<lesson>`), and `GET /pages/:name` gives them to anyone who can reach the API. The text is not in this repository: `apps/web/scripts/handbook.mjs` writes it to one `course.json`.
+
+On Render, put that file somewhere private (for example a private GitHub repository), set `COURSE_URL` to it (`https://api.github.com/repos/<owner>/<repo>/contents/<path>?ref=<branch>`) and `COURSE_TOKEN` to a token that can only read it, then deploy once with `SETUP_DATABASE=yes`. With a terminal: `npm run course -- course.json`.
+
 ## Local checks
 
     npm ci

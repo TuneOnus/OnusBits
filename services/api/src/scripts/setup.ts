@@ -1,6 +1,7 @@
 import { config } from '../config';
 import { sql } from '../db';
 import { migrateDb } from './migrate';
+import { loadCourse } from './saveCourse';
 import { seedDb } from './seed';
 
 // Each environment has exactly one database name.
@@ -17,6 +18,7 @@ export async function setupDb() {
   if (name !== expected) throw new Error(`DATABASE_URL points at the database '${name}', not '${expected}' (DATABASE_ENV is '${config.databaseEnv}'). Nothing was changed.`);
   await migrateDb();
   await seedDb();
+  await loadCourse();
 }
 
 if (require.main === module) setupDb().catch((e) => {
