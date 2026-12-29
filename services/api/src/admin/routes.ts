@@ -4,6 +4,7 @@ import { sql } from '../db';
 import { jsonText } from '../json';
 import { check, type Question } from '../questions/shapes';
 import { aiLimits } from './aiLimits';
+import { course } from './course';
 import { log } from './log';
 import { pages } from './pages';
 import { fromAdminPages, type Staff, staffOf, staffOnly } from './staff';
@@ -15,6 +16,7 @@ admin.use(fromAdminPages, staffOnly, express.json({ limit: '3mb' }));
 admin.use('/users', users);
 admin.use('/ai-limits', aiLimits);
 admin.use('/pages', pages);
+admin.use('/course', course);
 admin.use('/log', log);
 
 const refuse = (res: Response, status: number, error: string, more: object = {}) => { res.status(status).json({ error, ...more }); };

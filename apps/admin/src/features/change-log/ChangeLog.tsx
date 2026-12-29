@@ -9,7 +9,7 @@ import { useLoad } from "@/shared/useLoad";
 type Change = { id: string | number; at: string; staff: string; action: string; kind: string | null; target: string | null; details: Record<string, unknown> | null };
 type Page = { changes: Change[]; next: Change["id"] | null };
 
-const VERBS: Record<string, string> = { add: "Added", edit: "Changed", published: "Published", hidden: "Hid", draft: "Moved back to draft", delete: "Deleted", block: "Blocked", unblock: "Unblocked" };
+const VERBS: Record<string, string> = { add: "Added", edit: "Changed", published: "Published", hidden: "Hid", draft: "Moved back to draft", delete: "Deleted", block: "Blocked", unblock: "Unblocked", publish: "Published", discard: "Threw away a draft of", reset: "Went back to the file for", hide: "Hid", show: "Showed again", reorder: "Changed the order of" };
 const limit = (n: unknown, none: string) => (typeof n === "number" ? String(n) : none);
 
 /** What was changed, in words, with a link where there is something to open. */
@@ -17,6 +17,7 @@ function What({ kind, target, action, details }: Change) {
   if (kind === "home") return <Link href="/home">The home page</Link>;
   if (kind === "learn") return <Link href="/study-guide">The study guide</Link>;
   if (kind === "ai-limits") return <><Link href="/ai">AI limits</Link>: {limit(details?.callsPerDay, "the app’s own")} a day, {limit(details?.callsPerPerson, "no limit")} for one person</>;
+  if (kind === "course") return action === "reorder" ? <Link href="/course">Course stage {target}</Link> : <Link href={`/course/${target}`}>Course lesson {target}</Link>;
   if (kind === "user") return <>{target ?? "An account that was deleted since"}</>;
   const name = `${KINDS[kind ?? ""]?.name ?? kind}: ${target}`;
   return action === "delete" ? <>{name}{details?.title ? ` (${details.title})` : ""}</> : <Link href={`/questions/${kind}/${target}`}>{name}</Link>;

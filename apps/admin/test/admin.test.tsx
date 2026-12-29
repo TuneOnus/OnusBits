@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vi
 import { Shell } from "@/app/Shell";
 import { AiLimits } from "@/features/ai-limits";
 import { ChangeLog } from "@/features/change-log";
+import { CourseList, EditLesson, NewLesson } from "@/features/course";
 import { Dashboard } from "@/features/dashboard";
 import { HomePage } from "@/features/home-page";
 import { Payments } from "@/features/payments";
@@ -14,7 +15,7 @@ import { SessionGate, SessionProvider } from "@/features/session";
 import { Settings } from "@/features/settings";
 import { Users } from "@/features/users";
 import { BrowserWorker } from "../../web/test/browser-worker";
-import { browserFetch, PAGE, startApi, startCore, WEB_SECRET } from "./servers";
+import { browserFetch, PAGE, startApi, startCore, startCourse, WEB_SECRET } from "./servers";
 
 const at = vi.hoisted(() => ({ target: {} as Record<string, unknown>, query: "", went: [] as string[] }));
 vi.mock("@/config/target", () => ({ currentTarget: () => at.target }));
@@ -25,16 +26,18 @@ vi.mock("next/navigation", () => {
 
 let core: Awaited<ReturnType<typeof startCore>>;
 let api: Awaited<ReturnType<typeof startApi>>;
+let courseFile: Awaited<ReturnType<typeof startCourse>>;
 let browser: ReturnType<typeof browserFetch>;
 beforeAll(async () => {
   // jsdom has no modal dialogs.
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.open = false; };
   core = await startCore();
-  api = await startApi(core.url);
+  courseFile = await startCourse();
+  api = await startApi(core.url, { COURSE_URL: courseFile.url });
   at.target = { env: "local", origin: PAGE, core: core.url, api: api.url, payments: "https://central.example.test/commerce" };
 });
-afterAll(() => { core.stop(); api.stop(); });
+afterAll(() => { core.stop(); api.stop(); courseFile.stop(); });
 beforeEach(() => {
   browser = browserFetch();
   vi.stubGlobal("fetch", browser.fetch);
@@ -492,4 +495,60 @@ test("a server that does not answer: said, with a way to try again", async () =>
   vi.stubGlobal("fetch", browser.fetch);
   press("Try again");
   await waitFor(() => expect(screen.queryByText(/did not answer/)).toBeNull());
+});
+
+/** What the website gets for a page. */
+const words = async (name: string) => {
+  const res = await browser.real(`${api.url}/pages/${name}`);
+  return { status: res.status, body: (await res.json()) as { title?: string; en?: { before: string }; stages?: { lessons: { title: string }[] }[] } };
+};
+const titles = async () => (await words("course")).body.stages![0]!.lessons.map((l) => l.title);
+
+test("a lesson is changed as a draft, then published; lessons are put in order and hidden", async () => {
+  await open(<EditLesson id="1-1-1" />);
+  await screen.findByRole("form", { name: "Lesson editor" });
+  type("Title", "First, my way");
+  type(/^LessonMarkdown/, "My words.");
+  press("Add file");
+  type("File name", "a.py");
+  type("Code", "print(1)");
+  press("Save draft");
+  await screen.findByText("Draft saved. Publish it when it is ready.");
+  expect((await words("course-1-1-1")).body.en!.before).toBe("About First.");
+  press("Publish");
+  await confirm("Publish");
+  await screen.findByText("Published.");
+  expect((await words("course-1-1-1")).body.en!.before).toBe("My words.");
+  expect(await titles()).toEqual(["First, my way", "Second"]);
+});
+
+test("the course list shows each lesson's state, saves a new order and hides", async () => {
+  await open(<CourseList />);
+  await screen.findByRole("table", { name: "Lessons of stage 1" });
+  expect(screen.getByText("Changed here")).toBeTruthy();
+  press("Move up: Second");
+  press("Save order");
+  await confirm("Save");
+  await screen.findByText("The new order is saved.");
+  expect(await titles()).toEqual(["Second", "First, my way"]);
+  press("Hide: Second");
+  await confirm("Hide");
+  await screen.findByText("“Second” is hidden.");
+  expect(await titles()).toEqual(["First, my way"]);
+  expect((await words("course-1-1-2")).status).toBe(404);
+  press("Show: Second");
+  await screen.findByText("“Second” is shown again.");
+  expect(await titles()).toEqual(["Second", "First, my way"]);
+});
+
+test("a new lesson needs a title, and is not on the website until it is published", async () => {
+  await open(<NewLesson stage={1} />);
+  await screen.findByRole("form", { name: "Lesson editor" });
+  press("Save draft");
+  await screen.findByText("Not saved. Correct these first.");
+  type("Title", "Brand new");
+  type(/^LessonMarkdown/, "Fresh.");
+  press("Save draft");
+  await waitFor(() => expect(at.went.at(-1)).toMatch(/^\/course\/a-1-/));
+  expect(await titles()).not.toContain("Brand new");
 });

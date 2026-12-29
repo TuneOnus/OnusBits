@@ -64,10 +64,10 @@ export async function startCore() {
 }
 
 export const WEB_SECRET = "synthetic-web-secret";
-export async function startApi(coreUrl: string) {
+export async function startApi(coreUrl: string, more: Record<string, string> = {}) {
   const child = fork("src/testing/serve.ts", [], {
     cwd: "../../services/api", execArgv: ["--import", "tsx"], silent: true,
-    env: { NODE_ENV: "test", PATH: process.env.PATH, WEB_SECRET, CORE_API_URL: coreUrl, ADMIN_ORIGINS: PAGE },
+    env: { NODE_ENV: "test", PATH: process.env.PATH, WEB_SECRET, CORE_API_URL: coreUrl, ADMIN_ORIGINS: PAGE, ...more },
   });
   let log = "";
   child.stderr?.on("data", (d) => (log += d));
@@ -76,6 +76,20 @@ export async function startApi(coreUrl: string) {
     once(child, "exit").then(() => { throw new Error(`The API did not start. Run npm ci in services/api first.\n${log}`); }),
   ]);
   return { url: `http://127.0.0.1:${port}/onusbits/v1`, stop: () => child.kill() };
+}
+
+/** A small course file at an address, as COURSE_URL gives one. */
+export async function startCourse() {
+  const words = (before: string) => ({ before, after: null, qa: [] });
+  const page = (title: string) => ({ title, stage: 1, en: words(`About ${title}.`), ta: words(`${title} பத்தி.`) });
+  const file = {
+    id: "demo", title: "Demo", general: [],
+    stages: [{ n: 1, name: "Basics", hold: false, lessons: [{ id: "1-1-1", title: "First" }, { id: "1-1-2", title: "Second" }], notes: [] }],
+    pages: { "1-1-1": page("First"), "1-1-2": page("Second") },
+  };
+  const server = http.createServer((_req, res) => res.end(JSON.stringify(file))).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/course.json`, stop: () => server.close() };
 }
 
 /** fetch with a browser's rules: an Origin, a preflight, CORS on the answer, and cookies only where they are asked for. */

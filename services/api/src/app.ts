@@ -32,7 +32,8 @@ export function createApp() {
         AND to_regclass('public.rounds') IS NOT NULL
         AND to_regclass('public.ai_use') IS NOT NULL
         AND to_regclass('public.pages') IS NOT NULL
-        AND to_regclass('public.admin_log') IS NOT NULL AS ok`;
+        AND to_regclass('public.admin_log') IS NOT NULL
+        AND to_regclass('public.course_edits') IS NOT NULL AS ok`;
       if (row?.ok === true && (config.webSecret || process.env.NODE_ENV !== 'production')) {
         return res.json({ status: 'ready' });
       }

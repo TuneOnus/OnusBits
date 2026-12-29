@@ -87,6 +87,8 @@ The website's courses are pages in the same table (`course`, and `course-<lesson
 
 On Render, put that file somewhere private (for example a private GitHub repository), set `COURSE_URL` to it (`https://api.github.com/repos/<owner>/<repo>/contents/<path>?ref=<branch>`) and `COURSE_TOKEN` to a token that can only read it, then deploy once with `SETUP_DATABASE=yes`. With a terminal: `npm run course -- course.json`.
 
+Staff changes from the admin are in `course_edits`, never in the pages the course file writes, and are laid over them when a page is read: published text, added lessons, hidden ones and the order. Under `/admin/course`: `GET /` lists every lesson with its state, `GET` and `PUT /pages/:id` read and save a draft (`{ version, page }`), `POST /pages` adds a lesson, `POST /pages/:id/publish`, `/discard` and `/reset` (`{ version }`), `PUT /pages/:id/hidden` and `PUT /order` (`{ stage, ids }`). Version 0 means nothing was changed yet, and an old version is refused with 409.
+
 ## Local checks
 
     npm ci

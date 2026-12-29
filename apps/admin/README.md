@@ -1,6 +1,6 @@
 # OnusBits admin
 
-A separate admin for OnusBits: questions, the home page, users, AI limits, payments (read only) and settings. It has no server or database of its own. It uses:
+A separate admin for OnusBits: questions, the course, the home page, users, AI limits, payments (read only) and settings. It has no server or database of its own. It uses:
 
 - `services/api`, the existing OnusBits API, for everything about OnusBits. Its contract is in [its README](../../services/api/README.md).
 - TuneOnus core, for the staff sign-in, two-step codes and permissions. The API checks each request with core, so the rules hold without this screen.
@@ -10,7 +10,7 @@ The OnusBits section in Central Admin (TuneOnus-Platform) stays as it is, and is
 
 ## Folders
 
-- `src/features/<name>`: `session`, `dashboard`, `questions`, `home-page`, `users`, `ai-limits`, `payments`, `change-log`, `settings`. A feature uses another only through its `index.ts`; a test checks this.
+- `src/features/<name>`: `session`, `dashboard`, `questions`, `course`, `home-page`, `users`, `ai-limits`, `payments`, `change-log`, `settings`. A feature uses another only through its `index.ts`; a test checks this.
 - `src/shared`: the two servers (`api.ts`), loading, and small parts of the screen. It knows no feature.
 - `src/config/target.ts`: the only addresses this admin may use.
 - `src/app`: the pages and their frame.
@@ -18,6 +18,10 @@ The OnusBits section in Central Admin (TuneOnus-Platform) stays as it is, and is
 Questions are checked with the API's own rules (`services/api/src/questions/shapes.ts`), and the home page with `services/api/src/pages/shapes.ts`, so keep the full checkout when building. A new kind of question joins in `features/questions/kinds.ts`.
 
 "Run the tests" in a question runs its code in the browser, with the web app's own worker (`apps/web/public/runner/worker.js`) and Python (Pyodide). `scripts/copy-assets.mjs` puts both in `public/` before a build or a test; don't edit them there.
+
+## The course
+
+Course lists every lesson by stage. A lesson's title, English and Tamil text, questions and lab code can be changed and saved as a draft, which only staff see, then published. Lessons can be added, hidden and put in order. These changes are kept apart from the course file, so loading the file again never overwrites them: a lesson changed here stays as changed until "Use the file's text". Stages themselves come from the course file.
 
 ## Run and test
 
