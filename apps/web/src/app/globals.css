@@ -454,3 +454,7 @@ footer { font-size: .9rem; }
 .tutor-talk > [data-who="me"] { background:var(--clue); }
 .study:has(.tutor-open) { padding-bottom:96px; }
 .tutor > .link { justify-self:start; }
+.status { display:inline-block; border:1px solid var(--ink); border-radius:999px; padding:2px 10px; font-weight:700; font-size:13px; }
+.status[data-status="not-run"] { background:var(--clue); }
+.file > summary { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-family:var(--mono); font-size:13.5px; overflow-wrap:anywhere; }
+.file > .code-block { margin-top:6px; }

@@ -13,7 +13,7 @@ function inline(text: string): React.ReactNode[] {
   });
 }
 
-function Code({ code }: { code: string }) {
+export function Code({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   const copy = () => navigator.clipboard.writeText(code).then(() => {
     setCopied(true);

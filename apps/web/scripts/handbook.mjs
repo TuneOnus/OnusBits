@@ -1,17 +1,19 @@
 // Turns a Markdown export of the handbook into the course the website reads.
 // Neither the handbook nor what comes out of this is kept in the repository.
-//   node scripts/handbook.mjs <handbook.md> <words-folder> <course.json>
+//   node scripts/handbook.mjs <handbook.md> <words-folder> <course.json> [lab-code-folder]
+// The lab code folder is the code repository, with its manifest.json.
 // In <words-folder>, all optional: redact.json ([[from, to], ...]), questions.ta.txt (one Tamil question per
 // English one, in order) and <lesson>.md, the other language of one lesson (=== before, === answers, === after).
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const [source, words, out] = process.argv.slice(2);
-if (!out) throw new Error("Use: node scripts/handbook.mjs <handbook.md> <words-folder> <course.json>");
+const [source, words, out, labs] = process.argv.slice(2);
+if (!out) throw new Error("Use: node scripts/handbook.mjs <handbook.md> <words-folder> <course.json> [lab-code-folder]");
 const read = (name) => (existsSync(path.join(words, name)) ? readFileSync(path.join(words, name), "utf8") : "");
 
 let text = readFileSync(source, "utf8");
-for (const [from, to] of JSON.parse(read("redact.json") || "[]")) text = text.replaceAll(from, to);
+const redact = JSON.parse(read("redact.json") || "[]");
+for (const [from, to] of redact) text = text.replaceAll(from, to);
 text = text
   .replace(/^.*@[A-Z][^\n]*\n/m, "") // the date and author line under the title
   .replace(/\[([^\]]+)\]\(https:\/\/claude\.ai\/[^)]*\)/g, "$1 (private doc)")
@@ -128,6 +130,7 @@ for (const block of blocks) {
   });
 }
 
+if (labs) addLabs();
 if (pasted) add(stages[4].notes, "s5-run-and-verify-prompt", { title: "Stage 05: run and verify prompt", stage: 5, en: null, ta: { before: "```text\n" + pasted.replace(/\\([_.[\]])/g, "$1") + "\n```", qa: [], after: "" } });
 if (questions.length && asked !== questions.length) throw new Error(`${questions.length} Tamil questions, ${asked} English ones`);
 
@@ -141,3 +144,58 @@ console.log({
   tamilAnswered: lessons.reduce((n, p) => n + p.ta.qa.filter((q) => q.a).length, 0),
   emptyAnswers: lessons.flatMap((p) => p.en.qa.filter((q) => !q.a).map(() => p.title)),
 });
+
+/** Puts each lesson's lab code on its page, and each larger project on a page of its own. */
+function addLabs() {
+  const root = path.resolve(labs);
+  const inside = (name) => {
+    const full = path.resolve(root, name);
+    if (!full.startsWith(root + path.sep)) throw new Error(`${name} is outside the code folder`);
+    return full;
+  };
+  const text = (name) => {
+    const body = readFileSync(inside(name), "utf8");
+    // The code is shown as written, so a personal detail in it stops the build instead of being rewritten.
+    const found = redact.find(([from]) => body.includes(from));
+    if (found) throw new Error(`${name} holds "${found[0]}"`);
+    return body.replace(/\n+$/, "");
+  };
+  const readable = (name) => /(\.(py|sh|yml|yaml|toml|jsonl|json|md|txt)|Dockerfile|\.dockerignore)$/.test(name) && statSync(inside(name)).size <= 30_000;
+  const manifest = JSON.parse(text("manifest.json"));
+  for (const lab of manifest.lessons) {
+    const page = pages[lab.id.replaceAll(".", "-")];
+    if (!page) throw new Error(`The code has lesson ${lab.id}, the handbook doesn't`);
+    const names = [...lab.files.map((f) => `${lab.folder}/${f}`), ...(lab.common_module ? [lab.common_module] : [])];
+    if (existsSync(inside(`${lab.folder}/requirements.txt`))) names.push(`${lab.folder}/requirements.txt`);
+    const about = existsSync(inside(`${lab.folder}/README.md`)) ? text(`${lab.folder}/README.md`) : "";
+    page.lab = {
+      status: lab.status === "run" ? "run" : "not-run",
+      reason: lab.reason ?? "",
+      run: lab.run ?? "",
+      key: Boolean(lab.needs_api_key),
+      what: { en: about.match(/^\*\*What it does:\*\* *(.+)$/m)?.[1] ?? "", ta: about.match(/^\*\*இது என்ன செய்யுது:\*\* *(.+)$/m)?.[1] ?? "" },
+      files: names.filter(readable).map((n) => ({ name: n.replace(`${lab.folder}/`, ""), text: text(n) })),
+      others: names.filter((n) => !readable(n)).map((n) => path.basename(n)),
+      output: lab.status === "run" && existsSync(inside(`${lab.folder}/output.txt`)) ? text(`${lab.folder}/output.txt`) : "",
+    };
+  }
+  const walk = (dir) => readdirSync(inside(dir), { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.isFile() ? [`${dir}/${e.name}`] : []));
+  for (const [folder, project] of Object.entries(manifest.projects ?? {})) {
+    const n = Number(folder.match(/stage-0?(\d)/)?.[1]);
+    const name = folder.split("/").pop().replace(/^stage-\d+-/, "").replaceAll("-", " ");
+    const readme = existsSync(inside(`${folder}/README.md`)) ? text(`${folder}/README.md`) : project.description;
+    add(stages[n - 1].notes, `s${n}-project-code`, {
+      title: `Stage 0${n} project code: ${name}`,
+      stage: n,
+      en: { before: readme, qa: [], after: null },
+      ta: { before: `Stage 0${n} lab project-ஓட code. கீழே ஒவ்வொரு file-ஐயும் திறந்து copy பண்ணலாம்.`, qa: [], after: "" },
+      lab: {
+        status: "unknown", reason: "", run: "", key: true, what: { en: "", ta: "" },
+        files: walk(folder).filter((f) => !/(README\.(md|txt)|\.gitignore|\.python-version|__init__\.py)$/.test(f) && readable(f)).sort().map((f) => ({ name: f.replace(`${folder}/`, ""), text: text(f) })),
+        others: [], output: "",
+      },
+    });
+  }
+  console.log({ labRun: manifest.lessons.filter((l) => l.status === "run").length, labNotRun: manifest.lessons.filter((l) => l.status !== "run").length, projects: Object.keys(manifest.projects ?? {}).length });
+}

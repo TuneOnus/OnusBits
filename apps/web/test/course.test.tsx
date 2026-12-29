@@ -59,3 +59,16 @@ test("a refused key is said in the chosen language, and the question is kept", a
   expect((await screen.findByRole("alert")).textContent).toContain("key-ஐ ஏத்துக்கல");
   expect((screen.getByLabelText("இந்த lesson பத்தி கேளுங்க") as HTMLTextAreaElement).value).toBe("என்னை ஒரு கேள்வி கேளுங்க");
 });
+
+test("a lesson's lab code says whether it was run, and code that wasn't is marked", () => {
+  const lab = { status: "not-run" as const, reason: "package 'x' not installed", run: "python a.py", key: true, what: { en: "Prints a list.", ta: "List-ஐ print பண்ணும்." }, files: [{ name: "a.py", text: "print([1])" }], others: ["a.pdf"], output: "" };
+  render(<Lesson page={{ ...page, lab }} />);
+  expect(screen.getByText("Not run yet")).toBeTruthy();
+  expect(screen.queryByText("Recorded as run in the code repository")).toBeNull();
+  expect(screen.getByText("print([1])")).toBeTruthy();
+  expect(screen.getByText("Prints a list.")).toBeTruthy();
+  expect(screen.queryByText("Output from that run")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "தமிழ்" }));
+  expect(screen.getByText("இன்னும் ஓட்டல")).toBeTruthy();
+  expect(screen.queryByText("Prints a list.")).toBeNull();
+});

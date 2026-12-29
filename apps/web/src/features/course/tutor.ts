@@ -7,9 +7,12 @@ import type { CoursePage } from "./types";
 export type Said = { who: "me" | "tutor"; text: string };
 export const tutorWorks = true;
 
+// The lab files too, so that the learner can ask about them; cut short so a question stays small.
+const code = (lab: CoursePage["lab"]) => lab?.files.map((f) => `File ${f.name}:\n${f.text}`).join("\n\n").slice(0, 30_000);
+
 /** The open lesson, as the handbook has it: its explanation, questions and answers. */
-export const lessonText = ({ title, ta, en }: CoursePage) =>
-  [title, ta?.before, ...(en ?? ta)!.qa.map((x) => `Q: ${x.q}\nA: ${x.a ?? ""}`), ta?.after].filter(Boolean).join("\n\n");
+export const lessonText = ({ title, ta, en, lab }: CoursePage) =>
+  [title, ta?.before, ...(en ?? ta)!.qa.map((x) => `Q: ${x.q}\nA: ${x.a ?? ""}`), ta?.after, code(lab)].filter(Boolean).join("\n\n");
 
 const rules = (lang: Coach) => `You are a friendly tutor for one lesson of an AI engineering course.
 Answer only from the lesson between the <lesson> tags. If the lesson doesn't cover what is asked, say that in one line and don't guess.

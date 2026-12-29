@@ -1,5 +1,6 @@
 "use client";
 import { useLang } from "@/features/learn";
+import { LabCode } from "./LabCode";
 import { Markdown } from "./Markdown";
 import { Tutor } from "./Tutor";
 import type { CoursePage } from "./types";
@@ -21,6 +22,7 @@ export function Lesson({ page }: { page: CoursePage }) {
       <div className="lesson" lang={lang}>
         {words?.before ? <Markdown>{words.before}</Markdown> : (!words || words.before === null) && <p className="muted">{say.noExplain}</p>}
         {code.length > 0 && <section><h2>Code</h2><Markdown>{code.join("\n\n")}</Markdown></section>}
+        {page.lab && <LabCode lab={page.lab} lang={lang} />}
         {words && words.qa.length > 0 && (
           <section>
             <h2>{say.questions}</h2>
