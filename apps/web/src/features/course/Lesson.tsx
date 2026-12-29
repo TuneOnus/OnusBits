@@ -1,6 +1,7 @@
 "use client";
 import { useLang } from "@/features/learn";
 import { Markdown } from "./Markdown";
+import { Tutor } from "./Tutor";
 import type { CoursePage } from "./types";
 
 const says = {
@@ -34,6 +35,7 @@ export function Lesson({ page }: { page: CoursePage }) {
         )}
         {words?.after && <Markdown>{words.after}</Markdown>}
       </div>
+      <Tutor page={page} lang={lang} />
     </>
   );
 }

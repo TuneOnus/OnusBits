@@ -8,6 +8,8 @@ const pageCsp = [
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
+  // The lesson tutor calls Google straight from the browser, with the learner's own key.
+  "connect-src 'self' https://generativelanguage.googleapis.com",
   "font-src 'self' data:",
   "worker-src 'self'",
   "object-src 'none'",

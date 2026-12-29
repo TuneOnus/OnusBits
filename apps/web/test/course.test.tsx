@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Lesson } from "@/features/course";
 
-afterEach(() => { cleanup(); localStorage.clear(); });
+afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
 
 const page = {
   title: "1.1.1 Lists", stage: 1,
@@ -21,4 +21,41 @@ test("a lesson shows one language at a time, with tables and code to copy", () =
   expect(screen.getByText("List-ன்னா என்ன?")).toBeTruthy();
   expect(screen.queryByText("Many items in order.")).toBeNull();
   expect(screen.getByText(/இன்னும் தமிழில்/)).toBeTruthy();
+});
+
+test("the tutor asks Google with the learner's own key, grounded in the open lesson and in the chosen language", async () => {
+  const sent: { url: string; init: RequestInit }[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+    sent.push({ url, init });
+    return Response.json({ candidates: [{ content: { parts: [{ text: "A list keeps order." }] } }] });
+  }));
+  render(<Lesson page={page} />);
+  fireEvent.click(screen.getByRole("button", { name: "Ask the tutor" }));
+  fireEvent.change(screen.getByLabelText("Your Gemini API key"), { target: { value: "test-key" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save key" }));
+  fireEvent.change(screen.getByLabelText("Ask about this lesson"), { target: { value: "Why a list?" } });
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  expect(await screen.findByText("A list keeps order.")).toBeTruthy();
+  const [{ url, init }] = sent as [(typeof sent)[number]];
+  expect(url.startsWith("https://generativelanguage.googleapis.com/")).toBe(true);
+  expect(url).not.toContain("test-key");
+  expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-key");
+  const body = JSON.parse(String(init.body));
+  expect(body.systemInstruction.parts[0].text).toContain("Many items in order.");
+  expect(body.systemInstruction.parts[0].text).toContain("simple, clear English");
+  expect(body.contents).toEqual([{ role: "user", parts: [{ text: "Why a list?" }] }]);
+  fireEvent.click(screen.getByRole("button", { name: "Forget my key" }));
+  expect(screen.getByLabelText("Your Gemini API key")).toBeTruthy();
+  expect(localStorage.getItem("onusbits:tutor-key")).toBe('""');
+});
+
+test("a refused key is said in the chosen language, and the question is kept", async () => {
+  localStorage.setItem("onusbits:tutor-key", '"bad-key"');
+  localStorage.setItem("onusbits:choices", JSON.stringify({ coach: "ta", sound: true, company: "" }));
+  vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":{"status":"INVALID_ARGUMENT","details":"API_KEY_INVALID"}}', { status: 400 })));
+  render(<Lesson page={page} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Tutor-கிட்ட கேளுங்க" }));
+  fireEvent.click(screen.getByRole("button", { name: "என்னை ஒரு கேள்வி கேளுங்க" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("key-ஐ ஏத்துக்கல");
+  expect((screen.getByLabelText("இந்த lesson பத்தி கேளுங்க") as HTMLTextAreaElement).value).toBe("என்னை ஒரு கேள்வி கேளுங்க");
 });

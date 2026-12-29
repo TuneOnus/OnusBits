@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { ai } from "@/config/ai";
 import { brand } from "@/config/brand";
 import { hasBackend } from "@/shared/server/backend";
+import { getCourse } from "@/features/course/server";
 import { Header } from "@/shared/Header";
 
 export const metadata: Metadata = { title: "Privacy", description: `What ${brand.name} keeps, where, and what leaves your browser.` };
@@ -13,6 +14,7 @@ export default async function Page() {
   await connection();
   const accounts = hasBackend();
   const withAi = ai.key() !== "";
+  const course = await getCourse(); // the tutor is on its lessons
   return (
     <>
       <Header />
@@ -46,6 +48,12 @@ export default async function Page() {
           <section>
             <h2>The AI interviewer</h2>
             <p>If you use it, the conversation and your work go to {ai.provider === "claude" ? "Anthropic" : "Google"}, which writes the answers. {ai.freeTier && "This runs on Google's free tier, so Google may use what is sent to improve its products, and people there may read it. "}Leave out private details. We ask before a resume is sent.</p>
+          </section>
+        )}
+        {course && (
+          <section>
+            <h2>The lesson tutor</h2>
+            <p>On a course lesson you can ask a tutor with your own Gemini key. The key is saved in this browser only; we never receive it. Your questions and the lesson go straight from your browser to Google, under your key and Google&apos;s terms. If your key is on Google&apos;s free plan, Google may use what is sent to improve its products, and people there may read it. Leave out private details.</p>
           </section>
         )}
         <section>

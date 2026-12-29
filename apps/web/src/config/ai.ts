@@ -1,3 +1,5 @@
+import { geminiModel } from "./models";
+
 // Which AI answers. Change it in the environment, not here.
 const provider = process.env.AI_PROVIDER === "claude" ? "claude" : "gemini";
 
@@ -6,7 +8,7 @@ export const ai = {
   model:
     provider === "claude"
       ? process.env.ANTHROPIC_MODEL || "claude-opus-5-6"
-      : process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+      : process.env.GEMINI_MODEL || geminiModel,
   key: () => (provider === "claude" ? process.env.ANTHROPIC_API_KEY : process.env.GEMINI_API_KEY) ?? "",
   // On Google's free tier, what is sent may be used to improve Google's products and read by reviewers.
   freeTier: provider === "gemini" && process.env.GEMINI_PAID !== "yes",
