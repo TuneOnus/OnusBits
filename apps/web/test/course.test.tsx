@@ -64,7 +64,7 @@ test("a lesson's lab code says whether it was run, and code that wasn't is marke
   const lab = { status: "not-run" as const, reason: "package 'x' not installed", run: "python a.py", key: true, what: { en: "Prints a list.", ta: "List-ஐ print பண்ணும்." }, files: [{ name: "a.py", text: "print([1])" }], others: ["a.pdf"], output: "" };
   render(<Lesson page={{ ...page, lab }} />);
   expect(screen.getByText("Not run yet")).toBeTruthy();
-  expect(screen.queryByText("Recorded as run in the code repository")).toBeNull();
+  expect(screen.queryByText("Run, with its output recorded")).toBeNull();
   expect(screen.getByText("print([1])")).toBeTruthy();
   expect(screen.getByText("Prints a list.")).toBeTruthy();
   expect(screen.queryByText("Output from that run")).toBeNull();

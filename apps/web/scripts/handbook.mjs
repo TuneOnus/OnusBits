@@ -1,13 +1,14 @@
 // Turns a Markdown export of the handbook into the course the website reads.
 // Neither the handbook nor what comes out of this is kept in the repository.
-//   node scripts/handbook.mjs <handbook.md> <words-folder> <course.json> [lab-code-folder]
+//   node scripts/handbook.mjs <handbook.md> <words-folder> <course.json> [lab-code-folder] [added-topics-folder]
 // The lab code folder is the code repository, with its manifest.json.
+// The added topics folder holds lessons the handbook doesn't have, one <number>.md each, and their own manifest.json.
 // In <words-folder>, all optional: redact.json ([[from, to], ...]), questions.ta.txt (one Tamil question per
 // English one, in order) and <lesson>.md, the other language of one lesson (=== before, === answers, === after).
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const [source, words, out, labs] = process.argv.slice(2);
+const [source, words, out, labs, added] = process.argv.slice(2);
 if (!out) throw new Error("Use: node scripts/handbook.mjs <handbook.md> <words-folder> <course.json> [lab-code-folder]");
 const read = (name) => (existsSync(path.join(words, name)) ? readFileSync(path.join(words, name), "utf8") : "");
 
@@ -130,7 +131,9 @@ for (const block of blocks) {
   });
 }
 
-if (labs) addLabs();
+if (added) addTopics();
+if (labs) addLabs(labs);
+if (added && existsSync(path.join(added, "manifest.json"))) addLabs(added);
 if (pasted) add(stages[4].notes, "s5-run-and-verify-prompt", { title: "Stage 05: run and verify prompt", stage: 5, en: null, ta: { before: "```text\n" + pasted.replace(/\\([_.[\]])/g, "$1") + "\n```", qa: [], after: "" } });
 if (questions.length && asked !== questions.length) throw new Error(`${questions.length} Tamil questions, ${asked} English ones`);
 
@@ -145,9 +148,41 @@ console.log({
   emptyAnswers: lessons.flatMap((p) => p.en.qa.filter((q) => !q.a).map(() => p.title)),
 });
 
+/**
+ * Lessons added to the handbook's stages. Each file has `=== name` parts: title, en, ta, after.en, after.ta and qa.
+ * In qa, `@@` separates questions, each with Q, A, TQ and TA lines. A block with a 30S line is the 30-second answer.
+ */
+function addTopics() {
+  const files = readdirSync(added).filter((f) => /^\d\.\d+\.\d+\.md$/.test(f)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  for (const file of files) {
+    const num = file.slice(0, -3);
+    const parts = Object.fromEntries(readFileSync(path.join(added, file), "utf8").split(/^=== /m).slice(1)
+      .map((s) => [s.slice(0, s.indexOf("\n")).trim(), s.slice(s.indexOf("\n") + 1).trim()]));
+    for (const name of ["title", "en", "ta", "after.en", "after.ta", "qa"]) if (!parts[name]) throw new Error(`${file} has no "${name}" part`);
+    const qa = parts.qa.split(/^@@$/m).map((block) => {
+      const get = (key) => block.match(new RegExp(`^${key}: (.+)$`, "m"))?.[1].trim();
+      const short = /^30S$/m.test(block) || undefined;
+      const x = {
+        short, a: get("A"), ta: get("TA"),
+        q: get("Q") ?? (short && `Explain ${parts.title} in 30 seconds.`),
+        tq: get("TQ") ?? (short && `${parts.title} பத்தி 30 வினாடியில சொல்லுங்க.`),
+      };
+      if (!x.q || !x.a || !x.tq || !x.ta) throw new Error(`${file} has a question missing a line`);
+      return x;
+    });
+    const n = Number(num[0]);
+    add(stages[n - 1].lessons, num.replaceAll(".", "-"), {
+      title: `${num} ${parts.title}`,
+      stage: n,
+      en: { before: parts.en, qa: qa.map((x) => ({ q: x.q, a: x.a, short: x.short })), after: parts["after.en"] },
+      ta: { before: parts.ta, qa: qa.map((x) => ({ q: x.tq, a: x.ta, short: x.short })), after: parts["after.ta"] },
+    });
+  }
+}
+
 /** Puts each lesson's lab code on its page, and each larger project on a page of its own. */
-function addLabs() {
-  const root = path.resolve(labs);
+function addLabs(folder) {
+  const root = path.resolve(folder);
   const inside = (name) => {
     const full = path.resolve(root, name);
     if (!full.startsWith(root + path.sep)) throw new Error(`${name} is outside the code folder`);
@@ -181,19 +216,21 @@ function addLabs() {
   }
   const walk = (dir) => readdirSync(inside(dir), { withFileTypes: true })
     .flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.isFile() ? [`${dir}/${e.name}`] : []));
+  const optional = (name, fallback) => (existsSync(inside(name)) ? text(name) : fallback);
   for (const [folder, project] of Object.entries(manifest.projects ?? {})) {
     const n = Number(folder.match(/stage-0?(\d)/)?.[1]);
     const name = folder.split("/").pop().replace(/^stage-\d+-/, "").replaceAll("-", " ");
-    const readme = existsSync(inside(`${folder}/README.md`)) ? text(`${folder}/README.md`) : project.description;
-    add(stages[n - 1].notes, `s${n}-project-code`, {
-      title: `Stage 0${n} project code: ${name}`,
+    const ran = project.status === "run";
+    const skip = ran ? /(README(\.ta)?\.md|README\.txt|output\.txt|\.gitignore|\.python-version|__init__\.py)$/ : /(README(\.ta)?\.md|README\.txt|\.gitignore|\.python-version|__init__\.py)$/;
+    add(stages[n - 1].notes, project.id ?? `s${n}-project-code`, {
+      title: project.title ?? `Stage 0${n} project code: ${name}`,
       stage: n,
-      en: { before: readme, qa: [], after: null },
-      ta: { before: `Stage 0${n} lab project-ஓட code. கீழே ஒவ்வொரு file-ஐயும் திறந்து copy பண்ணலாம்.`, qa: [], after: "" },
+      en: { before: optional(`${folder}/README.md`, project.description), qa: [], after: null },
+      ta: { before: optional(`${folder}/README.ta.md`, `Stage 0${n} lab project-ஓட code. கீழே ஒவ்வொரு file-ஐயும் திறந்து copy பண்ணலாம்.`), qa: [], after: "" },
       lab: {
-        status: "unknown", reason: "", run: "", key: true, what: { en: "", ta: "" },
-        files: walk(folder).filter((f) => !/(README\.(md|txt)|\.gitignore|\.python-version|__init__\.py)$/.test(f) && readable(f)).sort().map((f) => ({ name: f.replace(`${folder}/`, ""), text: text(f) })),
-        others: [], output: "",
+        status: ran ? "run" : "unknown", reason: "", run: project.run ?? "", key: project.needs_api_key ?? true, what: { en: "", ta: "" },
+        files: walk(folder).filter((f) => !skip.test(f) && readable(f)).sort().map((f) => ({ name: f.replace(`${folder}/`, ""), text: text(f) })),
+        others: [], output: ran ? optional(`${folder}/output.txt`, "") : "",
       },
     });
   }
