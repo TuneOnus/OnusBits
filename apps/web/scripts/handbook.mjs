@@ -85,7 +85,7 @@ function other(num, original) {
 
 const questions = read("questions.ta.txt").split("\n").filter(Boolean);
 let asked = 0;
-const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation" };
+const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability" };
 const stages = Object.entries(stageNames).map(([n, name]) => ({ n: Number(n), name, hold: n === "2", lessons: [], notes: [] }));
 const general = [], pages = {};
 let stage = 0;
@@ -153,7 +153,7 @@ console.log({
  * In qa, `@@` separates questions, each with Q, A, TQ and TA lines. A block with a 30S line is the 30-second answer.
  */
 function addTopics() {
-  const files = readdirSync(added).filter((f) => /^\d\.\d+\.\d+\.md$/.test(f)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  const files = readdirSync(added).filter((f) => /^\d+\.\d+\.\d+\.md$/.test(f)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   for (const file of files) {
     const num = file.slice(0, -3);
     const parts = Object.fromEntries(readFileSync(path.join(added, file), "utf8").split(/^=== /m).slice(1)
@@ -170,7 +170,7 @@ function addTopics() {
       if (!x.q || !x.a || !x.tq || !x.ta) throw new Error(`${file} has a question missing a line`);
       return x;
     });
-    const n = Number(num[0]);
+    const n = Number(num.split(".")[0]);
     add(stages[n - 1].lessons, num.replaceAll(".", "-"), {
       title: `${num} ${parts.title}`,
       stage: n,
