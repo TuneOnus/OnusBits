@@ -85,7 +85,7 @@ function other(num, original) {
 
 const questions = read("questions.ta.txt").split("\n").filter(Boolean);
 let asked = 0;
-const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability" };
+const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security" };
 const stages = Object.entries(stageNames).map(([n, name]) => ({ n: Number(n), name, hold: n === "2", lessons: [], notes: [] }));
 const general = [], pages = {};
 let stage = 0;
@@ -156,8 +156,7 @@ function addTopics() {
   const files = readdirSync(added).filter((f) => /^\d+\.\d+\.\d+\.md$/.test(f)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   for (const file of files) {
     const num = file.slice(0, -3);
-    const parts = Object.fromEntries(readFileSync(path.join(added, file), "utf8").split(/^=== /m).slice(1)
-      .map((s) => [s.slice(0, s.indexOf("\n")).trim(), s.slice(s.indexOf("\n") + 1).trim()]));
+    const parts = partsOf(file);
     for (const name of ["title", "en", "ta", "after.en", "after.ta", "qa"]) if (!parts[name]) throw new Error(`${file} has no "${name}" part`);
     const qa = parts.qa.split(/^@@$/m).map((block) => {
       const get = (key) => block.match(new RegExp(`^${key}: (.+)$`, "m"))?.[1].trim();
@@ -178,6 +177,22 @@ function addTopics() {
       ta: { before: parts.ta, qa: qa.map((x) => ({ q: x.tq, a: x.ta, short: x.short })), after: parts["after.ta"] },
     });
   }
+  // A stage's quiz is one `quiz-<stage>.md` file with title, en and ta parts, listed with the stage's notes.
+  for (const file of readdirSync(added).filter((f) => /^quiz-\d+\.md$/.test(f))) {
+    const parts = partsOf(file);
+    const n = Number(file.match(/\d+/)[0]);
+    add(stages[n - 1].notes, `s${n}-quiz`, {
+      title: parts.title, stage: n,
+      en: { before: parts.en, qa: [], after: null },
+      ta: { before: parts.ta, qa: [], after: "" },
+    });
+  }
+}
+
+/** The `=== name` parts of one added file. */
+function partsOf(file) {
+  return Object.fromEntries(readFileSync(path.join(added, file), "utf8").split(/^=== /m).slice(1)
+    .map((s) => [s.slice(0, s.indexOf("\n")).trim(), s.slice(s.indexOf("\n") + 1).trim()]));
 }
 
 /** Puts each lesson's lab code on its page, and each larger project on a page of its own. */
@@ -195,7 +210,7 @@ function addLabs(folder) {
     if (found) throw new Error(`${name} holds "${found[0]}"`);
     return body.replace(/\n+$/, "");
   };
-  const readable = (name) => /(\.(py|sh|yml|yaml|toml|jsonl|json|md|txt)|Dockerfile|\.dockerignore)$/.test(name) && statSync(inside(name)).size <= 30_000;
+  const readable = (name) => /(\.(py|sh|yml|yaml|toml|jsonl|json|md|txt|co)|Dockerfile|\.dockerignore)$/.test(name) && statSync(inside(name)).size <= 30_000;
   const manifest = JSON.parse(text("manifest.json"));
   for (const lab of manifest.lessons) {
     const page = pages[lab.id.replaceAll(".", "-")];
