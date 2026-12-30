@@ -85,7 +85,7 @@ function other(num, original) {
 
 const questions = read("questions.ta.txt").split("\n").filter(Boolean);
 let asked = 0;
-const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security", 11: "GenAI Ops", 12: "Cloud", 13: "AI System Design" };
+const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security", 11: "GenAI Ops", 12: "Cloud", 13: "AI System Design", 14: "MLOps" };
 const stages = Object.entries(stageNames).map(([n, name]) => ({ n: Number(n), name, hold: false, lessons: [], notes: [] }));
 const general = [], pages = {};
 let stage = 0;
@@ -149,6 +149,7 @@ const tracks = [
   { id: "machine-learning", title: "Machine Learning & Deep Learning", stages: [2] },
   { id: "genai-agentic", title: "Generative AI & Agentic AI", stages: [3, 4, 5, 6, 7] },
   { id: "llmops", title: "LLMOps", stages: [8, 9, 11, 12] },
+  { id: "mlops", title: "MLOps", stages: [14] },
   { id: "ai-security", title: "AI Security", stages: [10] },
   { id: "ai-system-design", title: "AI System Design", stages: [13] },
 ];
@@ -267,7 +268,7 @@ function addLabs(folder) {
     if (found) throw new Error(`${name} holds "${found[0]}"`);
     return body.replace(/\n+$/, "");
   };
-  const readable = (name) => /(\.(py|sh|yml|yaml|toml|jsonl|json|md|txt|co)|Dockerfile|\.dockerignore)$/.test(name) && statSync(inside(name)).size <= 30_000;
+  const readable = (name) => /(\.(py|sh|yml|yaml|toml|jsonl|json|md|txt|co|ini)|Dockerfile|\.dockerignore)$/.test(name) && statSync(inside(name)).size <= 30_000;
   const manifest = JSON.parse(text("manifest.json"));
   for (const lab of manifest.lessons) {
     const page = pages[lab.id.replaceAll(".", "-")];
@@ -293,15 +294,15 @@ function addLabs(folder) {
     .flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.isFile() ? [`${dir}/${e.name}`] : []));
   const optional = (name, fallback) => (existsSync(inside(name)) ? text(name) : fallback);
   for (const [folder, project] of Object.entries(manifest.projects ?? {})) {
-    const n = Number(folder.match(/stage-0?(\d)/)?.[1]);
+    const n = Number(folder.match(/stage-0?(\d+)/)?.[1]);
     const name = folder.split("/").pop().replace(/^stage-\d+-/, "").replaceAll("-", " ");
     const ran = project.status === "run";
     const skip = ran ? /(README(\.ta)?\.md|README\.txt|output\.txt|\.gitignore|\.python-version|__init__\.py)$/ : /(README(\.ta)?\.md|README\.txt|\.gitignore|\.python-version|__init__\.py)$/;
     add(stages[n - 1].notes, project.id ?? `s${n}-project-code`, {
-      title: project.title ?? `Stage 0${n} project code: ${name}`,
+      title: project.title ?? `Stage ${String(n).padStart(2, "0")} project code: ${name}`,
       stage: n,
       en: { before: optional(`${folder}/README.md`, project.description), qa: [], after: null },
-      ta: { before: optional(`${folder}/README.ta.md`, `Stage 0${n} lab project-ஓட code. கீழே ஒவ்வொரு file-ஐயும் திறந்து copy பண்ணலாம்.`), qa: [], after: "" },
+      ta: { before: optional(`${folder}/README.ta.md`, `Stage ${String(n).padStart(2, "0")} lab project-ஓட code. கீழே ஒவ்வொரு file-ஐயும் திறந்து copy பண்ணலாம்.`), qa: [], after: "" },
       lab: {
         status: ran ? "run" : "unknown", reason: "", run: project.run ?? "", key: project.needs_api_key ?? true, what: { en: "", ta: "" },
         files: walk(folder).filter((f) => !skip.test(f) && readable(f)).sort().map((f) => ({ name: f.replace(`${folder}/`, ""), text: text(f) })),
