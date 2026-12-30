@@ -107,6 +107,7 @@ def _script(code, folder, name):
     finally:
         sys.path[:] = old
         sys.stdout.flush()
+        sys.stderr.flush()
 `;
 
 async function boot(lang, script) {
@@ -122,13 +123,31 @@ let printed = 0;
 function runScript({ id, code, files, folder, name }) {
   printed = 0;
   // Enough to read, and never so much that the page stops answering.
-  const out = (bad) => ({ batched: (line) => { if (printed < MAX_OUTPUT && (printed += line.length + 1) > 0) send({ type: "out", id, bad, line: line.slice(0, MAX_OUTPUT) }); } });
-  py.setStdout(out(false));
-  py.setStderr(out(true));
+  const stream = (bad) => {
+    const decoder = new TextDecoder();
+    let left = "";
+    const emit = (line) => { if (printed < MAX_OUTPUT && (printed += line.length + 1) > 0) send({ type: "out", id, bad, line: line.slice(0, MAX_OUTPUT) }); };
+    return {
+      write: (buffer) => {
+        const lines = (left + decoder.decode(buffer, { stream: true })).split("\n");
+        left = lines.pop();
+        lines.forEach(emit);
+        if (left.length > MAX_OUTPUT) { emit(left); left = ""; }
+        return buffer.length;
+      },
+      // A last line with no newline, as from print(x, end=" "), is still output.
+      end: () => { if (left) emit(left); left = ""; },
+    };
+  };
+  const out = stream(false), err = stream(true);
+  py.setStdout({ write: out.write });
+  py.setStderr({ write: err.write });
   py.globals.set("_files", py.toPy(files ?? {}));
   let ok = false;
   try { ok = py.globals.get("_script")(code, folder ?? "", name ?? "main.py"); }
   catch (e) { send({ type: "out", id, bad: true, line: String(e).slice(0, MAX_LOG) }); }
+  out.end();
+  err.end();
   send({ type: "done", id, ok });
 }
 
