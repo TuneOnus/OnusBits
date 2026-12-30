@@ -1,8 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Not "onusbits": that Worker is the public placeholder on bits.tuneonus.com, and a deploy would replace it.
-  // Connected builds need the Root directory "apps/web" in Cloudflare, for branch previews too. After changing it, start
-  // a new build: a retry of an old one ran in the old folder and failed with ENOENT on package.json.
+  // Connected builds need the Root directory "apps/web" in Cloudflare. Each branch keeps the copy of "Previews Base" from
+  // its first push, so a later change there must also be made in the branch's own Preview.
   "name": "onusbits-preview",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-16",
@@ -11,5 +11,7 @@
   "keep_vars": true,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // A workers.dev address only. No routes, custom domains or storage; runtime settings are managed in the preview dashboard.
-  "workers_dev": true
+  "workers_dev": true,
+  // "wrangler preview", which builds the other branches, stops without this block. Empty: previews need no settings of their own.
+  "previews": {}
 }
