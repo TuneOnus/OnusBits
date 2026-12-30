@@ -8,7 +8,7 @@ import { AiLimits } from "@/features/ai-limits";
 import { ChangeLog } from "@/features/change-log";
 import { CourseList, EditLesson, NewLesson } from "@/features/course";
 import { Dashboard } from "@/features/dashboard";
-import { HomePage } from "@/features/home-page";
+import { HomePage, SitePage } from "@/features/home-page";
 import { Payments } from "@/features/payments";
 import { EditQuestion, ImportQuestions, NewQuestion, QuestionList } from "@/features/questions";
 import { SessionGate, SessionProvider } from "@/features/session";
@@ -567,4 +567,17 @@ test("a new course and stage are added from the course screen", async () => {
   expect(await screen.findByText("Courses and stages")).toBeTruthy();
   // The new stage is listed, ready for its first lesson.
   expect(screen.getByRole("link", { name: "New lesson in stage 2", hidden: true })).toBeTruthy();
+});
+
+test("the words of the Practice and Interview pages are changed", async () => {
+  await open(<SitePage />);
+  await screen.findByRole("form", { name: "Practice pages" });
+  fireEvent.change(screen.getAllByLabelText("Heading")[0]!, { target: { value: "Interview practice" } });
+  press("Move AI build up");
+  press("Save");
+  await confirm("Save");
+  await screen.findByText("Saved. People see it on the website within a minute.");
+  const res = await browser.real(`${api.url}/pages/site`);
+  const site = (await res.json()) as { interview: { title: string }; rounds: { kind: string }[] };
+  expect([site.interview.title, site.rounds[0]!.kind]).toEqual(["Interview practice", "ai-build"]);
 });
