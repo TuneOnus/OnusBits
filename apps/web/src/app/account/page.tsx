@@ -3,7 +3,6 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Account } from "@/features/account";
 import { hasBackend } from "@/shared/server/backend";
-import { Header } from "@/shared/Header";
 
 export const metadata: Metadata = { title: "Your account" };
 export default async function Page() {
@@ -11,7 +10,6 @@ export default async function Page() {
   if (!hasBackend()) notFound();
   return (
     <>
-      <Header />
       <Account />
     </>
   );

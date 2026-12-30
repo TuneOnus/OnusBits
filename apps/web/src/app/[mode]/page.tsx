@@ -2,7 +2,6 @@ import { LearningPaths } from "../LearningPaths";
 import s from "../landing.module.css";
 import { notFound } from "next/navigation";
 import { isMode } from "@/app/rounds";
-import { Header } from "@/shared/Header";
 
 type Props = { params: Promise<{ mode: string }> };
 export const generateStaticParams = () => [{ mode: "interview" }, { mode: "practice" }];
@@ -14,7 +13,6 @@ export default async function Page({ params }: Props) {
   const interview = mode === "interview";
   return (
     <div className={s.site}>
-      <Header current={mode} />
       <main className="directory">
         <div className="banner" data-mode={mode}>
           <div className={s.wrap}>
