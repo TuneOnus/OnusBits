@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ConfirmDialog, LoadState, Notice, PageHeader, Problem, Table } from "@/shared/ui";
 import { useLoad } from "@/shared/useLoad";
 import { Badges } from "./badges";
+import { Layout } from "./Layout";
 import { type Item, readCourse, saveOrder, setHidden, type Stage } from "./service";
 
 type Ask = { hide: Item } | { order: Stage; ids: string[] };
@@ -72,6 +73,7 @@ export function CourseList() {
       <Notice>{notice}</Notice>
       <Problem error={error}><button type="button" className="button" onClick={() => { setError(null); setMoved({}); void course.reload(); }}>Show the latest list</button></Problem>
       <LoadState of={course} what="the course" />
+      {course.data && <Layout key={course.data.layoutVersion} course={course.data} onSaved={async () => { await course.reload(); setNotice("Courses and stages are saved."); }} />}
       {course.data?.stages.map((s) => (
         <details key={s.n} className="card stack">
           <summary>Stage {String(s.n).padStart(2, "0")}: {s.name} <span className="muted">({s.lessons.length}){s.hold && " · On hold"}</span></summary>

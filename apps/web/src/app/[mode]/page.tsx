@@ -2,6 +2,7 @@ import { LearningPaths } from "../LearningPaths";
 import s from "../landing.module.css";
 import { notFound } from "next/navigation";
 import { isMode } from "@/app/rounds";
+import { getSite } from "@/features/home/server";
 
 type Props = { params: Promise<{ mode: string }> };
 export const generateStaticParams = () => [{ mode: "interview" }, { mode: "practice" }];
@@ -11,17 +12,16 @@ export default async function Page({ params }: Props) {
   const { mode } = await params;
   if (!isMode(mode)) notFound();
   const interview = mode === "interview";
+  const words = (await getSite())[interview ? "interview" : "practice"];
   return (
     <div className={s.site}>
       <main className="directory">
         <div className="banner" data-mode={mode}>
           <div className={s.wrap}>
             <div>
-              <p className={s.label}><i /> {interview ? "VOICE INTERVIEWS" : "SELF-PACED PRACTICE"}</p>
-              <h1>{interview ? "Mock interviews" : "Practice hub"}</h1>
-              <p>{interview
-                ? "Choose a round, talk through your decisions and review your answers in English or Tamil."
-                : "Pick a skill and work at your own pace. Use hints when you need them and check your work as you go."}</p>
+              <p className={s.label}><i /> {words.label}</p>
+              <h1>{words.title}</h1>
+              <p>{words.text}</p>
             </div>
             <svg viewBox="0 0 210 140" aria-hidden="true">
               <circle fill={interview ? "#d6cbff" : "#ffda9e"} cx="105" cy="70" r="67" stroke="none"/>
@@ -40,7 +40,7 @@ export default async function Page({ params }: Props) {
           </div>
         </div>
         <section className={s.wrap}>
-          <h2>{interview ? "Choose an interview" : "Choose a skill"}</h2>
+          <h2>{words.heading}</h2>
           <LearningPaths mode={mode} />
         </section>
       </main>

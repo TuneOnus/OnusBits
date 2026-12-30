@@ -66,7 +66,7 @@ function Editor({ saved, notice, onSaved }: { saved: Saved; notice: string; onSa
         <button className="button main" disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button>
       </PageHeader>
       {!dirty && !error && <Notice>{notice}</Notice>}
-      <p className="muted">The menu, the privacy and terms pages, and the answer about where progress is saved are part of the app, so they are not here.</p>
+      <p className="muted">The words of the Practice and Interview pages are under Practice pages. The menu, the privacy and terms pages, and the answer about where progress is saved are part of the app.</p>
       <Problem error={error}>
         {conflict && (
           <>
@@ -156,9 +156,9 @@ function Editor({ saved, notice, onSaved }: { saved: Saved; notice: string; onSa
   );
 }
 
-const Wrong = ({ of, id }: { of?: string[]; id?: string }) => (of ? <small id={id} className="wrong">{of.join(". ")}</small> : null);
+export const Wrong = ({ of, id }: { of?: string[]; id?: string }) => (of ? <small id={id} className="wrong">{of.join(". ")}</small> : null);
 
-function Words({ title, value, rows, problems, change }: { title: string; value: string; rows: number; problems?: string[]; change: (value: string) => void }) {
+export function Words({ title, value, rows, problems, change }: { title: string; value: string; rows: number; problems?: string[]; change: (value: string) => void }) {
   const id = useId();
   const shared = { value, "aria-invalid": problems && true, "aria-describedby": problems && id };
   return (
@@ -172,7 +172,7 @@ function Words({ title, value, rows, problems, change }: { title: string; value:
   );
 }
 
-function Moves<T>({ name, list, at, change }: { name: string; list: T[]; at: number; change: (list: T[]) => void }) {
+export function Moves<T>({ name, list, at, change }: { name: string; list: T[]; at: number; change: (list: T[]) => void }) {
   const swap = (to: number) => change(list.map((v, i) => (i === at ? list[to] : i === to ? list[at] : v)));
   return (
     <div className="row">

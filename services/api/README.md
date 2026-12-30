@@ -2,14 +2,14 @@
 
 The questions and accounts of OnusBits, in its own database (Neon), as its own service (Render).
 
-- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions, and `questions/all` all of them at once for the mobile app, without tests and solutions. `pages/home` gives the words of the website's home page, `pages/learn` the study guide. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render; the admin pages may read `/ready` too.
+- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions, and `questions/all` all of them at once for the mobile app, without tests and solutions. `pages/home` gives the words of the website's home page, `pages/learn` the study guide, `pages/site` the words of the Practice and Interview pages. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render; the admin pages may read `/ready` too.
 - The web server calls it, with `WEB_SECRET` and the visitor's address, for the rate limits. Browsers call only `admin/*`, from the admin's address.
 - An account is a username and a password, with no email. A one-time recovery code, shown at sign-up, resets a forgotten password.
 - A question is one row: the columns every kind shares, and `body` for the rest, in the shape of the app's `features/<kind>/types.ts`. `status` is `draft`, `published` or `hidden`.
 - A finished round is one row in `rounds`: its line in the history (newest 3000) and its full report (newest 60). Rounds about a resume keep no report, because it quotes the resume. All of it is deleted with the account.
 - Before each AI call the web server asks `ai/use`, which counts it in `ai_use` against `ai_limits`. If the limits can't be read, the app makes no AI call and goes on with the scripted interviewer.
 - `account/purchase` tells a signed-in person whether they have paid for the AI interviewer, and opens the checkout. OnusBuy (TuneOnus's shared checkout, in the core API) keeps the price, orders, payments and refunds. This API asks it, stores nothing, and has no Razorpay key or webhook. It works on staging only, in Test Mode, with `ONUSBUY_URL` and `ONUSBUY_PRODUCT_SECRET`. A refund ends the access within a minute.
-- `seed/` holds the starter questions. The web app uses the same files when it runs without this API. `seed/pages/home.json` holds the first words of the home page, `seed/pages/learn.json` the study guide.
+- `seed/` holds the starter questions. The web app uses the same files when it runs without this API. `seed/pages/home.json` holds the first words of the home page, `seed/pages/learn.json` the study guide, `seed/pages/site.json` the Practice and Interview pages.
 
 ## For the admin (Central Admin in TuneOnus-Platform)
 
@@ -43,6 +43,10 @@ Base: `/onusbits/v1/admin`. Called from the browser at `ADMIN_ORIGINS`, with the
 
 - Shape: `src/pages/shapes.ts`. An answer to a question may link to a page of the app: `[words](/practice)`. The challenge must be a published question.
 - A change shows on the website within a minute. When the API can't be reached, the site shows the words it was built with.
+
+### Practice and Interview pages: `/admin/pages/site`
+
+`GET` gives `{ body, version, updatedAt }`, `PUT` takes `{ version, body }`, checked by `src/pages/shapes.ts`. The row is added by the database setup.
 
 ### Study guide: `/admin/pages/learn`
 
@@ -87,7 +91,7 @@ The website's courses are pages in the same table (`course`, and `course-<lesson
 
 On Render, put that file somewhere private (for example a private GitHub repository), set `COURSE_URL` to it (`https://api.github.com/repos/<owner>/<repo>/contents/<path>?ref=<branch>`) and `COURSE_TOKEN` to a token that can only read it, then deploy once with `SETUP_DATABASE=yes`. With a terminal: `npm run course -- course.json`.
 
-Staff changes from the admin are in `course_edits`, never in the pages the course file writes, and are laid over them when a page is read: published text, added lessons, hidden ones and the order. Under `/admin/course`: `GET /` lists every lesson with its state, `GET` and `PUT /pages/:id` read and save a draft (`{ version, page }`), `POST /pages` adds a lesson, `POST /pages/:id/publish`, `/discard` and `/reset` (`{ version }`), `PUT /pages/:id/hidden` and `PUT /order` (`{ stage, ids }`). Version 0 means nothing was changed yet, and an old version is refused with 409.
+Staff changes from the admin are in `course_edits`, never in the pages the course file writes, and are laid over them when a page is read: published text, added lessons, hidden ones and the order. Under `/admin/course`: `GET /` lists every lesson with its state, `GET` and `PUT /pages/:id` read and save a draft (`{ version, page }`), `POST /pages` adds a lesson, `POST /pages/:id/publish`, `/discard` and `/reset` (`{ version }`), `PUT /pages/:id/hidden` and `PUT /order` (`{ stage, ids }`). `PUT /layout` (`{ version, layout }`) saves the courses and stages staff chose, in the `course_layout` row of `pages`, so loading the file again keeps them. Version 0 means nothing was changed yet, and an old version is refused with 409.
 
 ## Local checks
 

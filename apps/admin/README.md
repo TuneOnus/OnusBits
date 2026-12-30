@@ -1,6 +1,6 @@
 # OnusBits admin
 
-A separate admin for OnusBits: questions, the course, the home page, users, AI limits, payments (read only) and settings. It has no server or database of its own. It uses:
+A separate admin for OnusBits: questions, courses, the home page, the words of the Practice and Interview pages, users, AI limits, payments (read only) and settings. It has no server or database of its own. It uses:
 
 - `services/api`, the existing OnusBits API, for everything about OnusBits. Its contract is in [its README](../../services/api/README.md).
 - TuneOnus core, for the staff sign-in, two-step codes and permissions. The API checks each request with core, so the rules hold without this screen.
@@ -21,7 +21,11 @@ Questions are checked with the API's own rules (`services/api/src/questions/shap
 
 ## The course
 
-Course lists every lesson by stage. A lesson's title, English and Tamil text, questions and lab code can be changed and saved as a draft, which only staff see, then published. Lessons can be added, hidden and put in order. These changes are kept apart from the course file, so loading the file again never overwrites them: a lesson changed here stays as changed until "Use the file's text". Stages themselves come from the course file.
+Course lists every lesson by stage. A lesson's title, English and Tamil text, questions and lab code can be changed and saved as a draft, which only staff see, then published. Lessons can be added, hidden and put in order.
+
+Under "Courses and stages" on the same screen: add a course, rename it, choose its stages, order or hide courses, add a stage and rename stages. A new course or stage appears on the website once it has a published lesson. These take effect at once, without a draft. Once saved, the admin's list of courses wins over the file's; a course or stage that is new in the file is still added.
+
+These changes are kept apart from the course file, so loading the file again never overwrites them: a lesson changed here stays as changed until "Use the file's text".
 
 ## Run and test
 
@@ -52,7 +56,7 @@ The address must be on `tuneonus.workers.dev`, the same site as the staging gate
 ## What is changed in the code, not here
 
 - The AI prompts, the scripted interviewer, scores and their weights, the parts of the design board, resume questions.
-- Menus, buttons in the rounds, the names of the rounds, the banners of the Interview and Practice pages, privacy and terms, and the home page's answer about where progress is saved.
+- Menus, buttons in the rounds, the names of the rounds inside a round and in reports (the cards on the Practice and Interview pages are changed here), privacy and terms, and the home page's answer about where progress is saved.
 - The price: OnusBuy has it. The AI model: a setting of the web app.
 
 bits.tuneonus.com runs without the API for now, so nothing from this admin reaches it. The staging site and app builds that point to it get the changes.

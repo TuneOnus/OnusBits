@@ -121,3 +121,32 @@ test('hidden lessons and the chosen order, which a new file keeps', async () => 
   const done = (await call('GET', '/admin/log')).body.changes.filter((c: { kind: string }) => c.kind === 'course').map((c: { action: string }) => c.action);
   for (const action of ['add', 'edit', 'publish', 'reset', 'discard', 'reorder', 'hide', 'show']) assert.ok(done.includes(action), action);
 });
+
+test('staff add a course and a stage, and people see them once a lesson is published', async () => {
+  const { layoutVersion, courses, stages } = (await call('GET', '/admin/course')).body;
+  assert.deepEqual([layoutVersion, courses.map((c: { id: string }) => c.id), stages.map((s: { n: number }) => s.n)], [0, ['basics'], [1]]);
+  const layout = {
+    title: 'Demo',
+    courses: [{ id: 'new-one', title: 'New course', stages: [2], hidden: false }, { id: 'basics', title: 'Basics', stages: [1], hidden: false }],
+    stages: [{ n: 1, name: 'One' }, { n: 2, name: 'Two' }],
+  };
+  assert.equal((await call('PUT', '/admin/course/layout', { version: 0, layout: { ...layout, stages: [] } })).status, 400); // stage 2 is not there
+  assert.deepEqual((await call('PUT', '/admin/course/layout', { version: 0, layout })).body, { version: 1 });
+  assert.equal((await call('PUT', '/admin/course/layout', { version: 0, layout })).status, 409);
+  // Nothing is published in stage 2 yet, so people see the new course's name and no empty stage.
+  let seen = (await learner('course')).body;
+  assert.deepEqual(seen.stages.map((s: { n: number }) => s.n), [1]);
+  const { id } = (await call('POST', '/admin/course/pages', { stage: 2, page: { ...lesson('In the new stage'), stage: 2 } })).body;
+  await call('POST', `/admin/course/pages/${id}/publish`, { version: 1 });
+  seen = (await learner('course')).body;
+  assert.deepEqual(seen.stages.map((s: { n: number; name: string; lessons: unknown[] }) => `${s.n} ${s.name} ${s.lessons.length > 0}`), ['1 One true', '2 Two true']);
+  assert.deepEqual(seen.tracks, [{ id: 'new-one', title: 'New course', stages: [2] }, { id: 'basics', title: 'Basics', stages: [1] }]);
+  // A stage with lessons stays, a hidden course goes from the website, and loading the file again keeps both choices.
+  assert.equal((await call('PUT', '/admin/course/layout', { version: 1, layout: { ...layout, courses: [layout.courses[1]], stages: [] } })).status, 400);
+  await call('PUT', '/admin/course/layout', { version: 1, layout: { ...layout, courses: [{ ...layout.courses[0]!, hidden: true }, layout.courses[1]] } });
+  await saveCourse(file(['1-1-1', '1-1-2', '1-1-3']));
+  seen = (await learner('course')).body;
+  assert.deepEqual(seen.tracks.map((t: { id: string }) => t.id), ['basics']);
+  assert.equal(seen.stages.length, 2);
+  assert.equal((await learner('course_layout')).status, 404);
+});

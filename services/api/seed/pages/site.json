@@ -1,0 +1,14 @@
+{
+  "interview": { "label": "VOICE INTERVIEWS", "title": "Mock interviews", "text": "Choose a round, talk through your decisions and review your answers in English or Tamil.", "heading": "Choose an interview" },
+  "practice": { "label": "SELF-PACED PRACTICE", "title": "Practice hub", "text": "Pick a skill and work at your own pace. Use hints when you need them and check your work as you go.", "heading": "Choose a skill" },
+  "rounds": [
+    { "kind": "coding", "title": "Coding", "about": "Explain the idea, write the code, pass the tests, defend it." },
+    { "kind": "ai-build", "title": "Build with an AI assistant", "about": "Plan, ask, check every change, and catch the assistant's mistakes." },
+    { "kind": "system-design", "title": "System design", "about": "Scope the problem, draw it on a board, then defend the weak spots." },
+    { "kind": "tech-talk", "title": "Tech talk", "about": "Explain concepts aloud: RAG, agents, evals, React, databases and more." },
+    { "kind": "low-level-design", "title": "Low-level design", "about": "Design the classes, write them in your language, then watch the requirements change." },
+    { "kind": "code-review", "title": "Review AI code", "about": "Find the mistakes in a change that an assistant wrote, decide, then fix it." },
+    { "kind": "behavioral", "title": "Behavioral", "about": "Tell true stories about your work, by role or one skill at a time." },
+    { "kind": "resume", "title": "Your resume", "about": "Questions from your own resume and the job you want." }
+  ]
+}

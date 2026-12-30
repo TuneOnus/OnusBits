@@ -20,7 +20,7 @@ export async function seedDb() {
     console.log(`${kind}: ${added.length} added`);
   }
   await addTamil(readFileSync(path.join(dir, 'low-level-design.json'), 'utf8'), readFileSync(path.join(dir, 'system-design.json'), 'utf8'));
-  for (const name of ['home', 'learn']) {
+  for (const name of ['home', 'learn', 'site']) {
     await sql`INSERT INTO pages (name, body) VALUES (${name}, ${readFileSync(path.join(dir, 'pages', `${name}.json`), 'utf8')}::jsonb) ON CONFLICT DO NOTHING`;
   }
 }
