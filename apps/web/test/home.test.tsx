@@ -49,7 +49,7 @@ test("without the API the home page shows the words it came with", async () => {
   expect(screen.getByText("System design · Easy · 35 min")).toBeTruthy();
   expect(screen.getByRole("link", { name: /Open the design board/ }).getAttribute("href")).toBe("/practice/system-design/result-day");
   expect(screen.getByRole("link", { name: "programming exercise" }).getAttribute("href")).toBe("/practice/coding");
-  expect(screen.getByRole("link", { name: /Object-oriented design/ }).getAttribute("href")).toBe("/practice/low-level-design");
+  expect(screen.getByRole("link", { name: /Low-level design/ }).getAttribute("href")).toBe("/practice/low-level-design");
   expect(screen.getByText(/stay in this browser. Return here/)).toBeTruthy();
   expect(await generateMetadata()).toEqual(first.search);
 });
@@ -61,7 +61,7 @@ test("with the API it shows the admin's words, and a hidden question takes the c
   const { unmount } = await page();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("New words.Build real skills.");
   expect(screen.getByRole("link", { name: /Code first/ }).textContent).toContain("1 exercise");
-  expect(screen.queryByText("Communication")).toBeNull();
+  expect(screen.queryByText("Behavioral")).toBeNull();
   expect(screen.getByRole("heading", { name: "Mine" })).toBeTruthy();
   expect(await generateMetadata()).toEqual({ title: "T", description: "D" });
   unmount();

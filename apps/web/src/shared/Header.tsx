@@ -13,12 +13,12 @@ export function Header({ children, current }: Props) {
       <div>
         {logo}
         <nav aria-label="Main">
-          <Link href="/" aria-current={current === "home" ? "page" : undefined}>Home</Link>
-          <Link href="/#paths">Learning paths</Link>
-          <Link href="/courses" aria-current={current === "courses" ? "page" : undefined}>Courses</Link>
-          <Link href="/learn" aria-current={current === "learn" ? "page" : undefined}>Study guide</Link>
+          {/* Hidden on a phone, where the logo leads home and the row has no room to spare. */}
+          <Link className="home" href="/" aria-current={current === "home" ? "page" : undefined}>Home</Link>
           <Link href="/practice" aria-current={current === "practice" ? "page" : undefined}>Practice</Link>
           <Link href="/interview" aria-current={current === "interview" ? "page" : undefined}>Interviews</Link>
+          <Link href="/learn" aria-current={current === "learn" ? "page" : undefined}>Study guide</Link>
+          <Link href="/courses" aria-current={current === "courses" ? "page" : undefined}>Courses</Link>
           <AccountLink />
         </nav>
         <Link className="resume-link" href="/resume" aria-current={current === "resume" ? "page" : undefined}>

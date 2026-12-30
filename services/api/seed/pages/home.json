@@ -14,14 +14,14 @@
   "paths": {
     "title": "Learning paths",
     "items": [
-      { "kind": "coding", "title": "Programming", "about": "Solve coding challenges in Python or JavaScript." },
-      { "kind": "ai-build", "title": "AI development", "about": "Build with an AI assistant and check its work." },
+      { "kind": "coding", "title": "Coding", "about": "Solve coding challenges in Python or JavaScript." },
+      { "kind": "ai-build", "title": "Build with an AI assistant", "about": "Plan, ask, and check every change it makes." },
       { "kind": "system-design", "title": "System design", "about": "Sketch how services, databases and queues work together." },
-      { "kind": "tech-talk", "title": "Tech concepts", "about": "Explain topics from React to AI agents in your own words." },
-      { "kind": "low-level-design", "title": "Object-oriented design", "about": "Model a problem with classes and adapt to new requirements." },
-      { "kind": "code-review", "title": "Code review", "about": "Find bugs and fix mistakes in AI-generated changes." },
-      { "kind": "behavioral", "title": "Communication", "about": "Practise telling stories about your work and decisions." },
-      { "kind": "resume", "title": "Career prep", "about": "Answer questions about your résumé and target role." }
+      { "kind": "tech-talk", "title": "Tech talk", "about": "Explain topics from React to AI agents in your own words." },
+      { "kind": "low-level-design", "title": "Low-level design", "about": "Model a problem with classes and adapt to new requirements." },
+      { "kind": "code-review", "title": "Review AI code", "about": "Find bugs and fix mistakes in AI-generated changes." },
+      { "kind": "behavioral", "title": "Behavioral", "about": "Practise telling stories about your work and decisions." },
+      { "kind": "resume", "title": "Your resume", "about": "Answer questions about your résumé and target role." }
     ]
   },
   "challenge": {
