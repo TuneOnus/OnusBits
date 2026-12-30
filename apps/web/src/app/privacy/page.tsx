@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ai } from "@/config/ai";
 import { brand } from "@/config/brand";
+import { support } from "@/config/support";
 import { hasBackend } from "@/shared/server/backend";
 import { getCourse } from "@/features/course/server";
 import { Header } from "@/shared/Header";
@@ -55,6 +56,13 @@ export default async function Page() {
           <section>
             <h2>The lesson tutor</h2>
             <p>On a course lesson you can ask a tutor with your own Gemini key. The key is saved in this browser only; we never receive it. Your questions and the lesson go straight from your browser to Google, under your key and Google&apos;s terms. If your key is on Google&apos;s free plan, Google may use what is sent to improve its products, and people there may read it. Leave out private details.</p>
+          </section>
+        )}
+        {support && (
+          <section>
+            <h2>The support chat</h2>
+            <p>If you start a chat on the <Link href="/support">help page</Link>, your messages go to OnusSync, the support service of {brand.parent}, and people from our team read and answer them. OnusSync keeps the chat so that we can reply. It doesn&apos;t receive your scores, code or resumes unless you write them there.</p>
+            <p>This browser keeps a key that opens your chat again. &quot;End chat on this device&quot; removes it. To have a chat deleted, write to us.</p>
           </section>
         )}
         <section>

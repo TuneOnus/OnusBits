@@ -3,13 +3,16 @@ import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV !== "production";
 
+// The support chat, when it is on, calls OnusSync from the browser.
+const supportOrigin = process.env.NEXT_PUBLIC_ONUSSYNC_URL && process.env.NEXT_PUBLIC_ONUSSYNC_APP_ID ? ` ${new URL(process.env.NEXT_PUBLIC_ONUSSYNC_URL).origin}` : "";
+
 const pageCsp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   // The lesson tutor calls Google straight from the browser, with the learner's own key.
-  "connect-src 'self' https://generativelanguage.googleapis.com",
+  `connect-src 'self' https://generativelanguage.googleapis.com${supportOrigin}`,
   "font-src 'self' data:",
   "worker-src 'self'",
   "object-src 'none'",

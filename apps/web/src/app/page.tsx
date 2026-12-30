@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
+import { support } from "@/config/support";
 import { AccessNotice } from "@/features/access";
 import { Linked } from "@/features/home";
 import { getHome } from "@/features/home/server";
@@ -116,6 +117,7 @@ export default async function Page() {
             {challengeOpen && <a href="#challenge">Challenge</a>}
             <a href="#career">{career.title}</a>
             <a href="#help">FAQ</a>
+            {support && <Link href="/support">Help</Link>}
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
           </nav>
