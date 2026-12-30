@@ -81,7 +81,7 @@ function other(num, original) {
 
 const questions = read("questions.ta.txt").split("\n").filter(Boolean);
 let asked = 0;
-const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security", 11: "GenAI Ops", 12: "Cloud", 13: "AI System Design", 14: "MLOps", 15: "Git & GitHub" };
+const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security", 11: "GenAI Ops", 12: "Cloud", 13: "AI System Design", 14: "MLOps", 15: "Git & GitHub", 16: "Prime numbers", 17: "GCD & LCM", 18: "Euler's totient function", 19: "Binary exponentiation", 20: "Combinatorics", 21: "Arrays", 22: "Strings", 23: "String hashing", 24: "Pattern searching", 25: "Linked lists" };
 const stages = Object.entries(stageNames).map(([n, name]) => ({ n: Number(n), name, hold: false, lessons: [], notes: [] }));
 const general = [], pages = {};
 let stage = 0;
@@ -145,6 +145,7 @@ if (questions.length && asked !== questions.length) throw new Error(`${questions
 // stay as they are, so a course file without `tracks` is the same thing as one course.
 const tracks = [
   { id: "python-programming", title: "Python & Programming", stages: [1] },
+  { id: "dsa", title: "Data Structures & Algorithms", stages: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25] },
   { id: "git-github", title: "Git & GitHub", stages: [15] },
   { id: "machine-learning", title: "Machine Learning & Deep Learning", stages: [2] },
   { id: "genai-agentic", title: "Generative AI & Agentic AI", stages: [3, 4, 5, 6, 7] },
