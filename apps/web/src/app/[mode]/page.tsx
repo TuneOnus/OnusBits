@@ -2,6 +2,8 @@ import { LearningPaths } from "../LearningPaths";
 import s from "../landing.module.css";
 import { notFound } from "next/navigation";
 import { isMode } from "@/app/rounds";
+import { ContinueHere } from "@/app/Home";
+import { available, getTopics } from "@/features/questions/server";
 import { getSite } from "@/features/home/server";
 
 type Props = { params: Promise<{ mode: string }> };
@@ -13,6 +15,7 @@ export default async function Page({ params }: Props) {
   if (!isMode(mode)) notFound();
   const interview = mode === "interview";
   const words = (await getSite())[interview ? "interview" : "practice"];
+  const topics = interview ? null : await available(getTopics());
   return (
     <div className={s.site}>
       <main className="directory">
@@ -40,6 +43,7 @@ export default async function Page({ params }: Props) {
           </div>
         </div>
         <section className={s.wrap}>
+          {topics && <ContinueHere topics={topics} />}
           <h2>{words.heading}</h2>
           <LearningPaths mode={mode} />
         </section>

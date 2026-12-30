@@ -1,4 +1,5 @@
 // What pages may use. Server code uses ./server.
+export { cardsOf } from "./cards";
 export { CourseCards } from "./CourseCards";
 export { Lesson } from "./Lesson";
 export { LessonView } from "./LessonView";

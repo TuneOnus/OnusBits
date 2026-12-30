@@ -57,8 +57,21 @@ export function Catalogue({ kind, mode, topics }: { kind: string; mode: Mode; to
       <select value={f[name]} onChange={(e) => change({ [name]: e.target.value })}>{[all, ...options].map((o) => <option key={o}>{o}</option>)}</select>
     </label>
   );
+  const of = (level: string) => topics.filter((t) => t.level === level);
+  const solvedIn = (level: string) => of(level).filter((t) => isSolved(kind, t.id, done)).length;
   return (
     <>
+      {topics.length > 6 && (
+        <div className="solved-sheet">
+          <p><b>{solved}</b> / {topics.length}<span className="muted">exercises solved</span></p>
+          {levels.filter((l) => of(l).length).map((l) => (
+            <div key={l} data-level={l}>
+              <span><span>{l}</span><span className="muted">{solvedIn(l)}/{of(l).length}</span></span>
+              <progress value={solvedIn(l)} max={of(l).length} aria-label={`${l} exercises solved`} />
+            </div>
+          ))}
+        </div>
+      )}
       {next && (
         <div className="suggest">
           <div>
@@ -86,7 +99,7 @@ export function Catalogue({ kind, mode, topics }: { kind: string; mode: Mode; to
       {shown.length > 0 && (
         <ul className="list" aria-label="Exercises">
           {shown.map((t) => (
-            <li key={t.id}>
+            <li key={t.id} data-state={stateOf(t)}>
               <Link href={roomPath(mode, kind, t.id)}>
                 <span><strong>{t.title}</strong><br /><span className="muted">{t.about}</span></span>
                 <span className="level" data-level={t.level}>{t.level}</span>

@@ -3,6 +3,8 @@ import { brand } from "@/config/brand";
 import { AccessNotice } from "@/features/access";
 import { Linked } from "@/features/home";
 import { getHome } from "@/features/home/server";
+import { cardsOf, CourseCards } from "@/features/course";
+import { getCourse } from "@/features/course/server";
 import { hasBackend } from "@/shared/server/backend";
 import { available, getTopics } from "@/features/questions/server";
 import { Home } from "./Home";
@@ -17,7 +19,14 @@ export async function generateMetadata() {
 const arrow = <span aria-hidden="true">→</span>;
 
 export default async function Page() {
-  const [topics, { hero, paths, challenge, career, faq }] = await Promise.all([available(getTopics()), getHome()]);
+  const [topics, { hero, paths, challenge, career, faq }, course] = await Promise.all([available(getTopics()), getHome(), getCourse()]);
+  const courses = course ? cardsOf(course) : [];
+  const exercises = Object.values(topics ?? {}).reduce((n, list) => n + list.length, 0);
+  const ways = [
+    { href: "/courses", name: "Learn", text: courses.length ? `${courses.length} courses, in English or Tamil, with code you can run` : "Courses and a study guide, in English or Tamil" },
+    { href: "/practice", name: "Practise", text: exercises ? `${exercises} exercises: write, draw and explain` : "Write, draw and explain" },
+    { href: "/interview", name: "Interview", text: "A timed round, then a report on what to fix" },
+  ];
   const task = topics?.[challenge.kind]?.find((t) => t.id === challenge.id);
   const challengeOpen = !topics || Boolean(task); // a question that was hidden takes its section along
   return (
@@ -38,7 +47,24 @@ export default async function Page() {
           </div>
         </div>
         <div className={s.wrap}>
+          <ol className={s.ways} aria-label="How to use OnusBits">
+            {ways.map((w, i) => (
+              <li key={w.href}>
+                <Link href={w.href}>
+                  <b aria-hidden="true">{i + 1}</b>
+                  <span><strong>{w.name}</strong> {w.text}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
           <div className={s.progress}><Home topics={topics ?? {}} welcome={null} /></div>
+          {course && courses.length > 0 && <section className={s.paths} id="courses">
+            <div className={s.heading}>
+              <h2>Courses</h2>
+              <Link href="/courses">View all courses {arrow}</Link>
+            </div>
+            <CourseCards base={`/courses/${course.id}`} tracks={courses} />
+          </section>}
           <section id="paths" className={s.paths}>
             <div className={s.heading}>
               <h2>{paths.title}</h2>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CourseCards, inTrack, tracksOf } from "@/features/course";
+import { cardsOf, CourseCards } from "@/features/course";
 import { getCourse } from "@/features/course/server";
 
 export const metadata: Metadata = { title: "Courses" };
@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Courses" };
 export default async function Page() {
   const course = await getCourse();
   const lessons = (n: number) => `${n} lesson${n === 1 ? "" : "s"}`;
-  const tracks = course ? tracksOf(course).map((t) => ({ id: t.id, title: t.title, stages: inTrack(course, t).stages.map((s) => s.name), lessons: inTrack(course, t).stages.flatMap((s) => s.lessons.map((l) => l.id)) })) : [];
+  const tracks = course ? cardsOf(course) : [];
   return (
     <>
       <div>

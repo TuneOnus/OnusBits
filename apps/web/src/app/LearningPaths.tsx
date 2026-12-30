@@ -1,5 +1,6 @@
 import { QuestionNotice } from "./QuestionNotice";
 import Link from "next/link";
+import { CardProgress } from "@/features/progress";
 import { available, getTopics } from "@/features/questions/server";
 import { getSite, type HomeWords } from "@/features/home/server";
 import type { Mode } from "@/shared/types";
@@ -32,6 +33,7 @@ export async function LearningPaths({ mode, items }: { mode: Mode; items?: undef
           <h3>{title}</h3>
           <p>{about}</p>
           <small>{count(kind)} {count(kind) === 1 ? "exercise" : "exercises"}</small>
+          <CardProgress kind={kind} ids={(topics[kind] ?? []).map((t) => t.id)} mode={mode} />
         </Link>
       ))}
     </div>
