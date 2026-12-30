@@ -1,7 +1,7 @@
 "use client";
 import { useLang } from "@/features/learn";
 import { LabCode } from "./LabCode";
-import { Markdown } from "./Markdown";
+import { inline, Markdown } from "./Markdown";
 import { Tutor } from "./Tutor";
 import type { CoursePage } from "./types";
 
@@ -29,7 +29,7 @@ export function Lesson({ page }: { page: CoursePage }) {
             {words.qa.map((x, i) => (
               <article key={i} className="qa">
                 {x.short && <small>{say.short}</small>}
-                <h3>{x.q}</h3>
+                <h3>{inline(x.q)}</h3>
                 {x.a ? <Markdown>{x.a}</Markdown> : <p className="muted">{say.noAnswer}</p>}
               </article>
             ))}

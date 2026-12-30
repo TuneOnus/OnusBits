@@ -21,12 +21,8 @@ text = text
   .replace(/https:\/\/claude\.ai\/\S+/g, "(private doc)")
   .replace(/\/(media|home\/(?!ravi)|Users)\/[^\s)]+/g, "<project folder>");
 
-// A prompt pasted by mistake into the middle of a lesson's first heading gets a page of its own.
-let pasted = "";
-text = text.replace(/\*\*1\. Enna, edhuk\*\*(Project folder:[\s\S]*?)\*\*ku\?\*\*/, (_, prompt) => {
-  pasted = prompt.trim();
-  return "**1. Enna, edhukku?**";
-});
+// A prompt pasted by mistake into the middle of a lesson's first heading is taken out.
+text = text.replace(/\*\*1\. Enna, edhuk\*\*Project folder:[\s\S]*?\*\*ku\?\*\*/, "**1. Enna, edhukku?**");
 
 const unescape = (s) => s.replace(/\\([_*[\]|.+#!()>~`-])/g, "$1");
 const plain = (s) => unescape(s).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*|`/g, "").trim();
@@ -108,7 +104,9 @@ for (const block of blocks) {
     : (own ? `s${own}-` : "") + block.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
   if (!body) continue;
   if (!real) {
-    add(own ? stages[own - 1].notes : general, id, { title: block.title, stage: own, ta: { before: body, qa: [], after: "" }, en: null });
+    // A note page's English is `notes/<id>.md` in the words folder.
+    const english = read(`notes/${id}.md`).trim();
+    add(own ? stages[own - 1].notes : general, id, { title: block.title, stage: own, ta: { before: body, qa: [], after: "" }, en: english ? { before: english, qa: [], after: null } : null });
     continue;
   }
   const num = lesson.slice(1, 4).join(".");
@@ -139,7 +137,6 @@ if (added && existsSync(path.join(added, "format"))) addFormat(path.join(added, 
 fixPaths();
 // Added lessons go where their number says, not after the handbook's last one.
 for (const stage of stages) stage.lessons.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
-if (pasted) add(stages[4].notes, "s5-run-and-verify-prompt", { title: "Stage 05: run and verify prompt", stage: 5, en: null, ta: { before: "```text\n" + pasted.replace(/\\([_.[\]])/g, "$1") + "\n```", qa: [], after: "" } });
 if (questions.length && asked !== questions.length) throw new Error(`${questions.length} Tamil questions, ${asked} English ones`);
 
 // The courses people choose from on the website, each one some of the stages. The stages and lesson addresses
@@ -231,6 +228,8 @@ function addFormat(folder) {
 function fixPaths() {
   const sides = () => Object.entries(pages).flatMap(([id, page]) => ["en", "ta"].filter((l) => page[l]?.before).map((l) => ({ id, page, side: page[l] })));
   const moved = new Map(); // old folder -> real folder
+  // Some of the handbook's paths carry Markdown escapes (`stage03\_generative\_ai`).
+  for (const { side } of sides()) side.before = side.before.replace(/\bstage\d\d\\_[\w\\./]*/g, (m) => m.replaceAll("\\_", "_"));
   for (const { id, side } of sides()) {
     const folder = labFolders.get(id);
     if (!folder) continue;
