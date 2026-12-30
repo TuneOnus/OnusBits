@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { ai } from "@/config/ai";
+import { chatAt } from "@/config/support";
 import { backend, hasBackend, isSignedIn, onBehalfOf, SESSION } from "@/shared/server/backend";
 import { fromElsewhere, problem } from "@/shared/server/http";
 import type { Me, Purchase } from "@/shared/types";
@@ -51,7 +52,9 @@ const answer = (data: unknown, status = 200) => NextResponse.json(data, { status
 const away = () => problem(503, "Accounts can't be reached just now. Try again in a minute.");
 
 export async function whoIsIt(req: NextRequest) {
-  const me = (username: string | null) => answer({ enabled: hasBackend(), username } satisfies Me);
+  const me = (username: string | null) => answer({
+    enabled: hasBackend(), username, ...(username && chatAt(req.headers.get("host"))?.user === username && { chat: true as const }),
+  } satisfies Me);
   if (!hasBackend() || !req.cookies.has(SESSION)) return me(null);
   const res = await ask(req, "me");
   if (res?.ok) {
@@ -65,6 +68,16 @@ export async function whoIsIt(req: NextRequest) {
   const out = me(null);
   out.cookies.delete(SESSION);
   return out;
+}
+
+/** The username behind a request, or null when nobody is signed in. Throws when the API gives no answer. */
+export async function whoAsks(req: Request): Promise<string | null> {
+  if (!hasBackend() || !isSignedIn(req)) return null;
+  const res = await ask(req, "me", { signal: AbortSignal.timeout(20_000) });
+  if (res?.status === 401) return null;
+  const data = res?.ok ? await accountJson(res) : null;
+  if (typeof data?.username !== "string") throw new Error("The account could not be checked");
+  return data.username;
 }
 
 export async function change(req: NextRequest, action: string) {

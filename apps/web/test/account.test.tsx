@@ -50,11 +50,11 @@ test("a wrong password is said, and a reset leads back to signing in with a new 
 
 test("the menu shows nothing without accounts, and a link with them", async () => {
   answer({ me: [200, { enabled: false, username: null }] });
-  const { container } = render(<AccountLink />);
+  const { container } = render(<AccountLink expected={false} />);
   await new Promise((r) => setTimeout(r, 20));
   expect(container.innerHTML).toBe("");
   cleanup();
   answer({ me: [200, { enabled: true, username: null }] });
-  render(<AccountLink />);
+  render(<AccountLink expected={false} />);
   expect((await screen.findByRole("link", { name: "Sign in" })).getAttribute("href")).toBe("/account");
 });

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { Mark } from "@/features/marks";
-import { Header } from "@/shared/Header";
+import { RoomHeader } from "@/shared/Header";
 import { Lobby } from "./Lobby";
 import { TalkPane } from "./TalkPane";
 import type { Interview } from "./useInterview";
@@ -36,7 +36,7 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
   const open = Math.min(tab, all.length - 1);
   return (
     <div className="room">
-      <Header>
+      <RoomHeader>
         {!iv.live ? <Link className="leave" href={`/${iv.mode}/${iv.kind}`}>← All exercises</Link> : (
           <>
             <ol className="steps">
@@ -48,7 +48,7 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
             <button className="quiet" onClick={onFinish ?? iv.finish} disabled={busy}>Finish</button>
           </>
         )}
-      </Header>
+      </RoomHeader>
       {!together && <nav className="tabs" aria-label="Parts of the interview">
         {all.map((p, i) => <button key={p.label} aria-pressed={open === i} onClick={() => setTab(i)}>{p.label}</button>)}
       </nav>}

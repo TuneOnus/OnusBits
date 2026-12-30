@@ -6,7 +6,6 @@ import { getHome } from "@/features/home/server";
 import { hasBackend } from "@/shared/server/backend";
 import { available, getTopics } from "@/features/questions/server";
 import { Home } from "./Home";
-import { Header } from "@/shared/Header";
 import { LearningPaths } from "./LearningPaths";
 import { rounds } from "./rounds";
 import s from "./landing.module.css";
@@ -23,7 +22,6 @@ export default async function Page() {
   const challengeOpen = !topics || Boolean(task); // a question that was hidden takes its section along
   return (
     <div className={s.site}>
-      <Header current="home" />
       <main>
         <div className={s.hero}>
           <div className={s.wrap}>
