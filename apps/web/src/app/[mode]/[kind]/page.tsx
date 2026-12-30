@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { isMode, rounds } from "@/app/rounds";
 import { Catalogue } from "@/features/progress";
 import { available, getTopics } from "@/features/questions/server";
-import { Header } from "@/shared/Header";
 import type { Mode } from "@/shared/types";
 
 type Props = { params: Promise<{ mode: string; kind: string }> };
@@ -17,16 +16,13 @@ export default async function Page({ params }: Props) {
   if (!isMode(mode) || !info) notFound();
   const topics = await available(getTopics());
   return (
-    <>
-      <Header current={mode} />
-      <main className="page catalogue">
-        <div>
-          <Link className="back" href={`/${mode}`}>← {mode === "practice" ? "Practice hub" : "Mock interviews"}</Link>
-          <h1>{info.name}</h1>
-          <p className="muted">{info.about}</p>
-        </div>
-        {topics ? <Catalogue kind={kind} mode={mode as Mode} topics={topics[kind] ?? []} /> : <QuestionNotice />}
-      </main>
-    </>
+    <main className="page catalogue">
+      <div>
+        <Link className="back" href={`/${mode}`}>← {mode === "practice" ? "Practice hub" : "Mock interviews"}</Link>
+        <h1>{info.name}</h1>
+        <p className="muted">{info.about}</p>
+      </div>
+      {topics ? <Catalogue kind={kind} mode={mode as Mode} topics={topics[kind] ?? []} /> : <QuestionNotice />}
+    </main>
   );
 }
