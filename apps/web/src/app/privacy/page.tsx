@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ai } from "@/config/ai";
 import { brand } from "@/config/brand";
+import { chatSettings } from "@/config/support";
 import { hasBackend } from "@/shared/server/backend";
 import { getCourse } from "@/features/course/server";
 
@@ -14,6 +15,7 @@ export default async function Page() {
   const accounts = hasBackend();
   const withAi = ai.key() !== "";
   const course = await getCourse(); // the tutor is on its lessons
+  const chat = accounts && chatSettings() !== null;
   return (
     <main className="page legal">
       <div>
@@ -52,6 +54,13 @@ export default async function Page() {
         <section>
           <h2>The lesson tutor</h2>
           <p>On a course lesson you can ask a tutor with your own Gemini key. The key is saved in this browser only; we never receive it. Your questions and the lesson go straight from your browser to Google, under your key and Google&apos;s terms. If your key is on Google&apos;s free plan, Google may use what is sent to improve its products, and people there may read it. Leave out private details.</p>
+        </section>
+      )}
+      {chat && (
+        <section>
+          <h2>The support chat</h2>
+          <p>For now only a test account sees it. If you start a chat, your messages go through our server to OnusSync, the support service of {brand.parent}, which keeps them so that we can reply. An AI assistant or a person from our team answers. For AI answers, OnusSync passes your messages to its AI provider. We send no username, scores, code or resume with them.</p>
+          <p>This browser keeps a key that opens your chat again. &quot;End chat on this device&quot; and signing out remove it. To have a chat deleted, write to us.</p>
         </section>
       )}
       <section>

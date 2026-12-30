@@ -7,7 +7,7 @@
 }
 * { box-sizing: border-box; }
 /* Keeps the page from moving sideways between a long page and a short one. A room fills the screen. */
-html { scrollbar-gutter: stable; }
+@media (min-width: 640px) { html { scrollbar-gutter: stable; } }
 html:has(.room) { scrollbar-gutter: auto; }
 body:has(.room) > .masthead { display: none; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.55 Arial, "Mukta Malar", system-ui, sans-serif; }
@@ -359,7 +359,7 @@ footer { font-size: .9rem; }
 @media(max-width:780px){
  .masthead > div { flex-wrap:wrap; padding:12px 0 0; row-gap:6px; }
  .masthead nav .home { display:none; }
- .masthead nav { order:3; width:100%; justify-content:space-between; font-size:14px; gap:10px; overflow-x:auto; }
+ .masthead nav { order:3; width:100%; justify-content:space-between; font-size:13.5px; gap:7px; overflow-x:auto; }
  .masthead .resume-link { padding:9px 12px; font-size:13px; gap:6px; }
  .brand { font-size:22px; gap:7px; }
  .banner > div { padding-block:30px; position:relative; }
@@ -480,3 +480,14 @@ footer { font-size: .9rem; }
 .status[data-status="not-run"] { background:var(--clue); }
 .file > summary { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-family:var(--mono); font-size:13.5px; overflow-wrap:anywhere; }
 .file > .code-block { margin-top:6px; }
+
+/* The support chat comes from @onussync/react, which sets its styles inline. Only what depends on this site is here. */
+.chat-intro { display:grid; gap:12px; font-size:14px; line-height:1.6; }
+.chat-refused { padding:10px 14px; background:#fff1f0; color:#8a1c12; font-size:14px; }
+/* Room below the page, so that the round button never covers the last links. */
+body:has([data-onussync-launcher]) :is(.page, .directory section, footer) { padding-bottom:100px; }
+/* The lesson tutor has the same corner: its button moves aside, and its window takes the place. */
+body:has([data-onussync-launcher]) .tutor-open { right:96px; }
+/* A round needs the whole screen: its own buttons are in that corner. */
+body:has(.tutor, .room) [data-onussync-launcher] { display:none !important; }
+@media print { [data-onussync-floating-chat] { display:none; } }
