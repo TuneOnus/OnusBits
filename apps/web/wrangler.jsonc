@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Not "onusbits": that Worker is the public placeholder on bits.tuneonus.com, and a deploy would replace it.
+  // Connected builds need the Root directory "apps/web" in Cloudflare, for branch previews too. After changing it, start
+  // a new build: a retry of an old one ran in the old folder and failed with ENOENT on package.json.
   "name": "onusbits-preview",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-16",
