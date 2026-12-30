@@ -11,6 +11,7 @@ function cutNetwork() {
 
 const send = self.postMessage.bind(self);
 const MAX_LOG = 4000;
+const MAX_OUTPUT = 20000;
 const text = (v) => { try { return JSON.stringify(v) ?? String(v); } catch { return String(v); } };
 let py;
 
@@ -44,13 +45,91 @@ def _run(name, args):
     return json.dumps({"got": r, "error": err, "ms": ms, "log": out.getvalue()[:${MAX_LOG}]})
 `;
 
-async function boot(lang) {
+// A lesson's program, run as a script. Its files are written to a folder that is emptied before every run.
+const PY_SCRIPT = `
+import asyncio, asyncio.base_events, builtins, os, shutil, sys, time, traceback
+
+class _Wait:
+    def select(self, timeout=None):
+        if timeout: time.sleep(timeout)
+        return []
+
+# The browser has no event loop of Python's own, so asyncio.run gets a small one.
+class _Loop(asyncio.base_events.BaseEventLoop):
+    def __init__(self):
+        super().__init__()
+        self._selector = _Wait()
+    def _process_events(self, events):
+        pass
+
+def _run_async(main, **_):
+    loop = _Loop()
+    asyncio.set_event_loop(loop)
+    try:
+        return loop.run_until_complete(main)
+    finally:
+        loop.close()
+
+def _no_input(*_):
+    raise RuntimeError("input() does not work here. Put the value in a variable instead.")
+
+asyncio.run = _run_async
+builtins.input = _no_input
+
+def _script(code, folder, name):
+    root = "/lab"
+    os.chdir("/")
+    shutil.rmtree(root, ignore_errors=True)
+    os.makedirs(root)
+    for module, loaded in list(sys.modules.items()):
+        if str(getattr(loaded, "__file__", "")).startswith(root + "/"):
+            del sys.modules[module]
+    for path, text in _files.items():
+        full = os.path.join(root, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w") as f:
+            f.write(text)
+    main = os.path.join(root, folder, name)
+    os.chdir(root)
+    old = sys.path[:]
+    sys.path[:0] = [os.path.dirname(main), root]
+    sys.argv = [main]
+    try:
+        exec(compile(code, main, "exec"), {"__name__": "__main__", "__file__": main})
+        return True
+    except SystemExit as e:
+        return not e.code
+    except BaseException as e:
+        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename.startswith(root)]
+        line = getattr(e, "lineno", None) if isinstance(e, SyntaxError) else frames[-1].lineno if frames else None
+        print(f"{type(e).__name__}: {e}" + (f" (line {line})" if line else ""), file=sys.stderr)
+        return False
+    finally:
+        sys.path[:] = old
+        sys.stdout.flush()
+`;
+
+async function boot(lang, script) {
   if (lang === "python") {
     const { loadPyodide } = await import("/pyodide/pyodide.mjs");
     py = await loadPyodide({ indexURL: "/pyodide/" });
-    py.runPython(PY_RUNNER);
+    py.runPython(script ? PY_SCRIPT : PY_RUNNER);
   }
   cutNetwork();
+}
+
+let printed = 0;
+function runScript({ id, code, files, folder, name }) {
+  printed = 0;
+  // Enough to read, and never so much that the page stops answering.
+  const out = (bad) => ({ batched: (line) => { if (printed < MAX_OUTPUT && (printed += line.length + 1) > 0) send({ type: "out", id, bad, line: line.slice(0, MAX_OUTPUT) }); } });
+  py.setStdout(out(false));
+  py.setStderr(out(true));
+  py.globals.set("_files", py.toPy(files ?? {}));
+  let ok = false;
+  try { ok = py.globals.get("_script")(code, folder ?? "", name ?? "main.py"); }
+  catch (e) { send({ type: "out", id, bad: true, line: String(e).slice(0, MAX_LOG) }); }
+  send({ type: "done", id, ok });
 }
 
 function loadJs(code, name) {
@@ -76,10 +155,11 @@ function runJs(fn, args) {
 
 self.onmessage = async ({ data }) => {
   if (data.type === "boot") {
-    try { await boot(data.lang); send({ type: "ready" }); }
+    try { await boot(data.lang, data.script); send({ type: "ready" }); }
     catch (e) { send({ type: "boot-error", error: String(e) }); }
     return;
   }
+  if (data.type === "script") return runScript(data);
   const { id, lang, code, fn, tests } = data;
   let js;
   if (lang === "python") {

@@ -87,7 +87,7 @@ Read and changed like the home page: `GET /` and `PUT /` with `{ version, body }
 
 ## The course
 
-The website's courses are pages in the same table (`course`, and `course-<lesson>`), and `GET /pages/:name` gives them to anyone who can reach the API. The text is not in this repository: `apps/web/scripts/handbook.mjs` writes it to one `course.json`.
+The website's courses are pages in the same table (`course`, and `course-<lesson>`), and `GET /pages/:name` gives them to anyone who can reach the API. `apps/web/scripts/handbook.mjs` writes the text to one JSON file, and `apps/web/scripts/tag-runnable.mjs <file>` marks the Python that runs in the learner's browser (it runs each block to find out). The built file is `course/course-tracks.json`.
 
 On Render, put that file somewhere private (for example a private GitHub repository), set `COURSE_URL` to it (`https://api.github.com/repos/<owner>/<repo>/contents/<path>?ref=<branch>`) and `COURSE_TOKEN` to a token that can only read it, then deploy once with `SETUP_DATABASE=yes`. With a terminal: `npm run course -- course.json`.
 

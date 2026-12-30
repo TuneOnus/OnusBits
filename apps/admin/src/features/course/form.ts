@@ -24,5 +24,6 @@ export function toLesson(form: Form, stage: number, was?: Lesson): Lesson {
 
 /** Changed code was not run yet, so the lesson must stop saying that it was. */
 export function withCode(lab: Lab, next: Partial<Pick<Lab, "files" | "run">>): Lab {
-  return { ...lab, ...next, status: lab.status === "run" ? "unknown" : lab.status };
+  // Changed code has not been run, in the lab or in the browser.
+  return { ...lab, ...next, status: lab.status === "run" ? "unknown" : lab.status, browser: undefined };
 }

@@ -104,9 +104,9 @@ for (const block of blocks) {
     : (own ? `s${own}-` : "") + block.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
   if (!body) continue;
   if (!real) {
-    // A note page's English is `notes/<id>.md` in the words folder.
+    // A note page's English is `notes/<id>.md` in the words folder, and `notes/<id>.ta.md` rewrites its Tamil.
     const english = read(`notes/${id}.md`).trim();
-    add(own ? stages[own - 1].notes : general, id, { title: block.title, stage: own, ta: { before: body, qa: [], after: "" }, en: english ? { before: english, qa: [], after: null } : null });
+    add(own ? stages[own - 1].notes : general, id, { title: block.title, stage: own, ta: { before: read(`notes/${id}.ta.md`).trim() || body, qa: [], after: "" }, en: english ? { before: english, qa: [], after: null } : null });
     continue;
   }
   const num = lesson.slice(1, 4).join(".");
@@ -135,6 +135,8 @@ if (labs) addLabs(labs);
 if (added && existsSync(path.join(added, "manifest.json"))) addLabs(added);
 if (added && existsSync(path.join(added, "format"))) addFormat(path.join(added, "format"));
 fixPaths();
+// The author's own notes about where a lesson came from are not for the reader.
+for (const page of Object.values(pages)) for (const side of [page.en, page.ta]) if (side?.before) side.before = side.before.replace(/^_[^\n]*handbook[^\n]*_\n+/i, "");
 // Added lessons go where their number says, not after the handbook's last one.
 for (const stage of stages) stage.lessons.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 if (questions.length && asked !== questions.length) throw new Error(`${questions.length} Tamil questions, ${asked} English ones`);

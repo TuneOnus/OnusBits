@@ -53,7 +53,7 @@ export function Dashboard({ rounds, topics, welcome }: { rounds: Record<string, 
 
       <section>
         <h2>{run ? `${run} ${run === 1 ? "day" : "days"} in a row` : "Last 12 weeks"}</h2>
-        <div className="days" role="img" aria-label={`${days.filter((d) => d.count).length} days of practice in the last ${WEEKS} weeks`}>
+        <div className="days" role="img" aria-label={`Days with practice in the last ${WEEKS} weeks: ${days.filter((d) => d.count).length}`}>
           {days.map((d) => <i key={d.day} title={`${day(d.day)}: ${d.count}`} data-count={Math.min(3, d.count)} />)}
         </div>
       </section>

@@ -13,6 +13,7 @@ const lab = z.strictObject({
   files: z.array(z.strictObject({ name: z.string().trim().min(1).max(200), text: text(60_000) })).max(30),
   others: z.array(text(200)).max(100),
   output: text(20_000),
+  browser: z.boolean().optional(),
 });
 const lesson = z.strictObject({
   title: z.string().trim().min(1).max(200),
