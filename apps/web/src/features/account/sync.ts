@@ -1,3 +1,4 @@
+import { moveDone } from "@/features/course";
 import { moveMarks } from "@/features/marks";
 import { type Entry, getHistory, getUnsaved, setHistory, setUnsaved } from "@/features/progress";
 import { getReport, moveReports } from "@/features/score";
@@ -64,6 +65,7 @@ export function addGuestRounds() {
   const added = guest.filter((e) => !mine.some((m) => m.id === e.id));
   moveReports("");
   moveMarks("");
+  moveDone("");
   setUnsaved({ ...getUnsaved(), ...Object.fromEntries(added.map((e) => [e.id, 1])) });
   // Removed first, because the browser may not have room for both copies.
   removeOwn("history", "");

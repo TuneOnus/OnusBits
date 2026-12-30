@@ -3,6 +3,7 @@ import s from "../landing.module.css";
 import { notFound } from "next/navigation";
 import { isMode } from "@/app/rounds";
 import { ContinueHere } from "@/app/Home";
+import { AccessNotice } from "@/features/access";
 import { available, getTopics } from "@/features/questions/server";
 import { getSite } from "@/features/home/server";
 
@@ -44,6 +45,7 @@ export default async function Page({ params }: Props) {
         </div>
         <section className={s.wrap}>
           {topics && <ContinueHere topics={topics} />}
+          {interview && <div className="continue"><AccessNotice /></div>}
           <h2>{words.heading}</h2>
           <LearningPaths mode={mode} />
         </section>

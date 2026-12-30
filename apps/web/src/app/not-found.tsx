@@ -12,6 +12,7 @@ export default function NotFound() {
       </div>
       <div className="bar">
         <Link className="button main" href="/practice">Choose an exercise</Link>
+        <Link className="button quiet" href="/courses">See the courses</Link>
         <Link className="button quiet" href="/">Go to the home page</Link>
       </div>
     </main>

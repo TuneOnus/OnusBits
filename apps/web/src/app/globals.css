@@ -508,13 +508,6 @@ footer { font-size: .9rem; }
 .progress { display:grid; gap:4px; font-size:13px; color:var(--muted); }
 .progress progress { width:100%; height:8px; accent-color:var(--primary); }
 .course-top { display:flex; flex-wrap:wrap; gap:14px 24px; align-items:center; }
-.course-top .progress { flex:1 1 220px; }
-.outline { counter-reset:lesson; }
-.outline li { counter-increment:lesson; }
-.outline li + li { border-top:1px solid var(--line); }
-.outline li a::before { content:counter(lesson); display:inline-grid; place-items:center; min-width:30px; height:30px; margin-right:12px; border:1px solid var(--line); border-radius:999px; font-size:13px; color:var(--muted); }
-.outline li[data-done] a::before { content:"✓"; background:#08704c; border-color:#08704c; color:#fff; }
-.page .outline a { justify-content:flex-start; align-items:center; padding:12px 16px; }
 
 .play { position:sticky; top:12px; height:calc(100dvh - 24px); display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,3fr) auto minmax(0,2fr); background:var(--surface); border:1px solid var(--ink); border-radius:16px; overflow:hidden; }
 .play-head, .play-bar { display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line); }
@@ -548,15 +541,64 @@ footer { font-size: .9rem; }
   .lesson-side[data-open] { display:grid; }
 }
 
-.courses { list-style:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; }
+.courses { list-style:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:20px; }
 .courses li { display:grid; }
-.courses a { display:grid; grid-template-rows:auto 1fr auto auto; gap:10px; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:16px; color:inherit; text-decoration:none; }
-.courses a:hover { border-color:var(--ink); box-shadow:4px 4px 0 var(--ink); }
-.courses strong { font-size:1.15rem; line-height:1.3; }
-.courses .muted { font-size:13px; }
+.courses a[href] { display:grid; grid-template-rows:auto 1fr; background:var(--surface); border:1px solid var(--line); border-radius:18px; overflow:hidden; color:inherit; text-decoration:none; transition:transform .18s; }
+.courses a:hover { border-color:var(--ink); box-shadow:4px 4px 0 var(--ink); transform:translateY(-3px); }
+.courses .cover { display:flex; align-items:flex-end; height:104px; padding:14px 18px; background:#ffdcc3; border-bottom:1px solid var(--line); font:800 40px/1 var(--mono); letter-spacing:-.06em; color:var(--ink); }
+.courses li:nth-child(4n+2) .cover { background:#ded7ff; }
+.courses li:nth-child(4n+3) .cover { background:#bfeada; }
+.courses li:nth-child(4n) .cover { background:#ffe698; }
+.courses .body { display:grid; grid-template-rows:auto auto 1fr auto auto; gap:8px; padding:16px 18px; }
+.courses .meta { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+.courses strong { font-size:1.2rem; line-height:1.3; color:var(--ink); }
+.courses .about { font-size:13px; line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .courses progress { width:100%; height:6px; accent-color:var(--primary); }
-.courses .row { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+.courses .row { display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:13px; }
 .courses b { color:var(--accent); font-size:14px; white-space:nowrap; }
+
+/* A course: a dark banner with where you are, then modules of lesson cards. */
+.course-hero { display:grid; gap:10px; justify-items:start; padding:28px 32px; background:var(--night); color:#fffaf0; border-radius:20px; }
+.course-hero h1 { color:#fffaf0; }
+.course-hero p, .course-hero .progress { color:var(--night-muted); }
+.course-hero a.back { margin:0; color:#ffad87; }
+.course-hero .progress { width:min(100%,460px); }
+.course-hero .button { max-width:100%; }
+.course-hero .quiet { color:#fffaf0; border-color:var(--night-line); }
+.page input.lesson-search { width:100%; min-height:50px; padding:10px 18px; border-radius:14px; }
+.module { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 20px; }
+.module[open] { padding-bottom:20px; }
+.module summary { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px 12px; align-items:center; padding:14px 0; color:var(--ink); list-style:none; }
+.module summary::-webkit-details-marker { display:none; }
+.module summary strong { font-size:1.15rem; }
+.module summary progress { grid-column:1 / -1; width:100%; height:5px; accent-color:var(--primary); }
+.module h3 { margin:18px 0 10px; }
+.module-n { font-size:12px; font-weight:700; text-transform:uppercase; padding:4px 10px; border-radius:999px; background:var(--clue); }
+.lesson-cards { list-style:none; counter-reset:lesson; display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
+.lesson-cards li { display:grid; counter-increment:lesson; }
+.lesson-cards a[href] { display:grid; grid-template-rows:auto 1fr auto; gap:10px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--ground); color:var(--ink); text-decoration:none; font-size:14px; line-height:1.45; font-weight:600; }
+.lesson-cards a::before { content:counter(lesson); display:inline-grid; place-items:center; width:28px; height:28px; border-radius:9px; background:var(--surface); border:1px solid var(--line); font:700 12px var(--mono); }
+.lesson-cards a:hover { border-color:var(--ink); box-shadow:3px 3px 0 var(--ink); }
+.lesson-cards b { justify-self:end; color:var(--accent); font-size:13px; }
+.lesson-cards li[data-done] a { background:#eefaf3; border-color:#9fd5bd; }
+.lesson-cards li[data-done] a::before { content:"✓"; background:#08704c; border-color:#08704c; color:#fff; }
+.lesson-cards li[data-done] b { color:#08704c; }
+
+/* Signing in and signing up. */
+.page.auth { grid-template-columns:minmax(0,1fr) minmax(0,440px); align-items:start; gap:40px; }
+.auth-side { display:grid; gap:14px; }
+.auth-side ul { list-style:none; display:grid; gap:10px; font-weight:600; }
+.auth-side li::before { content:"✓"; display:inline-grid; place-items:center; width:24px; height:24px; margin-right:10px; border-radius:999px; background:#bfeada; font-size:13px; }
+.auth-side .muted { font-size:14px; }
+.auth-card { display:grid; gap:16px; padding:24px; background:var(--surface); border:1.5px solid var(--ink); border-radius:18px; box-shadow:5px 5px 0 var(--ink); }
+.auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:var(--ground); border-radius:12px; }
+.auth-tabs button { border-radius:9px; background:transparent; font-size:14px; font-weight:700; padding:8px; }
+.auth-tabs button[aria-pressed="true"] { background:var(--surface); border-color:var(--ink); }
+.account.auth form { max-width:none; justify-items:stretch; }
+.account .small { font-size:13px; margin-top:-8px; }
+.account.auth label.show { display:flex; gap:8px; align-items:center; font-weight:400; font-size:14px; }
+.account.auth label.show input { width:18px; height:18px; }
+.auth-card .link { justify-self:center; }
 
 /* The support chat comes from @onussync/react, which sets its styles inline. Only what depends on this site is here. */
 .chat-intro { display:grid; gap:12px; font-size:14px; line-height:1.6; }
@@ -618,3 +660,12 @@ a.next-step:hover { background:#ffe8ad; }
   .catalogue .list a { position:relative; }
   .catalogue .list a > :first-child { padding-right:32px; }
 }
+@media (max-width:860px) {
+  .page.auth { grid-template-columns:minmax(0,1fr); gap:20px; }
+  .auth-side ul, .auth-side .muted { display:none; }
+  .course-hero { padding:20px; }
+  .module { padding-inline:14px; }
+  .module summary { grid-template-columns:minmax(0,1fr) auto; }
+  .module summary .module-n { grid-column:1 / -1; justify-self:start; }
+}
+.course-hero .quiet[aria-pressed="true"] { border-color:#ffad87; background:var(--night-2); font-weight:700; }

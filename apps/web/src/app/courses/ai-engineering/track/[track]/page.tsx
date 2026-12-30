@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { inTrack, Outline, tracksOf } from "@/features/course";
 import { getCourse } from "@/features/course/server";
@@ -15,14 +14,5 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 export default async function Page({ params }: Props) {
   const course = await find((await params).track);
   if (!course) notFound();
-  return (
-    <>
-      <div>
-        <Link className="back" href="/courses">← Courses</Link>
-        <h1>{course.title}</h1>
-        <p>Read the lesson first. Practise when you are ready.</p>
-      </div>
-      <Outline course={course} />
-    </>
-  );
+  return <Outline course={course} />;
 }

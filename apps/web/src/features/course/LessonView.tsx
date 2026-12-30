@@ -18,7 +18,8 @@ const minutes = (page: CoursePage) => {
 export function LessonView({ course, back, id, page }: { course: Course; back: { href: string; title: string }; id: string; page: CoursePage }) {
   const [program, setProgram] = useState<Program | null>(null);
   const [contents, setContents] = useState(false);
-  const { done, mark } = useDone();
+  const { done, mark, visit } = useDone();
+  useEffect(() => visit(id), [id, visit]);
   const here = useRef<HTMLAnchorElement>(null);
   const lessons = course.stages.flatMap((s) => s.lessons);
   const all = course.stages.flatMap((s) => [...s.lessons, ...s.notes]);
