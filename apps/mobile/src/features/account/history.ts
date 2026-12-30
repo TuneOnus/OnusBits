@@ -44,6 +44,14 @@ export function combine(local: Attempt[], remote: Remote[], known: (id: string) 
   }
   return [...records.values()].sort((a, b) => b.time - a.time).slice(0, 3000);
 }
+/** A guest's rounds added to an account's own. Older ones get the ID that an upload needs. */
+export function adopt(mine: Attempt[], guest: Attempt[]) {
+  const ids = new Set(mine.map((a) => a.roundId));
+  const added = guest
+    .filter((a) => !a.roundId || !ids.has(a.roundId))
+    .map((a) => ({ ...a, roundId: a.roundId ?? roundId(a.time) }));
+  return [...mine, ...added].sort((a, b) => b.time - a.time).slice(0, 3000);
+}
 export function pending(local: Attempt[], remote: Remote[]) {
   const ids = new Set(remote.map((e) => e.id));
   return local.filter((a) => a.roundId && !ids.has(a.roundId));

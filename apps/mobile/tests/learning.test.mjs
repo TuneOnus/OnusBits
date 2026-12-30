@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { combine, entryFor, pending, roundId } from '../src/features/account/history.ts';
+import { adopt, combine, entryFor, pending, roundId } from '../src/features/account/history.ts';
 import { desktopLink, reviewBullet } from '../src/features/learn/tools.ts';
 const first = { id: 'quick/slice', time: 1000, confident: true, roundId: roundId(1000) };
 const second = { id: 'tech/llm-basics/0', time: 2000, confident: false, roundId: roundId(2000) };
@@ -49,4 +49,11 @@ test('older offline rounds without IDs survive repeated merges and stay local', 
   assert.deepEqual(merged, [...legacy, first]);
   assert.deepEqual(combine(merged, remote, () => true), merged);
   assert.deepEqual(pending(merged, remote), []);
+});
+test('guest rounds join an account once, and older ones become uploadable', () => {
+  const old = { id: 'coding/a', time: 1500, confident: true };
+  const all = adopt([second], [first, second, old]);
+  assert.deepEqual(all.map((a) => a.time), [2000, 1500, 1000]);
+  assert.ok(all.every((a) => a.roundId));
+  assert.equal(pending(all, []).length, 3);
 });

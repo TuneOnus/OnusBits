@@ -1,9 +1,11 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { View, ScrollView, TextInput, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useStudy } from '@/providers/Study';
 import { Language, Bookmark } from '@/components/Library';
+import { confirmLoss, goBack } from '@/components/Screen';
+import { RoundDone } from '@/features/progress/RoundDone';
 import { Button, Tap, Icon, T, useUI } from '@/theme/ui';
 import { byId, questions, type Question } from '@/features/practice/questions';
 import { useVoice } from '@/features/interview/useVoice';
@@ -16,10 +18,7 @@ import {
   maxAnswers,
 } from '@/features/interview/session';
 
-function back() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/learn');
-}
+const back = () => goBack('/learn');
 export default function Interview() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [track, select] = useState('tech');
@@ -92,6 +91,15 @@ function Conversation({ q }: { q: Question }) {
   const [review, report] = useState<Review | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const saved = useRef(false);
+  const [rated, setRated] = useState<boolean | null>(null);
+  const [left, leave] = useState(false);
+  const started = turns.length > 0 || draft.trim() !== '';
+  usePreventRemove(started && rated === null && !left, ({ repeat }) =>
+    confirmLoss('Leave this interview?', 'Your answers are not saved.', 'Leave', () => {
+      leave(true);
+      repeat();
+    }),
+  );
   const voice = useVoice(tamil ? 'ta-IN' : 'en-IN', write);
   const prompt = current || (tamil ? q.tamil : q.prompt);
   const idle = voice.state === 'idle';
@@ -165,7 +173,8 @@ function Conversation({ q }: { q: Question }) {
     if (saved.current) return;
     saved.current = true;
     finish(q.id, value);
-    router.replace('/progress');
+    setRated(value);
+    top();
   }
   return (
     <SafeAreaView style={ui.page}>
@@ -209,6 +218,7 @@ function Conversation({ q }: { q: Question }) {
               <T size={14}>{notice}</T>
             </View>
           )}
+          {rated !== null && <RoundDone q={q} confident={rated} />}
           {done ? (
             <>
               {review && (
@@ -249,12 +259,16 @@ function Conversation({ q }: { q: Question }) {
                   {t.text}
                 </T>
               ))}
-              <T color={muted} size={14}>
-                Only your self-rating goes into practice history. The transcript and feedback disappear
-                when you leave.
-              </T>
-              <Button title="I feel confident" onPress={() => rate(true)} />
-              <Button secondary title="I need more practice" onPress={() => rate(false)} />
+              {rated === null && (
+                <>
+                  <T color={muted} size={14}>
+                    Only your self-rating goes into practice history. The transcript and feedback
+                    disappear when you leave.
+                  </T>
+                  <Button title="I feel confident" onPress={() => rate(true)} />
+                  <Button secondary title="I need more practice" onPress={() => rate(false)} />
+                </>
+              )}
             </>
           ) : (
             <>

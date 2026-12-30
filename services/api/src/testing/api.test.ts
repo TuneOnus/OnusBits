@@ -102,8 +102,8 @@ test('the whole list for phones: published only, without tests and solutions, an
   const listed = (await call('/questions')).body.questions.filter((q: any) => q.kind !== 'resume');
   assert.deepEqual([status, body.questions.map((q: any) => `${q.kind}/${q.id}`)], [200, listed.map((q: any) => `${q.kind}/${q.id}`)]);
   assert.ok(!body.questions.some((q: any) => q.id === 'refund-pair'));
-  const { tests, solution, ...coding } = starter('coding').find((q) => q.id === 'merge-chunks')!;
-  assert.ok(tests && solution);
+  const { tests, ...coding } = starter('coding').find((q) => q.id === 'merge-chunks')!;
+  assert.ok(tests && coding.solution);
   assert.deepEqual(body.questions.find((q: any) => q.id === 'merge-chunks'), { ...coding, kind: 'coding' });
   assert.deepEqual(body.questions.filter((q: any) => q.kind === 'quick-coding'), starter('quick-coding').map((q) => ({ ...q, kind: 'quick-coding' })));
 });

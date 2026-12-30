@@ -3,6 +3,9 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Bookmark, Language } from '@/components/Library';
+import { Row } from '@/components/Screen';
+import { coursesEnabled } from '@/features/course/store';
+import { learn } from '@/features/study/words';
 import { questions, type Question } from '@/features/practice/questions';
 import { useStudy } from '@/providers/Study';
 import { T, Tap, Button, Icon, useUI } from '@/theme/ui';
@@ -123,39 +126,38 @@ export default function Learn() {
           <Cards {...current} exit={() => choose('')} />
         ) : (
           <>
-            <Tap onPress={() => router.push('/interview')} style={{ ...ui.card, ...ui.row }}>
-              <Icon name="mic" color={green} />
-              <View style={ui.fill}>
-                <T bold>Voice interview</T>
-                <T color={muted} size={14}>
-                  Tech talk or behavioral · English or Tamil
-                </T>
-              </View>
-              <Icon name="chevron-right" />
-            </Tap>
-            <Tap onPress={() => router.push('/resume')} style={{ ...ui.card, ...ui.row }}>
-              <Icon name="file-text" color={green} />
-              <View style={ui.fill}>
-                <T bold>Résumé review</T>
-                <T size={14} color={muted}>
-                  Check a bullet on this device
-                </T>
-              </View>
-              <Icon name="chevron-right" />
-            </Tap>
-            <Tap
+            {coursesEnabled && (
+              <Row
+                icon="book-open"
+                title="Courses"
+                text="Short lessons with quizzes · English or Tamil"
+                onPress={() => router.push('/courses')}
+              />
+            )}
+            <Row
+              icon="map"
+              title="Study guide"
+              text={learn.patterns.length + ' coding patterns, level paths and where to start'}
+              onPress={() => router.push('/study')}
+            />
+            <Row
+              icon="mic"
+              title="Voice interview"
+              text="Tech talk or behavioral · English or Tamil"
+              onPress={() => router.push('/interview')}
+            />
+            <Row
+              icon="file-text"
+              title="Résumé review"
+              text="Check a bullet on this device"
+              onPress={() => router.push('/resume')}
+            />
+            <Row
+              icon="server"
+              title="System design lab"
+              text="Build a request path, then compare"
               onPress={() => router.navigate({ pathname: '/practice', params: { track: 'system' } })}
-              style={{ ...ui.card, ...ui.row }}
-            >
-              <Icon name="server" color={green} />
-              <View style={ui.fill}>
-                <T bold>System design lab</T>
-                <T size={14} color={muted}>
-                  Build a request path, then compare
-                </T>
-              </View>
-              <Icon name="chevron-right" />
-            </Tap>
+            />
             <T bold size={22}>
               Flashcards
             </T>
