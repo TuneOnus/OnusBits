@@ -552,3 +552,19 @@ test("a new lesson needs a title, and is not on the website until it is publishe
   await waitFor(() => expect(at.went.at(-1)).toMatch(/^\/course\/a-1-/));
   expect(await titles()).not.toContain("Brand new");
 });
+
+test("a new course and stage are added from the course screen", async () => {
+  await open(<CourseList />);
+  fireEvent.click(await screen.findByText("Courses and stages"));
+  type("New course name", "Data Science");
+  press("Add course");
+  press("Add stage");
+  const added = screen.getByDisplayValue("Data Science").closest("fieldset")!;
+  fireEvent.click(within(added).getByLabelText(/New stage/));
+  press("Save courses");
+  await confirm("Save");
+  await screen.findByText("Courses and stages are saved.");
+  expect(await screen.findByText("Courses and stages")).toBeTruthy();
+  // The new stage is listed, ready for its first lesson.
+  expect(screen.getByRole("link", { name: "New lesson in stage 2", hidden: true })).toBeTruthy();
+});
