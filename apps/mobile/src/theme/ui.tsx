@@ -90,6 +90,7 @@ export function Tap({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
+      hitSlop={6}
       onPress={onPress}
       style={({ pressed }) => [style, pressed && { opacity: 0.65 }]}
     >

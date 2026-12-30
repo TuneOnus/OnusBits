@@ -2,7 +2,7 @@
 
 The questions and accounts of OnusBits, in its own database (Neon), as its own service (Render).
 
-- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions, and `questions/all` all of them at once for the mobile app, without tests and solutions. `pages/home` gives the words of the website's home page, `pages/learn` the study guide, `pages/site` the words of the Practice and Interview pages. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render; the admin pages may read `/ready` too.
+- Public path: `/onusbits/v1/`. `questions` and `questions/:kind/:id` give published questions, and `questions/all` all of them at once for the mobile app, without tests and starting code. `pages/home` gives the words of the website's home page, `pages/learn` the study guide, `pages/site` the words of the Practice and Interview pages. `account/*` is register, login, logout, me, recovery, reset and delete, and `account/rounds` for finished rounds. `/health` and `/ready` are for Render; the admin pages may read `/ready` too.
 - The web server calls it, with `WEB_SECRET` and the visitor's address, for the rate limits. Browsers call only `admin/*`, from the admin's address.
 - An account is a username and a password, with no email. A one-time recovery code, shown at sign-up, resets a forgotten password.
 - A question is one row: the columns every kind shares, and `body` for the rest, in the shape of the app's `features/<kind>/types.ts`. `status` is `draft`, `published` or `hidden`.

@@ -5,8 +5,11 @@ import { useFonts } from 'expo-font';
 import { Outfit_700Bold } from '@expo-google-fonts/outfit/700Bold';
 import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular';
 import { openLibrary } from '@/features/practice/download';
+import { AutoSync } from '@/features/account/sync';
 import { StudyProvider } from '@/providers/Study';
 import { AppearanceProvider, useAppearance } from '@/theme/Appearance';
+// A screen that fails shows what happened and a way to try again, not a closed app.
+export { ErrorBoundary } from 'expo-router';
 export default function Layout() {
   const [ready, error] = useFonts({ Bold: Outfit_700Bold, Regular: Outfit_400Regular });
   const [open, setOpen] = useState(false);
@@ -41,6 +44,7 @@ function Content() {
       }}
     >
       <StudyProvider>
+        <AutoSync />
         <StatusBar style={dark ? 'light' : 'dark'} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: paper } }} />
       </StudyProvider>

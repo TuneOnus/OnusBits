@@ -13,13 +13,21 @@ export const accountEnabled =
   !!webOrigin &&
   (Platform.OS !== 'web' || (typeof window !== 'undefined' && window.location.origin === webOrigin));
 export async function request<T>(
-  action: 'me' | 'login' | 'register' | 'reset' | 'logout' | 'rounds',
+  action: 'me' | 'login' | 'register' | 'reset' | 'logout' | 'rounds' | 'recovery' | 'delete',
   body?: object,
 ): Promise<T> {
   return webRequest<T>(`account/${action}`, body);
 }
 export async function webRequest<T>(
-  path: 'questions' | 'status' | 'interviewer' | 'report' | `account/${string}`,
+  path:
+    | 'questions'
+    | 'learn'
+    | 'courses'
+    | `courses/${string}`
+    | 'status'
+    | 'interviewer'
+    | 'report'
+    | `account/${string}`,
   body?: object,
   accessCode = '',
 ) {

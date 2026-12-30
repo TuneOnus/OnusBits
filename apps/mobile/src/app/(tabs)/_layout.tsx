@@ -18,10 +18,10 @@ export default function Navigation() {
         headerShown: false,
         tabBarActiveTintColor: accent,
         tabBarInactiveTintColor: muted,
-        tabBarLabelStyle: { fontFamily: 'Bold', fontSize: 12 },
+        tabBarLabelStyle: { fontFamily: 'Bold', fontSize: 12, lineHeight: 17 },
         tabBarStyle: {
           backgroundColor: surface,
-          height: 66 + bottom,
+          height: 72 + bottom,
           paddingTop: 6,
           paddingBottom: 8 + bottom,
           borderTopColor: line,

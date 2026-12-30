@@ -6,7 +6,7 @@ import { entries } from './seed.mjs';
 // What the API leaves out of its list for phones (services/api/src/questions/routes.ts).
 const trimmed = entries.map((e) => {
   if (e.kind === 'quick-coding') return e;
-  const { tests, solution, start, steps, ...rest } = e;
+  const { tests, start, steps, ...rest } = e;
   return rest;
 });
 test('the starter questions fill every track, with whole texts in both languages', () => {
@@ -38,4 +38,17 @@ test('a broken or empty list is refused whole, so the app keeps the questions it
   const without = (kind) => trimmed.filter((e) => e.kind !== kind);
   for (const bad of [undefined, null, {}, 'x', [], [null], without('quick-coding'), without('coding'), [...trimmed, { kind: 'coding', id: 'x', title: 'No texts' }], trimmed.map((e) => ({ ...e, title: 3 }))])
     assert.equal(readLibrary(bad), null);
+});
+test('a round brings its limits, every hint and a solution, and does without what an older API left out', () => {
+  const { questions } = readLibrary(trimmed);
+  const of = (track) => questions.filter((q) => q.track === track);
+  for (const q of of('coding')) {
+    assert.equal(q.hints.length, 3, q.id);
+    assert.ok(q.facts.length && q.cost.time && q.solution.Python && q.solution.JavaScript, q.id);
+  }
+  for (const q of [...of('review'), ...of('build')]) assert.ok(q.solution.Python, q.id);
+  for (const q of [...of('system'), ...of('classes')]) assert.ok(q.requirements.length && q.after.points.length, q.id);
+  assert.match(of('review')[0].review[0], /^Lines? \d+/);
+  const old = readLibrary(trimmed.map(({ solution, ...q }) => (q.kind === 'quick-coding' ? { ...q, solution } : q)));
+  assert.equal(old.questions.find((q) => q.track === 'coding').solution, undefined);
 });

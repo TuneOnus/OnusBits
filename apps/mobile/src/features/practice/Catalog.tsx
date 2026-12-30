@@ -1,12 +1,16 @@
 import { QuickStart } from './QuickRound';
 import { useState } from 'react';
-import { FlatList, ScrollView, View, TextInput } from 'react-native';
+import { FlatList, View, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Entry, Language } from '@/components/Library';
+import { Chips } from '@/components/Screen';
+import { progressOf, states } from '@/features/progress/next';
+import { summary } from '@/features/progress/summary';
 import { useStudy } from '@/providers/Study';
 import { questions, trackIds, tracks } from './questions';
 import { T, Icon, Tap, Button, useUI } from '@/theme/ui';
+const levels = ['Easy', 'Medium', 'Hard'];
 export function Catalog({
   bookmarks = false,
   initial = 'all',
@@ -14,14 +18,17 @@ export function Catalog({
   bookmarks?: boolean;
   initial?: string;
 }) {
-  const { ui, ink, muted, line, surface, dark } = useUI();
+  const { ui, ink, muted, dark } = useUI();
   const [selected, select] = useState(initial);
+  const [only, narrow] = useState('any');
   const [query, search] = useState('');
-  const { saved } = useStudy();
+  const { saved, attempts } = useStudy();
+  const { latest } = summary(attempts);
   const list = questions.filter(
     (q) =>
       (!bookmarks || saved.includes(q.id)) &&
       (selected === 'all' || q.track === selected) &&
+      (only === 'any' || q.level === only || progressOf(latest, q.id) === only) &&
       [q.title, q.prompt, q.tamil, q.level, tracks[q.track][0]]
         .join(' ')
         .toLowerCase()
@@ -53,39 +60,33 @@ export function Catalog({
             </Tap>
           )}
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {(['all', ...trackIds] as const).map((id) => (
-            <Tap
-              key={id}
-              onPress={() => select(id)}
-              active={selected === id}
-              style={{
-                borderRadius: 22,
-                paddingHorizontal: 15,
-                paddingVertical: 10,
-                borderWidth: 1,
-                borderColor: selected === id ? ink : line,
-                backgroundColor: selected === id ? ink : surface,
-              }}
-            >
-              <T size={14} bold color={selected === id ? surface : ink}>
-                {id === 'all' ? 'All' : tracks[id][0]}
-              </T>
-            </Tap>
-          ))}
-        </ScrollView>
+        <Chips
+          options={[['all', 'All'], ...trackIds.map((id) => [id, tracks[id][0]] as const)]}
+          value={selected}
+          onPick={select}
+        />
+        <Chips
+          small
+          options={[
+            ['any', 'Any status'],
+            ...states.map((v) => [v, v] as const),
+            ...levels.map((v) => [v, v] as const),
+          ]}
+          value={only}
+          onPick={(v) => narrow(v === only ? 'any' : v)}
+        />
         <T size={14} color={muted}>
           {list.length} {list.length === 1 ? 'question' : 'questions'}
         </T>
       </View>
       <FlatList
-        key={selected + query}
+        key={selected + only + query}
         data={list}
         keyExtractor={(q) => q.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ ...ui.body, paddingTop: 0, gap: 10 }}
         ListHeaderComponent={
-          !bookmarks && !query && ['all', 'coding', 'quick'].includes(selected) ? (
+          !bookmarks && !query && only === 'any' && ['all', 'coding', 'quick'].includes(selected) ? (
             <QuickStart />
           ) : undefined
         }
@@ -105,6 +106,7 @@ export function Catalog({
                 title="Clear filters"
                 onPress={() => {
                   select('all');
+                  narrow('any');
                   search('');
                 }}
               />

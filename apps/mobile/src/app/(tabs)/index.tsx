@@ -7,14 +7,17 @@ import { Language, open, Entry } from '@/components/Library';
 import { Desk } from '@/components/Desk';
 import { useStudy } from '@/providers/Study';
 import { byId, questions, tracks, trackIds } from '@/features/practice/questions';
+import { due } from '@/features/progress/next';
 import { summary } from '@/features/progress/summary';
-
+import { Row } from '@/components/Screen';
 import { QuickStart } from '@/features/practice/QuickRound';
 import { ThemePicker } from '@/components/ThemePicker';
 export default function Home() {
   const { ui, muted, green, accent, hero, dark } = useUI();
-  const { attempts } = useStudy();
+  const { attempts, reading } = useStudy();
   const { streak, latest, revisit } = summary(attempts);
+  const overdue = due(attempts);
+  const again = overdue.length ? overdue.slice(0, 3) : revisit ? [revisit] : [];
   const starters = [
     'coding/refund-pair',
     'tech/llm-basics/0',
@@ -121,12 +124,29 @@ export default function Home() {
           ))}
         </Tap>
         <QuickStart />
-        {revisit && (
+        {reading ? (
+          <Row
+            icon="book-open"
+            title="Continue your lesson"
+            text="Pick up where you stopped reading"
+            onPress={() => router.push({ pathname: '/courses/lesson', params: { id: reading } })}
+          />
+        ) : (
+          <Row
+            icon="compass"
+            title="New here? Find your level"
+            text="A few questions, then a path to follow"
+            onPress={() => router.push('/study/level')}
+          />
+        )}
+        {again.length > 0 && (
           <>
             <T bold size={21}>
-              Try again
+              {overdue.length ? `Due today (${overdue.length})` : 'Try again'}
             </T>
-            <Entry q={byId.get(revisit)!} />
+            {again.map((id) => (
+              <Entry key={id} q={byId.get(id)!} />
+            ))}
           </>
         )}
         <View style={ui.between}>
