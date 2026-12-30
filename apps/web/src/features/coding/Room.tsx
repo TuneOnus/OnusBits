@@ -132,6 +132,7 @@ export function Room({ question: p, mode, onFinish, initial }: RoomProps<CodingW
               {runner.state === "failed" && <>The code runner didn't load. <button className="link" onClick={runner.retry}>Try again</button></>}
             </span>
           </div>
+          <p className="muted">To submit, say how your solution grows with the input.</p>
           <form className="bar" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
             {(["time", "space"] as const).map((k) => (
               <label key={k}>

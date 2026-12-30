@@ -28,7 +28,7 @@ export async function LearningPaths({ mode, items }: { mode: Mode; items?: undef
         <Link key={kind} href={"/" + (mode ?? "practice") + "/" + kind} className={s.card}>
           <div>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[kind]}/></svg>
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">→</span>
           </div>
           <h3>{title}</h3>
           <p>{about}</p>

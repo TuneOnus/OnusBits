@@ -56,9 +56,12 @@
 }
 @media(max-width:560px){
  .grid { grid-template-columns:1fr; gap:12px; }
- .card { padding:18px; }
- .card h3 { margin-top:12px; }
- .card p { margin-bottom:12px; }
+ .card { padding:16px; display:grid; grid-template-columns:auto 1fr; column-gap:14px; }
+ .card div { grid-row:1 / span 3; align-self:start; }
+ .card div span { display:none; }
+ .card svg { width:44px; padding:9px; }
+ .card h3 { margin:0 0 2px; font-size:19px; }
+ .card p { margin-bottom:6px; }
 }
 @media(max-width:380px){
  .actions a { width:100%; }
