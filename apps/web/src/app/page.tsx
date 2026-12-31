@@ -10,7 +10,7 @@ import { hasBackend } from "@/shared/server/backend";
 import { getTopics, soon } from "@/features/questions/server";
 import { Home } from "./Home";
 import { LearningPaths } from "./LearningPaths";
-import { Waiting } from "./Waiting";
+import { Waking } from "./Waking";
 import { rounds } from "./rounds";
 import s from "./landing.module.css";
 
@@ -72,7 +72,7 @@ export default async function Page() {
               <h2>{paths.title}</h2>
               <Link href="/practice">View all practice {arrow}</Link>
             </div>
-            <Suspense fallback={<Waiting what="exercises" shape="cards" />}><LearningPaths items={paths.items} /></Suspense>
+            <Suspense fallback={<Waking what="exercises" shape="cards" />}><LearningPaths items={paths.items} /></Suspense>
           </section>
         </div>
         {challengeOpen && <section className={s.challenge} id="challenge">

@@ -1,5 +1,5 @@
 import { QuestionNotice } from "@/app/QuestionNotice";
-import { Waiting } from "@/app/Waiting";
+import { Waking } from "@/app/Waking";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -28,7 +28,7 @@ export default async function Page({ params }: Props) {
         <h1>{info.name}</h1>
         <p className="muted">{info.about}</p>
       </div>
-      <Suspense fallback={<Waiting what="exercises" />}><Exercises kind={kind} mode={mode as Mode} /></Suspense>
+      <Suspense fallback={<Waking what="exercises" />}><Exercises kind={kind} mode={mode as Mode} /></Suspense>
     </main>
   );
 }

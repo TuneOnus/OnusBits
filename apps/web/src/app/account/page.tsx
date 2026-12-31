@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import { Wake } from "@/app/Waking";
 import { Account } from "@/features/account";
 import { hasBackend } from "@/shared/server/backend";
 
@@ -11,6 +12,7 @@ export default async function Page() {
   return (
     <>
       <Account />
+      <Wake />
     </>
   );
 }

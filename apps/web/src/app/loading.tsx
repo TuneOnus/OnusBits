@@ -1,5 +1,5 @@
-import { Waiting } from "./Waiting";
+import { Waking } from "./Waking";
 
 export default function Loading() {
-  return <main className="page"><Waiting what="this page" /></main>;
+  return <main className="page"><Waking what="this page" /></main>;
 }

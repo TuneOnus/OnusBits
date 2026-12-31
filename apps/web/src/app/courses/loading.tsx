@@ -1,5 +1,5 @@
-import { Waiting } from "@/app/Waiting";
+import { Waking } from "@/app/Waking";
 
 export default function Loading() {
-  return <Waiting what="course" />;
+  return <Waking what="course" />;
 }

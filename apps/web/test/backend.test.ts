@@ -116,7 +116,7 @@ test("while the server starts, one request at a time waits for it, and only a re
       while (open) { await vi.advanceTimersByTimeAsync(1_000); await new Promise((r) => setImmediate(r)); }
       return p;
     };
-    replies["/questions"] = [502, {}];
+    replies["/questions"] = [429, {}]; // a sleeping free server
     const topics = available(getTopics());
     while (asked("/questions") < 3) { await vi.advanceTimersByTimeAsync(1_000); await new Promise((r) => setImmediate(r)); }
     replies["/questions"] = [200, { questions: [] }];

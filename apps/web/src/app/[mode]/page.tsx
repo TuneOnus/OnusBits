@@ -1,5 +1,5 @@
 import { LearningPaths } from "../LearningPaths";
-import { Waiting } from "../Waiting";
+import { Waking } from "../Waking";
 import s from "../landing.module.css";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -53,7 +53,7 @@ export default async function Page({ params }: Props) {
           {!interview && <Suspense><Next /></Suspense>}
           {interview && <div className="continue"><AccessNotice /></div>}
           <h2>{words.heading}</h2>
-          <Suspense fallback={<Waiting what="exercises" shape="cards" />}><LearningPaths mode={mode} /></Suspense>
+          <Suspense fallback={<Waking what="exercises" shape="cards" />}><LearningPaths mode={mode} /></Suspense>
         </section>
       </main>
     </div>
