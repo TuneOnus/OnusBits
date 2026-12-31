@@ -1,15 +1,15 @@
 import type { ComponentProps } from "react";
 import { wakeAddress } from "@/shared/server/wake";
+import { Knock } from "./Knock";
 import { Waiting } from "./Waiting";
 
 /**
- * Lets the visitor's own browser knock on the API's /health once. A sleeping free server on Render turns away the
- * calls of a Cloudflare Worker, which come from shared addresses, and starts for a visitor's. A picture, because a page
- * that is still loading runs no code of its own. It never shows, and nothing is sent with it.
+ * Lets the visitor's own browser knock at the API's /health. A sleeping free server on Render turns away the calls of
+ * a Cloudflare Worker and stays asleep, but starts for a visitor's.
  */
 export function Wake() {
   const at = wakeAddress();
-  return at && <img src={at} alt="" hidden referrerPolicy="no-referrer" />;
+  return at && <Knock at={at} />;
 }
 
 /** Waiting, for what comes from the API. */

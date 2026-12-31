@@ -7,8 +7,8 @@ export class Unavailable extends Error {}
 const PATIENCE = 70_000; // a sleeping free server takes about a minute to wake
 const ATTEMPT = 35_000;
 const PAUSE = 4_000;
-// What the host answers while the server behind it starts. 429 is Render's, to a shared address that would wake a
-// sleeping free server: the API itself sets no limit on what is read here, and app/Waking.tsx wakes it.
+// What the host answers while the server behind it starts. Render gives 502 for a sleeping free server, and others have
+// seen 429; the API itself sets no limit on what is read here. app/Waking.tsx wakes it.
 const starting = new Set([429, 502, 503, 504]);
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));

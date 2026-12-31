@@ -4,7 +4,7 @@ import { wakeAddress } from "./src/shared/server/wake";
 
 const dev = process.env.NODE_ENV !== "production";
 
-// app/Waking.tsx knocks at the sleeping API with a picture.
+// app/Waking.tsx knocks at the sleeping API, by asking for a picture.
 const wake = wakeAddress();
 const pageCsp = [
   "default-src 'self'",
