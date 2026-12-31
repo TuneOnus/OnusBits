@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { inTrack, LessonView, trackOf } from "@/features/course";
 import { getCourse, getPage } from "@/features/course/server";
+import { LoadNotice } from "@/app/QuestionNotice";
 
 type Props = { params: Promise<{ lesson: string }> };
 export const generateMetadata = async ({ params }: Props) => ({ title: (await getPage((await params).lesson))?.title });
@@ -8,6 +9,7 @@ export const generateMetadata = async ({ params }: Props) => ({ title: (await ge
 export default async function Page({ params }: Props) {
   const { lesson } = await params;
   const [course, page] = await Promise.all([getCourse(), getPage(lesson)]);
+  if (course === undefined || page === undefined) return <LoadNotice what="this lesson" />;
   if (!course || !page) notFound();
   // The contents, previous and next stay inside the lesson's own course.
   const track = trackOf(course, lesson);

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cardsOf, CourseHome } from "@/features/course";
 import { getCourse } from "@/features/course/server";
+import { LoadNotice } from "@/app/QuestionNotice";
 
 export const metadata: Metadata = { title: "Courses" };
 
 export default async function Page() {
   const course = await getCourse();
+  if (course === undefined) return <><h1>Courses</h1><LoadNotice what="courses" /></>;
   if (course)
     return (
       <CourseHome

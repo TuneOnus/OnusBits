@@ -1,3 +1,5 @@
+import { Waiting } from "@/shared/Waiting";
+
 export default function Loading() {
-  return <main className="page loading" role="status">Loading…</main>;
+  return <Waiting />;
 }

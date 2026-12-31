@@ -398,6 +398,10 @@ footer { font-size: .9rem; }
 
 /* Only when it takes a moment, so that a quick page does not flash. */
 .loading { color:var(--muted); animation:appear .2s .4s backwards; }
+.skeleton { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; margin-top:16px; }
+.skeleton i { display:block; height:132px; border-radius:16px; background:linear-gradient(100deg, #efe9db 40%, #f7f3e8 50%, #efe9db 60%) 0 0 / 300% 100%; animation:shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position:100% 0; } to { background-position:0 0; } }
+.load-notice { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; }
 @keyframes appear { from { opacity:0; } }
 
 /* Privacy and terms */
@@ -669,3 +673,15 @@ a.next-step:hover { background:#ffe8ad; }
   .module summary .module-n { grid-column:1 / -1; justify-self:start; }
 }
 .course-hero .quiet[aria-pressed="true"] { border-color:#ffad87; background:var(--night-2); font-weight:700; }
+
+/* English or Tamil: one switch with the chosen side filled in. */
+.lang-switch { display:inline-flex; justify-self:start; gap:2px; padding:3px; border:1px solid var(--line); border-radius:999px; background:var(--surface); }
+.lang-switch button { min-height:40px; padding:4px 18px; border:0; border-radius:999px; background:transparent; color:var(--muted); font-weight:700; }
+.lang-switch button[aria-pressed="true"] { background:var(--ink); color:var(--surface); }
+.hero-top { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; width:100%; }
+
+/* The menu on a phone: one row that fills the width, each place a full-height target. */
+@media (max-width:780px) {
+  .masthead nav { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(max-content, 1fr); gap:4px; }
+  .masthead nav a { justify-content:center; min-height:48px; }
+}

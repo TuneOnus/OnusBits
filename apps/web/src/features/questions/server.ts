@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { connection } from "next/server";
-import { backend, hasBackend } from "@/shared/server/backend";
+import { hasBackend, read } from "@/shared/server/backend";
 import type { Question, Topic } from "@/shared/types";
 import { starter } from "./starter";
 
@@ -18,17 +18,10 @@ const card = ({ id, title, about, level, minutes, group }: Topic): Topic => ({ i
 // Answers are kept for a minute, so an edit shows up within that time and a short outage goes unnoticed.
 async function load<T>(path: string): Promise<T | null> {
   await connection(); // read when the page is asked for, never while the app is being built
-  // Only retry read requests. Never expose seed questions hidden by the publisher.
-  for (const timeout of [8000, 16000]) {
-    try {
-      const res = await backend(path, { next: { revalidate: 60 }, signal: AbortSignal.timeout(timeout) });
-      if (res.status === 404) return null;
-      if (res.ok) return await res.json();
-      if (res.status < 500) break;
-    } catch {
-      // A cold service may not answer the first request.
-    }
-  }
+  // Never fall back to the seed questions: the publisher may have hidden some.
+  const res = await read(path);
+  if (res?.status === 404) return null;
+  if (res?.ok) return res.json().catch(() => { throw new QuestionsUnavailable(); });
   throw new QuestionsUnavailable();
 }
 

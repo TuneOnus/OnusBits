@@ -25,13 +25,15 @@ export function Outline({ course }: { course: Course }) {
   return (
     <>
       <div className="course-hero">
-        <Link className="back" href="/courses">← {say.back}</Link>
+        <div className="hero-top">
+          <Link className="back" href="/courses">← {say.back}</Link>
+          {toggle}
+        </div>
         <h1>{course.title}</h1>
         <p>{course.stages.length} {course.stages.length === 1 ? "module" : "modules"} · {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"} · English + தமிழ்</p>
         <Progress done={finished} of={lessons.length} />
         <div className="course-top">
           {next && <Link className="button main" href={`${base}/${next.id}`}>{finished || last === next.id ? say.go : say.start} →</Link>}
-          {toggle}
         </div>
       </div>
       <LessonSearch base={base} lessons={course.stages.flatMap((s) => [...s.lessons, ...s.notes])} label={say.find}>
