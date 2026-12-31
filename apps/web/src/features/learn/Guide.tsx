@@ -11,14 +11,13 @@ export const resultFor = (guide: Learn["guide"], answers: number[]) => {
 };
 
 export function Guide({ guide, names }: { guide: Learn["guide"]; names: Record<string, string> }) {
-  const [lang, toggle] = useLang();
+  const lang = useLang();
   const [answers, setAnswers] = useState<number[]>([]);
   const at = answers.length;
   const q = guide.questions[at];
   const result = q ? null : resultFor(guide, answers);
   return (
     <>
-      {toggle}
       {q ? (
         <section className="card-block" lang={lang}>
           <p className="muted">Question {at + 1} of {guide.questions.length}</p>

@@ -6,6 +6,7 @@ import { brand } from "@/config/brand";
 import { chatSettings } from "@/config/support";
 import { hasBackend } from "@/shared/server/backend";
 import { getCourse } from "@/features/course/server";
+import { soon } from "@/shared/server/patient";
 
 export const metadata: Metadata = { title: "Privacy", description: `What ${brand.name} keeps, where, and what leaves your browser.` };
 
@@ -14,7 +15,7 @@ export default async function Page() {
   await connection();
   const accounts = hasBackend();
   const withAi = ai.key() !== "";
-  const course = await getCourse(); // the tutor is on its lessons
+  const course = await soon(getCourse()); // the tutor is on its lessons
   const chat = accounts && chatSettings() !== null;
   return (
     <main className="page legal">

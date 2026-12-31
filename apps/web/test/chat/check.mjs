@@ -19,9 +19,9 @@ const late = setTimeout(() => { console.error("FAIL: took too long"); process.ex
 const pass = (what) => console.log("PASS", what);
 const SECRET = "synthetic-web-secret";
 const APP = "wa_onusbits_test_app_1";
-const LESSONS = 445;
 
 const text = readFileSync("../../services/api/course/course-tracks.json", "utf8");
+const LESSONS = JSON.parse(text).stages.reduce((n, s) => n + s.lessons.length, 0);
 const file = http.createServer((_q, r) => r.end(text)).listen(0, "127.0.0.1");
 await once(file, "listening");
 const api = fork("src/testing/serve.ts", { cwd: "../../services/api", execArgv: ["--import", "tsx"], detached: true, silent: true, env: { ...process.env, WEB_SECRET: SECRET, COURSE_URL: `http://127.0.0.1:${file.address().port}/course.json` } });
@@ -278,7 +278,7 @@ try {
   await until(async () => !(await launcher(p).count()));
   assert.deepEqual(await stored(p), []);
   await p.getByLabel("Username").fill("chat_tester");
-  await p.getByLabel("Password").fill(password);
+  await p.getByLabel("Password", { exact: true }).fill(password);
   await p.getByRole("button", { name: "Sign in", exact: true }).click();
   await launcher(p).waitFor();
   await start(p);
@@ -313,7 +313,7 @@ try {
   await t.goto(`${on.at}/learn/start`);
   await launcher(t).waitFor();
   assert.equal(await launcher(t).getAttribute("aria-label"), "உதவி அரட்டையைத் திறக்கவும்");
-  await t.locator("main").getByRole("button", { name: "English" }).click();
+  await t.locator(".masthead").getByRole("button", { name: "English" }).click();
   await until(async () => (await launcher(t).getAttribute("aria-label")) === "Open support chat");
   pass("Tamil: notice, AI, refusal, handoff, staff reply and badge; the page's language buttons change the chat");
 

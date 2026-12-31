@@ -13,7 +13,7 @@ const says = {
 
 /** A course's own page: where this reader is, then its modules with a card for each lesson. */
 export function Outline({ course }: { course: Course }) {
-  const [lang, toggle] = useLang();
+  const lang = useLang();
   const { done, last } = useDone();
   const say = says[lang];
   const base = `/courses/${course.id}`;
@@ -31,7 +31,6 @@ export function Outline({ course }: { course: Course }) {
         <Progress done={finished} of={lessons.length} />
         <div className="course-top">
           {next && <Link className="button main" href={`${base}/${next.id}`}>{finished || last === next.id ? say.go : say.start} →</Link>}
-          {toggle}
         </div>
       </div>
       <LessonSearch base={base} lessons={course.stages.flatMap((s) => [...s.lessons, ...s.notes])} label={say.find}>

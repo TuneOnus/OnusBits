@@ -3,7 +3,7 @@ import { OnusSyncProvider, type OnusSyncConfig } from "@onussync/react";
 import { type ComposerProps, DefaultComposer, FloatingChat, type FloatingChatHandle, type FloatingChatProps } from "@onussync/react/ui";
 import { type Ref, useState } from "react";
 import { brand } from "@/config/brand";
-import { useLang } from "@/features/learn";
+import { LangSwitch, useLang } from "@/features/learn";
 import { hasPrivateDetails, notSent, publicChatId } from "./words";
 
 // The colours of globals.css. The SDK sets its styles inline and mixes no CSS variables into them.
@@ -53,7 +53,7 @@ const words = {
 
 /** Keeps contact and payment details out of the chat. The server refuses them too. */
 function Composer(props: ComposerProps) {
-  const [lang] = useLang();
+  const lang = useLang();
   const [refused, setRefused] = useState(false);
   // OnusSync's own placeholder has one language.
   const placeholder = props.isClosed || props.isOffline ? props.placeholder : props.strings.composerPlaceholder;
@@ -71,7 +71,7 @@ function Composer(props: ComposerProps) {
 const components = { Composer };
 
 export function ChatWindow({ chat }: { chat: Ref<FloatingChatHandle> }) {
-  const [lang, toggle] = useLang();
+  const lang = useLang();
   const say = words[lang];
   const [config] = useState<OnusSyncConfig>(() => ({
     // This site's own server checks the account, then passes the call on (server.ts).
@@ -90,7 +90,7 @@ export function ChatWindow({ chat }: { chat: Ref<FloatingChatHandle> }) {
           {...look}
           ref={chat}
           requireStart
-          intro={<div className="chat-intro">{toggle}{say.intro.map((p) => <p key={p}>{p}</p>)}</div>}
+          intro={<div className="chat-intro"><LangSwitch />{say.intro.map((p) => <p key={p}>{p}</p>)}</div>}
           fallback={<><p>{say.failed}</p><a href={`mailto:${brand.email}`}>{brand.email}</a></>}
           title={say.title}
           logo=""

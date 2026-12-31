@@ -285,13 +285,19 @@ footer { font-size: .9rem; }
 .masthead nav a { display:flex; align-items:center; min-height:44px; white-space:nowrap; }
 .masthead nav a:hover,.masthead nav [aria-current] { color:var(--accent); }
 .masthead nav [aria-current] { box-shadow:inset 0 -3px var(--primary); }
+.masthead nav svg { display:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.masthead-end { display:flex; align-items:center; gap:12px; flex:none; }
+/* English or Tamil: the same pill as in the mobile app. */
+.lang-switch { display:inline-flex; flex:none; padding:3px; border:1px solid var(--line); border-radius:28px; background:var(--surface); }
+.lang-switch button { min-width:44px; min-height:36px; padding:0 12px; border:0; border-radius:24px; background:none; color:var(--muted); font-size:13px; font-weight:700; line-height:1.2; }
+.lang-switch button[aria-pressed="true"] { background:var(--ink); color:#fff; }
 .top .leave { display:flex; align-items:center; min-height:44px; font-weight:600; text-decoration:none; }
 .top .leave:hover { text-decoration:underline; }
 .brand { gap:10px; font-size:26px; font-weight:800; letter-spacing:-1.3px; }
 .masthead .brand { margin:0; }
 .brand b { background:#ff6834; font:bold 19px/36px var(--mono); border-radius:10px; width:38px; text-align:center; transform:rotate(-6deg); }
-.masthead .resume-link { background:#22211e; color:white; padding:9px 18px; border-radius:10px; font-size:15px; font-weight:600; gap:14px; }
-.resume-link span { font:22px/1 Arial,sans-serif; }
+.masthead .resume-link { background:#22211e; color:white; padding:9px 18px; border-radius:10px; font-size:15px; font-weight:600; white-space:pre; }
+.resume-link span[aria-hidden] { font:22px/1 Arial,sans-serif; margin-left:10px; }
 .masthead .resume-link:is(:hover,[aria-current]) { background:var(--primary); color:var(--ink); }
 .top .brand { font-size:21px; }
 .top .brand b { width:32px; font-size:16px; line-height:30px; }
@@ -353,14 +359,11 @@ footer { font-size: .9rem; }
 .report .number { font-size:76px; letter-spacing:-5px; color:var(--accent); }
 .report .track { background:#ede9df; height:10px; }
 .report .track span { background:var(--primary); }
-@media(max-width:950px){
+@media(max-width:1180px){
  .masthead nav { gap:15px; }
+ .resume-link .wide { display:none; }
 }
 @media(max-width:780px){
- .masthead > div { flex-wrap:wrap; padding:12px 0 0; row-gap:6px; }
- .masthead nav .home { display:none; }
- .masthead nav { order:3; width:100%; justify-content:space-between; font-size:13.5px; gap:7px; overflow-x:auto; }
- .masthead .resume-link { padding:9px 12px; font-size:13px; gap:6px; }
  .brand { font-size:22px; gap:7px; }
  .banner > div { padding-block:30px; position:relative; }
  .banner svg { position:absolute; right:0; top:12px; width:76px; }
@@ -379,8 +382,6 @@ footer { font-size: .9rem; }
  .catalogue .list a > span { min-width:0; }
 }
 @media(max-width:380px){
- .masthead nav { font-size:12px; }
- .masthead .resume-link { padding:8px; }
  .banner svg { display:none; }
 }
 
@@ -397,7 +398,18 @@ footer { font-size: .9rem; }
 .problem:focus-visible { outline-offset: -3px; }
 
 /* Only when it takes a moment, so that a quick page does not flash. */
-.loading { color:var(--muted); animation:appear .2s .4s backwards; }
+/* While something loads: nothing for a moment, then its rough shape, and after 5 seconds why it takes long. */
+.waiting { display:grid; gap:12px; animation:appear .2s .3s backwards; }
+.waiting p { color:var(--muted); }
+.waiting > .late { visibility:visible; animation:late 1ms 5s backwards !important; }
+@keyframes late { from { visibility:hidden; } to { visibility:visible; } }
+.bones { display:grid; gap:12px; }
+.bones i { height:76px; border-radius:12px; background:linear-gradient(100deg,#ece7da 40%,#f7f3e8 50%,#ece7da 60%) 0 0/300% 100%; animation:shine 1.6s linear infinite; }
+.bones[data-shape="cards"] { grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+.bones[data-shape="cards"] i { height:170px; }
+.bones[data-shape="exercise"] { grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+.bones[data-shape="exercise"] i { height:min(52vh,420px); }
+@keyframes shine { from { background-position:100% 0; } to { background-position:0 0; } }
 @keyframes appear { from { opacity:0; } }
 
 /* Privacy and terms */
@@ -669,3 +681,30 @@ a.next-step:hover { background:#ffe8ad; }
   .module summary .module-n { grid-column:1 / -1; justify-self:start; }
 }
 .course-hero .quiet[aria-pressed="true"] { border-color:#ffad87; background:var(--night-2); font-weight:700; }
+.page .course-hero p, .page .course-hero .progress { color:var(--night-muted); }
+
+/* The menu on a phone or small tablet. Last, so that it wins over the places above. */
+@media(max-width:960px){
+ .masthead > div { min-height:64px; gap:10px; }
+ .masthead nav .home { display:none; }
+ /* The links are tabs at the bottom, where a thumb reaches. --tabs is their height, for what else sits there. */
+ body:has(> .masthead):not(:has(.room)) { --tabs:calc(62px + env(safe-area-inset-bottom)); padding-bottom:var(--tabs); }
+ .masthead nav { position:fixed; inset:auto 0 0; z-index:25; height:var(--tabs,62px); padding:0 4px env(safe-area-inset-bottom); gap:0; background:#fffefa; border-top:1px solid var(--line); font-size:12px; }
+ .masthead nav a { flex:1 1 0; min-width:0; flex-direction:column; justify-content:center; gap:3px; height:100%; }
+ .masthead nav svg { display:block; }
+ .masthead nav [aria-current] { box-shadow:inset 0 3px var(--primary); }
+ .masthead .resume-link { min-height:44px; padding:0 14px; font-size:14px; }
+ .masthead .brand { min-height:44px; }
+ .masthead-end { gap:8px; }
+ .lang-switch { padding:0; }
+ .lang-switch button { min-height:44px; padding:0 9px; }
+ .tutor-open,.tutor { bottom:calc(var(--tabs,0px) + 12px); }
+ .tutor { max-height:min(640px,calc(100dvh - var(--tabs,0px) - 28px)); }
+ [data-onussync-launcher] { margin-bottom:var(--tabs,0px) !important; }
+}
+@media(max-width:380px){
+ .masthead-end { gap:6px; }
+ .masthead .resume-link { padding:0 9px; }
+}
+/* The smallest phones: the mark alone leads home, so that the language and Resume fit beside it. */
+@media(max-width:350px){ .masthead .brand { gap:0; font-size:0; } }

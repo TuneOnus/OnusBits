@@ -1,6 +1,6 @@
 // What pages may use. Server code uses ./server.
 export { Before } from "./Before";
-export { useLang } from "./useLang";
+export { LangSwitch, useLang } from "./useLang";
 export { Guide } from "./Guide";
 export { MindMap } from "./Map";
 export { Paths } from "./Paths";

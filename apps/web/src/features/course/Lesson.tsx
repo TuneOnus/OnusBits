@@ -12,7 +12,7 @@ const says = {
 };
 
 export function Lesson({ page, quiz = false }: { page: CoursePage; quiz?: boolean }) {
-  const [lang, toggle] = useLang();
+  const lang = useLang();
   const words = page[lang];
   const say = says[lang];
   // Code reads the same in every language, so it shows even where the explanation is not written yet.
@@ -20,7 +20,6 @@ export function Lesson({ page, quiz = false }: { page: CoursePage; quiz?: boolea
   const questions = quiz && words?.before ? parseQuiz(words.before) : null;
   return (
     <>
-      {toggle}
       <div className="lesson" lang={lang}>
         {questions ? <Quiz key={lang} questions={questions} ta={lang === "ta"} /> : words?.before ? <Markdown>{words.before}</Markdown> : (!words || words.before === null) && <p className="muted">{say.noExplain}</p>}
         {code.length > 0 && <section><h2>Code</h2><Markdown>{code.join("\n\n")}</Markdown></section>}

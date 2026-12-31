@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { brand } from "@/config/brand";
 import { AccessNotice } from "@/features/access";
 import { Linked } from "@/features/home";
@@ -6,9 +7,10 @@ import { getHome } from "@/features/home/server";
 import { cardsOf, CourseCards } from "@/features/course";
 import { getCourse } from "@/features/course/server";
 import { hasBackend } from "@/shared/server/backend";
-import { available, getTopics } from "@/features/questions/server";
+import { getTopics, soon } from "@/features/questions/server";
 import { Home } from "./Home";
 import { LearningPaths } from "./LearningPaths";
+import { Waiting } from "./Waiting";
 import { rounds } from "./rounds";
 import s from "./landing.module.css";
 
@@ -19,7 +21,7 @@ export async function generateMetadata() {
 const arrow = <span aria-hidden="true">→</span>;
 
 export default async function Page() {
-  const [topics, { hero, paths, challenge, career, faq }, course] = await Promise.all([available(getTopics()), getHome(), getCourse()]);
+  const [topics, { hero, paths, challenge, career, faq }, course] = await Promise.all([soon(getTopics()), getHome(), soon(getCourse())]);
   const courses = course ? cardsOf(course) : [];
   const exercises = Object.values(topics ?? {}).reduce((n, list) => n + list.length, 0);
   const ways = [
@@ -70,7 +72,7 @@ export default async function Page() {
               <h2>{paths.title}</h2>
               <Link href="/practice">View all practice {arrow}</Link>
             </div>
-            <LearningPaths items={paths.items} />
+            <Suspense fallback={<Waiting what="exercises" shape="cards" />}><LearningPaths items={paths.items} /></Suspense>
           </section>
         </div>
         {challengeOpen && <section className={s.challenge} id="challenge">

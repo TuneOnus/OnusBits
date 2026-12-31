@@ -1,6 +1,8 @@
 import { LearningPaths } from "../LearningPaths";
+import { Waiting } from "../Waiting";
 import s from "../landing.module.css";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { isMode } from "@/app/rounds";
 import { ContinueHere } from "@/app/Home";
 import { AccessNotice } from "@/features/access";
@@ -11,12 +13,16 @@ type Props = { params: Promise<{ mode: string }> };
 export const generateStaticParams = () => [{ mode: "interview" }, { mode: "practice" }];
 export const generateMetadata = async ({ params }: Props) => ({ title: (await params).mode === "interview" ? "Interview" : "Practice" });
 
+async function Next() {
+  const topics = await available(getTopics());
+  return topics ? <ContinueHere topics={topics} /> : null;
+}
+
 export default async function Page({ params }: Props) {
   const { mode } = await params;
   if (!isMode(mode)) notFound();
   const interview = mode === "interview";
   const words = (await getSite())[interview ? "interview" : "practice"];
-  const topics = interview ? null : await available(getTopics());
   return (
     <div className={s.site}>
       <main className="directory">
@@ -44,10 +50,10 @@ export default async function Page({ params }: Props) {
           </div>
         </div>
         <section className={s.wrap}>
-          {topics && <ContinueHere topics={topics} />}
+          {!interview && <Suspense><Next /></Suspense>}
           {interview && <div className="continue"><AccessNotice /></div>}
           <h2>{words.heading}</h2>
-          <LearningPaths mode={mode} />
+          <Suspense fallback={<Waiting what="exercises" shape="cards" />}><LearningPaths mode={mode} /></Suspense>
         </section>
       </main>
     </div>

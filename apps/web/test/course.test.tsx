@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { LangSwitch } from "@/features/learn";
 import { inTrack, Lesson, trackOf, tracksOf } from "@/features/course";
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
@@ -12,7 +13,7 @@ const page = {
 };
 
 test("a lesson shows one language at a time, with tables and code to copy", () => {
-  render(<Lesson page={page} />);
+  render(<><LangSwitch /><Lesson page={page} /></>);
   expect(screen.getByText("Many items in order.")).toBeTruthy();
   expect(screen.getByRole("cell", { name: "many items" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
@@ -82,7 +83,7 @@ test("the test button says whether the key works, and gives Google's reason with
 
 test("a lesson's lab code says whether it was run, and code that wasn't is marked", () => {
   const lab = { status: "not-run" as const, reason: "package 'x' not installed", run: "python a.py", key: true, what: { en: "Prints a list.", ta: "List-ஐ print பண்ணும்." }, files: [{ name: "a.py", text: "print([1])" }], others: ["a.pdf"], output: "" };
-  render(<Lesson page={{ ...page, lab }} />);
+  render(<><LangSwitch /><Lesson page={{ ...page, lab }} /></>);
   expect(screen.getByText("Not run yet")).toBeTruthy();
   expect(screen.queryByText("Run, with its output recorded")).toBeNull();
   expect(screen.getByText("print([1])")).toBeTruthy();

@@ -6,7 +6,7 @@ import { GET, POST } from "@/app/api/account/[action]/route";
 import { GET as list, POST as save } from "@/app/api/account/rounds/route";
 import { GET as one } from "@/app/api/account/rounds/[id]/route";
 import { POST as interviewer } from "@/app/api/interviewer/route";
-import { getQuestion, getTopics } from "@/features/questions/server";
+import { available, getQuestion, getTopics } from "@/features/questions/server";
 import { starter } from "@/features/questions/starter";
 
 vi.mock("next/server", async (real) => ({ ...(await real<object>()), connection: async () => {} }));
@@ -105,17 +105,36 @@ test("refusals are passed on; other sites, unknown steps and an outage are refus
   expect((await POST(request({ body: {} }), at("login"))).status).toBe(503);
 });
 
-test("question outages are recoverable and do not expose unpublished starter content", async () => {
-  const { available } = await import("@/features/questions/server");
-  replies["/questions"] = [503, { error: "unavailable" }];
-  expect(await available(getTopics())).toBeUndefined();
-  expect(seen.filter((r) => r.url?.endsWith("/questions"))).toHaveLength(2);
-  replies["/questions/coding/context-window"] = [502, {}];
-  expect(await available(getQuestion("coding", "context-window"))).toBeUndefined();
-  delete replies["/questions/coding/context-window"];
-  expect(await available(getQuestion("coding", "context-window"))).toBeNull();
-  replies["/questions"] = [200, { questions: [] }];
-  expect(await available(getTopics())).toEqual({});
+test("while the server starts, one request at a time waits for it, and only a real outage is told", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  try {
+    const asked = (path: string) => seen.filter((r) => r.url?.endsWith(path)).length;
+    // Pauses go by at once; the replies themselves are real.
+    const settle = async <T>(p: Promise<T>) => {
+      let open = true;
+      void p.finally(() => (open = false));
+      while (open) { await vi.advanceTimersByTimeAsync(1_000); await new Promise((r) => setImmediate(r)); }
+      return p;
+    };
+    replies["/questions"] = [502, {}];
+    const topics = available(getTopics());
+    while (asked("/questions") < 3) { await vi.advanceTimersByTimeAsync(1_000); await new Promise((r) => setImmediate(r)); }
+    replies["/questions"] = [200, { questions: [] }];
+    expect(await settle(topics)).toEqual({});
+
+    replies["/questions/coding/context-window"] = [503, {}]; // never comes back, and the starter question is not shown instead
+    expect(await settle(available(getQuestion("coding", "context-window")))).toBeUndefined();
+    expect(asked("/questions/coding/context-window")).toBeLessThanOrEqual(18);
+
+    replies["/questions/coding/refund-pair"] = [500, {}]; // an error of the API itself: one more try
+    expect(await settle(available(getQuestion("coding", "refund-pair")))).toBeUndefined();
+    expect(asked("/questions/coding/refund-pair")).toBe(2);
+
+    delete replies["/questions/coding/context-window"];
+    expect(await settle(available(getQuestion("coding", "context-window")))).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("rounds are read and saved for the signed-in person only", async () => {

@@ -32,3 +32,8 @@ test("without a course there is a 404, and the study guide still has its first w
   expect((await courses()).status).toBe(404);
   expect((await (await learn()).json()).patterns.length).toBeGreaterThan(10);
 });
+test("an API that fails is not the same as no course", async () => {
+  vi.stubGlobal("fetch", async () => new Response("{}", { status: 403 }));
+  expect((await courses()).status).toBe(503);
+  expect((await open("1-1")).status).toBe(503);
+});

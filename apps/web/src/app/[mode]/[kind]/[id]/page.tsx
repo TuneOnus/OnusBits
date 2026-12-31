@@ -15,7 +15,7 @@ export const generateMetadata = async ({ params }: Props) => {
 export default async function Page({ params }: Props) {
   const { mode, kind, id } = await params;
   const question = isMode(mode) ? await find(kind, id) : null;
-  if (question === undefined) return <main className="page"><QuestionNotice /></main>;
+  if (question === undefined) return <main className="page"><QuestionNotice what="This exercise" /></main>;
   if (!question) notFound();
   return <Room mode={mode as Mode} kind={kind} question={question} />;
 }

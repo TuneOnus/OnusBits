@@ -8,11 +8,10 @@ import { useLang } from "./useLang";
 const parts = [["spot", "How to recognise it"], ["move", "The key move"], ["stop", "When to stop"], ["mistakes", "Common mistakes"]] as const;
 
 export function Sheet({ pattern, questions }: { pattern: Pattern; questions: Topic[] }) {
-  const [lang, toggle] = useLang();
+  const lang = useLang();
   const solved = useSolved();
   return (
     <>
-      {toggle}
       <dl className="sheet" lang={lang}>
         {parts.map(([key, title]) => (
           <div key={key}>
