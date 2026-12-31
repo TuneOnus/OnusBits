@@ -5,7 +5,7 @@ import type { Learn } from "./types";
 import { useLang } from "./useLang";
 
 export function Before({ items }: { items: Learn["before"] }) {
-  const [lang, toggle] = useLang();
+  const lang = useLang();
   const [done, setDone] = useState<string[]>([]);
   useEffect(() => setDone(read<string[]>("before", [])), []);
   const mark = (title: string, on: boolean) => {
@@ -15,7 +15,6 @@ export function Before({ items }: { items: Learn["before"] }) {
   };
   return (
     <>
-      {toggle}
       <ul className="list before">
         {items.map((x) => (
           <li key={x.title}>

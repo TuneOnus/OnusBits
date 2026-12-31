@@ -1,5 +1,10 @@
 // What pages may use. Server code uses ./server.
+export { cardsOf } from "./cards";
+export { CourseCards } from "./CourseCards";
+export { CourseHome } from "./CourseHome";
+export { dropDone, moveDone } from "./useDone";
 export { Lesson } from "./Lesson";
+export { LessonView } from "./LessonView";
 export { Outline } from "./Outline";
 export { inTrack, trackOf, tracksOf } from "./tracks";
 export type { Course, CoursePage, Lab } from "./types";

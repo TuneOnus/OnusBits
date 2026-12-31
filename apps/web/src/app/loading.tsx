@@ -1,5 +1,5 @@
-import { Header } from "@/shared/Header";
+import { Waking } from "./Waking";
 
 export default function Loading() {
-  return <><Header /><main className="page" role="status">Loading OnusBits…</main></>;
+  return <main className="page"><Waking what="this page" /></main>;
 }

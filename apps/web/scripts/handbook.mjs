@@ -21,12 +21,8 @@ text = text
   .replace(/https:\/\/claude\.ai\/\S+/g, "(private doc)")
   .replace(/\/(media|home\/(?!ravi)|Users)\/[^\s)]+/g, "<project folder>");
 
-// A prompt pasted by mistake into the middle of a lesson's first heading gets a page of its own.
-let pasted = "";
-text = text.replace(/\*\*1\. Enna, edhuk\*\*(Project folder:[\s\S]*?)\*\*ku\?\*\*/, (_, prompt) => {
-  pasted = prompt.trim();
-  return "**1. Enna, edhukku?**";
-});
+// A prompt pasted by mistake into the middle of a lesson's first heading is taken out.
+text = text.replace(/\*\*1\. Enna, edhuk\*\*Project folder:[\s\S]*?\*\*ku\?\*\*/, "**1. Enna, edhukku?**");
 
 const unescape = (s) => s.replace(/\\([_*[\]|.+#!()>~`-])/g, "$1");
 const plain = (s) => unescape(s).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*|`/g, "").trim();
@@ -85,7 +81,7 @@ function other(num, original) {
 
 const questions = read("questions.ta.txt").split("\n").filter(Boolean);
 let asked = 0;
-const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security", 11: "GenAI Ops", 12: "Cloud", 13: "AI System Design" };
+const stageNames = { 1: "Programming", 2: "AI/ML foundation", 3: "Generative AI", 4: "LLM application engineering", 5: "RAG", 6: "AI agents", 7: "Agent orchestration", 8: "Evaluation", 9: "Observability", 10: "Security", 11: "GenAI Ops", 12: "Cloud", 13: "AI System Design", 14: "MLOps", 15: "Git & GitHub", 16: "Prime numbers", 17: "GCD & LCM", 18: "Euler's totient function", 19: "Binary exponentiation", 20: "Combinatorics", 21: "Arrays", 22: "Strings", 23: "String hashing", 24: "Pattern searching", 25: "Linked lists", 26: "Binary & ternary search", 27: "Greedy algorithms", 28: "Stacks", 29: "Queues", 30: "Priority queue & heaps", 31: "Trees & binary search trees", 32: "Graphs" };
 const stages = Object.entries(stageNames).map(([n, name]) => ({ n: Number(n), name, hold: false, lessons: [], notes: [] }));
 const general = [], pages = {};
 let stage = 0;
@@ -108,7 +104,9 @@ for (const block of blocks) {
     : (own ? `s${own}-` : "") + block.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
   if (!body) continue;
   if (!real) {
-    add(own ? stages[own - 1].notes : general, id, { title: block.title, stage: own, ta: { before: body, qa: [], after: "" }, en: null });
+    // A note page's English is `notes/<id>.md` in the words folder, and `notes/<id>.ta.md` rewrites its Tamil.
+    const english = read(`notes/${id}.md`).trim();
+    add(own ? stages[own - 1].notes : general, id, { title: block.title, stage: own, ta: { before: read(`notes/${id}.ta.md`).trim() || body, qa: [], after: "" }, en: english ? { before: english, qa: [], after: null } : null });
     continue;
   }
   const num = lesson.slice(1, 4).join(".");
@@ -137,18 +135,22 @@ if (labs) addLabs(labs);
 if (added && existsSync(path.join(added, "manifest.json"))) addLabs(added);
 if (added && existsSync(path.join(added, "format"))) addFormat(path.join(added, "format"));
 fixPaths();
+// The author's own notes about where a lesson came from are not for the reader.
+for (const page of Object.values(pages)) for (const side of [page.en, page.ta]) if (side?.before) side.before = side.before.replace(/^_[^\n]*handbook[^\n]*_\n+/i, "");
 // Added lessons go where their number says, not after the handbook's last one.
 for (const stage of stages) stage.lessons.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
-if (pasted) add(stages[4].notes, "s5-run-and-verify-prompt", { title: "Stage 05: run and verify prompt", stage: 5, en: null, ta: { before: "```text\n" + pasted.replace(/\\([_.[\]])/g, "$1") + "\n```", qa: [], after: "" } });
 if (questions.length && asked !== questions.length) throw new Error(`${questions.length} Tamil questions, ${asked} English ones`);
 
 // The courses people choose from on the website, each one some of the stages. The stages and lesson addresses
 // stay as they are, so a course file without `tracks` is the same thing as one course.
 const tracks = [
   { id: "python-programming", title: "Python & Programming", stages: [1] },
+  { id: "dsa", title: "Data Structures & Algorithms", stages: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] },
+  { id: "git-github", title: "Git & GitHub", stages: [15] },
   { id: "machine-learning", title: "Machine Learning & Deep Learning", stages: [2] },
   { id: "genai-agentic", title: "Generative AI & Agentic AI", stages: [3, 4, 5, 6, 7] },
   { id: "llmops", title: "LLMOps", stages: [8, 9, 11, 12] },
+  { id: "mlops", title: "MLOps", stages: [14] },
   { id: "ai-security", title: "AI Security", stages: [10] },
   { id: "ai-system-design", title: "AI System Design", stages: [13] },
 ];
@@ -229,6 +231,8 @@ function addFormat(folder) {
 function fixPaths() {
   const sides = () => Object.entries(pages).flatMap(([id, page]) => ["en", "ta"].filter((l) => page[l]?.before).map((l) => ({ id, page, side: page[l] })));
   const moved = new Map(); // old folder -> real folder
+  // Some of the handbook's paths carry Markdown escapes (`stage03\_generative\_ai`).
+  for (const { side } of sides()) side.before = side.before.replace(/\bstage\d\d\\_[\w\\./]*/g, (m) => m.replaceAll("\\_", "_"));
   for (const { id, side } of sides()) {
     const folder = labFolders.get(id);
     if (!folder) continue;
@@ -267,7 +271,7 @@ function addLabs(folder) {
     if (found) throw new Error(`${name} holds "${found[0]}"`);
     return body.replace(/\n+$/, "");
   };
-  const readable = (name) => /(\.(py|sh|yml|yaml|toml|jsonl|json|md|txt|co)|Dockerfile|\.dockerignore)$/.test(name) && statSync(inside(name)).size <= 30_000;
+  const readable = (name) => /(\.(py|sh|yml|yaml|toml|jsonl|json|md|txt|co|ini)|Dockerfile|\.dockerignore)$/.test(name) && statSync(inside(name)).size <= 30_000;
   const manifest = JSON.parse(text("manifest.json"));
   for (const lab of manifest.lessons) {
     const page = pages[lab.id.replaceAll(".", "-")];
@@ -293,15 +297,15 @@ function addLabs(folder) {
     .flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.isFile() ? [`${dir}/${e.name}`] : []));
   const optional = (name, fallback) => (existsSync(inside(name)) ? text(name) : fallback);
   for (const [folder, project] of Object.entries(manifest.projects ?? {})) {
-    const n = Number(folder.match(/stage-0?(\d)/)?.[1]);
+    const n = Number(folder.match(/stage-0?(\d+)/)?.[1]);
     const name = folder.split("/").pop().replace(/^stage-\d+-/, "").replaceAll("-", " ");
     const ran = project.status === "run";
     const skip = ran ? /(README(\.ta)?\.md|README\.txt|output\.txt|\.gitignore|\.python-version|__init__\.py)$/ : /(README(\.ta)?\.md|README\.txt|\.gitignore|\.python-version|__init__\.py)$/;
     add(stages[n - 1].notes, project.id ?? `s${n}-project-code`, {
-      title: project.title ?? `Stage 0${n} project code: ${name}`,
+      title: project.title ?? `Stage ${String(n).padStart(2, "0")} project code: ${name}`,
       stage: n,
       en: { before: optional(`${folder}/README.md`, project.description), qa: [], after: null },
-      ta: { before: optional(`${folder}/README.ta.md`, `Stage 0${n} lab project-ஓட code. கீழே ஒவ்வொரு file-ஐயும் திறந்து copy பண்ணலாம்.`), qa: [], after: "" },
+      ta: { before: optional(`${folder}/README.ta.md`, `Stage ${String(n).padStart(2, "0")} lab project-ஓட code. கீழே ஒவ்வொரு file-ஐயும் திறந்து copy பண்ணலாம்.`), qa: [], after: "" },
       lab: {
         status: ran ? "run" : "unknown", reason: "", run: project.run ?? "", key: project.needs_api_key ?? true, what: { en: "", ta: "" },
         files: walk(folder).filter((f) => !skip.test(f) && readable(f)).sort().map((f) => ({ name: f.replace(`${folder}/`, ""), text: text(f) })),

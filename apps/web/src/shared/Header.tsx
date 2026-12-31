@@ -1,30 +1,49 @@
+"use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { brand } from "@/config/brand";
 import { AccountLink } from "./AccountLink";
-import type { Mode } from "./types";
+import { TabIcon } from "./TabIcon";
 
-type Props = { children?: React.ReactNode; current?: Mode | "home" | "resume" | "learn" | "courses" };
+const Logo = () => <Link className="brand" href="/"><b aria-hidden="true">&lt;/&gt;</b>{brand.name}</Link>;
 
-export function Header({ children, current }: Props) {
-  const logo = <Link className="brand" href="/"><b aria-hidden="true">&lt;/&gt;</b>{brand.name}</Link>;
-  if (children) return <header className="top">{logo}{children}</header>;
+const pages = [
+  ["/practice", "Practice", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],
+  ["/interview", "Interviews", "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"],
+  ["/learn", "Study guide", "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"],
+  ["/courses", "Courses", "M12 7Q8 4 2 5v14q6-1 10 2 4-3 10-2V5q-6-1-10 2v14"],
+];
+
+/**
+ * The menu. Only the root layout shows it, so that it stays in place while the page below it changes.
+ * A room hides it (globals.css) and shows its own RoomHeader.
+ * On a phone the links are a bar of tabs at the bottom, as in the mobile app.
+ */
+export function SiteHeader({ accounts, language }: { accounts: boolean; language?: React.ReactNode }) {
+  const path = usePathname();
+  const here = (href: string) => (path === href || (href !== "/" && path.startsWith(`${href}/`)) ? "page" : undefined);
+  // Only where there are words to read in either language. The other pages are in English.
+  const bilingual = pages.some(([href]) => here(href));
+  // Loaded ahead in full: the default stops at the loading screen for a page that the server makes.
   return (
     <header className="masthead" id="top">
       <div>
-        {logo}
+        <Logo />
         <nav aria-label="Main">
-          <Link href="/" aria-current={current === "home" ? "page" : undefined}>Home</Link>
-          <Link href="/#paths">Learning paths</Link>
-          <Link href="/courses" aria-current={current === "courses" ? "page" : undefined}>Courses</Link>
-          <Link href="/learn" aria-current={current === "learn" ? "page" : undefined}>Study guide</Link>
-          <Link href="/practice" aria-current={current === "practice" ? "page" : undefined}>Practice</Link>
-          <Link href="/interview" aria-current={current === "interview" ? "page" : undefined}>Interviews</Link>
-          <AccountLink />
+          {/* Hidden on a phone, where the logo leads home. */}
+          <Link className="home" href="/" prefetch aria-current={here("/")}>Home</Link>
+          {pages.map(([href, name, icon]) => <Link key={href} href={href} prefetch aria-current={here(href)}><TabIcon d={icon} />{name}</Link>)}
+          <AccountLink expected={accounts} here={here("/account")} />
         </nav>
-        <Link className="resume-link" href="/resume" aria-current={current === "resume" ? "page" : undefined}>
-          Resume builder <span aria-hidden="true">→</span>
-        </Link>
+        <div className="masthead-end">
+          {bilingual && language}
+          <Link className="resume-link" href="/resume" prefetch aria-current={here("/resume")} aria-label="Resume builder">
+            Resume<span className="wide"> builder </span><span className="wide" aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
     </header>
   );
 }
+
+export const RoomHeader = ({ children }: { children: React.ReactNode }) => <header className="top"><Logo />{children}</header>;

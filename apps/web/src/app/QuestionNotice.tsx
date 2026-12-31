@@ -1,10 +1,13 @@
 "use client";
+import { useState } from "react";
 
-export function QuestionNotice() {
+/** Shown only after the server really didn't answer: while it starts, the page waits and Waiting shows. */
+export function QuestionNotice({ what = "The exercises" }: { what?: string }) {
+  const [again, setAgain] = useState(false);
   return (
-    <div className="notice" role="status">
-      <p>Exercises are temporarily unavailable. The server may take a minute to start.</p>
-      <button className="quiet" onClick={() => window.location.reload()}>Retry loading exercises</button>
+    <div className="notice" role="alert">
+      <p>{what} couldn&apos;t be loaded. The server didn&apos;t answer. Your saved work is not affected.</p>
+      <button className="quiet" disabled={again} onClick={() => { setAgain(true); window.location.reload(); }}>{again ? "Trying again…" : "Try again"}</button>
     </div>
   );
 }

@@ -37,9 +37,18 @@ export function useInterview<Stage extends string, W>(o: Options<W>) {
     const began = Date.now();
     const t = setInterval(() => setSeconds(Math.round((Date.now() - began) / 1000)), 1000);
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    // A link inside the app, like the logo, leaves without a beforeunload.
+    const guardLink = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element && e.target.closest("a[href]");
+      if (!link || link.getAttribute("target") === "_blank") return;
+      if (!confirm("Leave this round? What you did so far won't be saved.")) e.preventDefault();
+    };
+    document.addEventListener("click", guardLink, true);
     window.addEventListener("beforeunload", warn);
     return () => {
       clearInterval(t);
+      document.removeEventListener("click", guardLink, true);
       window.removeEventListener("beforeunload", warn);
     };
   }, [live]);

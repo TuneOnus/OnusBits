@@ -3,7 +3,7 @@ import { type Request, type RequestHandler, type Response, Router } from 'expres
 import { z } from 'zod';
 import { sql } from '../db';
 import { jsonText } from '../json';
-import { checkLesson, inOrder, type Outline } from '../pages/course';
+import { checkLayout, checkLesson, inOrder, type Layout, type Outline, withLayout } from '../pages/course';
 import { staffOf } from './staff';
 
 export const course = Router();
@@ -16,7 +16,13 @@ const step = (run: (req: Request, res: Response) => Promise<unknown>): RequestHa
 const seen = z.object({ version: z.number().int().min(0) });
 const idOf = (req: Request) => String(req.params.id);
 
-const outline = async () => (await sql`SELECT body FROM pages WHERE name = 'course'`)[0]?.body as Outline | undefined;
+const courseFile = async () => (await sql`SELECT body FROM pages WHERE name = 'course'`)[0]?.body as Outline | undefined;
+const chosen = async () => (await sql`SELECT body, version FROM pages WHERE name = 'course_layout'`)[0] as { body: Layout; version: number } | undefined;
+/** The course as staff see it: the file's list with their courses and stages. */
+const outline = async () => {
+  const [file, layout] = await Promise.all([courseFile(), chosen()]);
+  return file && withLayout(file, layout?.body);
+};
 const change = async (id: string) => (await sql`SELECT stage, added, draft, live, hidden, version FROM course_edits WHERE id = ${id}`)[0];
 /** The stage of a page of the course file, 0 for the general ones, or undefined when the file has no such page. */
 const stageIn = (file: Outline, id: string) =>
@@ -30,8 +36,9 @@ async function find(id: string) {
 }
 
 course.get('/', step(async (_req, res) => {
-  const file = await outline();
-  if (!file) return refuse(res, 404, NO_COURSE);
+  const [given, layout] = await Promise.all([courseFile(), chosen()]);
+  if (!given) return refuse(res, 404, NO_COURSE);
+  const file = withLayout(given, layout?.body);
   const changes = await sql`SELECT id, stage, added, draft->>'title' AS "draftTitle", live->>'title' AS "liveTitle", hidden, position, version FROM course_edits ORDER BY id`;
   const by = new Map(changes.map((c) => [c.id as string, c]));
   const item = (l: { id: string; title?: string }) => {
@@ -44,8 +51,10 @@ course.get('/', step(async (_req, res) => {
   return res.json({
     title: file.title,
     general: file.general.map(item),
+    layoutVersion: layout?.version ?? 0,
+    courses: (file.tracks ?? []).map((t) => ({ id: t.id, title: t.title, stages: t.stages, hidden: Boolean(t.hidden), added: !given.tracks?.some((g) => g.id === t.id) })),
     stages: file.stages.map((s) => ({
-      n: s.n, name: s.name, hold: s.hold,
+      n: s.n, name: s.name, hold: s.hold, added: !given.stages.some((g) => g.n === s.n),
       lessons: inOrder([...s.lessons, ...changes.filter((c) => c.added && c.stage === s.n).map((c) => ({ id: c.id as string }))], (id) => by.get(id)?.position as number | null | undefined).map(item),
       notes: s.notes.map(item),
     })),
@@ -158,6 +167,39 @@ course.put('/pages/:id/hidden', step(async (req, res) => {
         log AS (INSERT INTO admin_log (staff_id, staff, action, kind, target) SELECT ${staff.id}, ${staff.name}, ${action}, 'course', id FROM done)
         SELECT version FROM done`;
   return row ? res.json(row) : refuse(res, 409, CHANGED);
+}));
+
+// The courses and stages: their names, which stages each course has, and new ones. Live at once: an empty one is not shown.
+course.put('/layout', step(async (req, res) => {
+  const input = seen.safeParse(req.body);
+  if (!input.success) return refuse(res, 400, 'Send { version, layout }.');
+  const { layout, problems } = checkLayout(req.body.layout);
+  const no = (list: string[]) => refuse(res, 400, 'Not saved. Correct these first.', { problems: list });
+  if (!layout) return no(problems);
+  const file = await courseFile();
+  if (!file) return refuse(res, 404, NO_COURSE);
+  const stages = new Set([...file.stages, ...layout.stages].map((s) => s.n));
+  const used = await sql`SELECT DISTINCT stage FROM course_edits WHERE added`;
+  const wrong = [
+    ...(new Set(layout.courses.map((c) => c.id)).size === layout.courses.length ? [] : ['courses: Two courses have the same id']),
+    ...(new Set(layout.stages.map((s) => s.n)).size === layout.stages.length ? [] : ['stages: Two stages have the same number']),
+    ...layout.courses.filter((c) => new Set(c.stages).size !== c.stages.length || !c.stages.every((n) => stages.has(n))).map((c) => `${c.title}: It has a stage that is not there, or one twice`),
+    ...used.filter((u) => !stages.has(u.stage as number)).map((u) => `stages: Stage ${u.stage} has lessons, so it can't be removed`),
+  ];
+  if (wrong.length) return no(wrong);
+  // Only the names that differ from the file are kept, so that a later file can still rename the others.
+  const kept = { ...layout, stages: layout.stages.filter((s) => file.stages.find((f) => f.n === s.n)?.name !== s.name) };
+  const { version } = input.data;
+  const body = jsonText(kept);
+  const staff = staffOf(res);
+  const [row] = version === 0
+    ? await sql`WITH done AS (INSERT INTO pages (name, body) VALUES ('course_layout', ${body}::jsonb) ON CONFLICT (name) DO NOTHING RETURNING name, version),
+        log AS (INSERT INTO admin_log (staff_id, staff, action, kind, target) SELECT ${staff.id}, ${staff.name}, 'edit', 'course', 'courses and stages' FROM done)
+        SELECT version FROM done`
+    : await sql`WITH done AS (UPDATE pages SET body = ${body}::jsonb, version = version + 1, updated_at = now() WHERE name = 'course_layout' AND version = ${version} RETURNING name, version),
+        log AS (INSERT INTO admin_log (staff_id, staff, action, kind, target) SELECT ${staff.id}, ${staff.name}, 'edit', 'course', 'courses and stages' FROM done)
+        SELECT version FROM done`;
+  return row ? res.json(row) : refuse(res, 409, 'Someone else changed the courses. Open the page again, then make your change.');
 }));
 
 // The order of one stage's lessons: every one of them, each once. It does not touch anybody's draft.

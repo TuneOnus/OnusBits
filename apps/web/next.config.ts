@@ -1,13 +1,16 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { wakeAddress } from "./src/shared/server/wake";
 
 const dev = process.env.NODE_ENV !== "production";
 
+// app/Waking.tsx knocks at the sleeping API, by asking for a picture.
+const wake = wakeAddress();
 const pageCsp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  `img-src 'self' data:${wake ? ` ${wake}` : ""}`,
   // The lesson tutor calls Google straight from the browser, with the learner's own key.
   "connect-src 'self' https://generativelanguage.googleapis.com",
   "font-src 'self' data:",

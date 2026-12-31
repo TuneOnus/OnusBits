@@ -1,19 +1,26 @@
 "use client";
-import { Fragment, useState } from "react";
+import { createContext, Fragment, useContext, useState } from "react";
+import type { Program } from "@/features/runner";
+
+/** Set where the page can run code. A Python block marked `run` then gets its button. */
+export const TryCode = createContext<((program: Program) => void) | null>(null);
 
 // The part of Markdown that the handbook uses: paragraphs, lists, tables, code blocks, bold, italics, code and links.
-function inline(text: string): React.ReactNode[] {
-  return text.split(/(````.+?````|`[^`]+`|\*\*(?:`[^`]*`|[\s\S])+?\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\)|(?<![\w\\*])\*(?!\s)[^*\n]+?(?<!\s)\*(?!\w))/).map((part, i) => {
+export function inline(text: string): React.ReactNode[] {
+  return text.split(/(````.+?````|`[^`]+`|\*\*(?:`[^`]*`|[\s\S])+?\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\)|(?<![\w\\*])\*(?!\s)[^*\n]+?(?<!\s)\*(?!\w)|^_(?!_)[^\n]+(?<!_)_$)/).map((part, i) => {
     if (i % 2 === 0) return part.replace(/\\([\\_*[\]|.+#!()<>~`{}-])/g, "$1");
     if (part.startsWith("`")) return <code key={i}>{part.replace(/^`+|`+$/g, "")}</code>;
     if (part.startsWith("**")) return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
-    if (part.startsWith("*")) return <em key={i}>{inline(part.slice(1, -1))}</em>;
+    if (part.startsWith("*") || part.startsWith("_")) return <em key={i}>{inline(part.slice(1, -1))}</em>;
     const [, words, href] = part.match(/^\[([^\]]+)\]\((.+)\)$/)!;
     return <a key={i} href={href} rel="noreferrer">{words}</a>;
   });
 }
 
-export function Code({ code }: { code: string }) {
+const languages: Record<string, string> = { python: "Python", bash: "Terminal", sql: "SQL", yaml: "YAML", json: "JSON", dockerfile: "Dockerfile" };
+
+export function Code({ code, lang = "", run = false }: { code: string; lang?: string; run?: boolean }) {
+  const tryIt = useContext(TryCode);
   const [copied, setCopied] = useState(false);
   const copy = () => navigator.clipboard.writeText(code).then(() => {
     setCopied(true);
@@ -21,8 +28,12 @@ export function Code({ code }: { code: string }) {
   }, () => {});
   return (
     <div className="code-block">
-      <button type="button" className="quiet" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+      <div className="code-head">
+        <span>{languages[lang] ?? ""}</span>
+        <button type="button" className="link" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+      </div>
       <pre><code>{code}</code></pre>
+      {run && tryIt && <div className="code-try"><button type="button" className="main" onClick={() => tryIt({ title: "main.py", code })}>▶ Try it yourself</button></div>}
     </div>
   );
 }
@@ -61,8 +72,9 @@ export function Markdown({ children }: { children: string }) {
     const line = lines[i]!;
     if (!line.trim()) i++;
     else if (line.startsWith("```")) {
+      const [lang = "", flag] = line.slice(3).trim().split(/\s+/);
       i++;
-      out.push(<Code key={out.length} code={take((l) => !l.startsWith("```")).join("\n")} />);
+      out.push(<Code key={out.length} lang={lang} run={lang === "python" && flag === "run"} code={take((l) => !l.startsWith("```")).join("\n")} />);
       i++;
     } else if (line.startsWith("|")) {
       const [head, ...rows] = take((l) => l.startsWith("|")).filter((l) => !/^\|[\s:|-]+\|$/.test(l)).map(cells);
@@ -80,7 +92,10 @@ export function Markdown({ children }: { children: string }) {
       i++;
     } else {
       const text = take((l) => Boolean(l.trim()) && !/^(```|\||#{1,6} )/.test(l) && !item.test(l));
-      out.push(<p key={out.length}>{text.flatMap((l, n) => (n ? [<br key={`br${n}`} />, <Fragment key={n}>{inline(l)}</Fragment>] : [<Fragment key={n}>{inline(l)}</Fragment>]))}</p>);
+      // A line that is only "**3. Words**" is the lesson's own section heading.
+      const step = text.length === 1 && text[0]!.trim().match(/^\*\*(\d+)\. (.+?)\*\*$/);
+      if (step) out.push(<h2 key={out.length} className="step"><span>{step[1]}</span> {inline(step[2]!)}</h2>);
+      else out.push(<p key={out.length}>{text.flatMap((l, n) => (n ? [<br key={`br${n}`} />, <Fragment key={n}>{inline(l)}</Fragment>] : [<Fragment key={n}>{inline(l)}</Fragment>]))}</p>);
     }
   }
   return <div className="markdown">{out}</div>;

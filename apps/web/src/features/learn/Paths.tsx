@@ -7,7 +7,7 @@ import type { StudyPath } from "./types";
 import { useLang } from "./useLang";
 
 export function Paths({ paths, questions }: { paths: StudyPath[]; questions: Topic[] }) {
-  const [lang, toggle] = useLang();
+  const lang = useLang();
   const solved = useSolved();
   const [on, setOn] = useState(paths[0]?.id);
   useEffect(() => {
@@ -25,7 +25,6 @@ export function Paths({ paths, questions }: { paths: StudyPath[]; questions: Top
         {paths.map((p) => (
           <button key={p.id} className="quiet" aria-pressed={p.id === path.id} onClick={() => { setOn(p.id); write("path", p.id); }}>{p.name}</button>
         ))}
-        {toggle}
       </div>
       <p lang={lang}>{path.about[lang]}</p>
       <p>

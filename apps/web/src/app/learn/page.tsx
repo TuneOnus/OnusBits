@@ -22,7 +22,7 @@ export default async function Page() {
         <h1>Study guide</h1>
         <p>Learn the pattern first, then practise it.</p>
       </div>
-      <ul className="list">
+      <ul className="list choices">
         {cards.map(([href, title, about]) => (
           <li key={href}>
             <Link href={href}><span><strong>{title}</strong><br /><span className="muted">{about}</span></span></Link>

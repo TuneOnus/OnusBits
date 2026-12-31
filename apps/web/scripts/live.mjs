@@ -6,8 +6,9 @@ import { readdirSync } from "node:fs";
 const what = process.argv[2];
 if (!["build", "deploy"].includes(what)) throw new Error("Say build or deploy.");
 
-// Any of these would end up in the Worker, and turn on accounts, AI or payments without a decision.
-const set = ["API_URL", "API_SECRET", "AI_PROVIDER", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "APP_ACCESS_CODE", "NOINDEX"].filter((name) => process.env[name]);
+// Any of these would end up in the Worker, and turn on accounts, AI, payments or the support chat without a decision.
+const set = ["API_URL", "API_SECRET", "AI_PROVIDER", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "APP_ACCESS_CODE", "NOINDEX",
+  "PREVIEW_ONUSSYNC_URL", "PREVIEW_ONUSSYNC_APP_ID", "PREVIEW_CHAT_USER"].filter((name) => process.env[name]);
 const files = readdirSync(".").filter((f) => (f.startsWith(".env") && f !== ".env.example") || f.startsWith(".dev.vars"));
 if (set.length || files.length) {
   console.error(`Not built. The free version has no settings. Remove: ${[...set, ...files].join(", ")}`);

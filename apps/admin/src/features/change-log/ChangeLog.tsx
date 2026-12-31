@@ -15,6 +15,8 @@ const limit = (n: unknown, none: string) => (typeof n === "number" ? String(n) :
 /** What was changed, in words, with a link where there is something to open. */
 function What({ kind, target, action, details }: Change) {
   if (kind === "home") return <Link href="/home">The home page</Link>;
+  if (kind === "site") return <Link href="/practice-pages">The practice pages</Link>;
+  if (kind === "course" && target === "courses and stages") return <Link href="/course">Courses and stages</Link>;
   if (kind === "learn") return <Link href="/study-guide">The study guide</Link>;
   if (kind === "ai-limits") return <><Link href="/ai">AI limits</Link>: {limit(details?.callsPerDay, "the app’s own")} a day, {limit(details?.callsPerPerson, "no limit")} for one person</>;
   if (kind === "course") return action === "reorder" ? <Link href="/course">Course stage {target}</Link> : <Link href={`/course/${target}`}>Course lesson {target}</Link>;

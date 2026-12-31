@@ -8,7 +8,7 @@ import { open } from '@/components/Library';
 import { T, Icon, Tap, Button, useUI } from '@/theme/ui';
 export default function Progress() {
   const { ui, green, muted, paper, progress, surface } = useUI();
-  const { attempts, owner } = useStudy();
+  const { attempts, owner, lessons } = useStudy();
   const { week, streak, latest } = summary(attempts);
   const results = [...latest].filter(([id]) => drillById.has(id));
   const solved = results.filter(([, ok]) => ok).length;
@@ -25,7 +25,7 @@ export default function Progress() {
             </T>
             <Tap style={{ ...ui.card, ...ui.between }} onPress={() => router.push('/account')}>
               <T bold>{owner || 'Account & sync'}</T>
-              <T color={green}>{owner ? 'Sync →' : 'Sign in →'}</T>
+              <T color={green}>{owner ? 'Manage →' : 'Open →'}</T>
             </Tap>
             <View style={{ ...ui.card, backgroundColor: progress, borderColor: green }}>
               <T bold size={23}>
@@ -60,6 +60,14 @@ export default function Progress() {
                 {solved} of {drills.length} solved · {results.length - solved} to retry
               </T>
             </Tap>
+            {lessons.length > 0 && (
+              <Tap style={ui.card} onPress={() => router.push('/courses')}>
+                <T bold>Courses</T>
+                <T>
+                  {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'} done
+                </T>
+              </Tap>
+            )}
             <T size={20} bold>
               Recent rounds
             </T>
@@ -67,7 +75,7 @@ export default function Progress() {
         }
         ListEmptyComponent={
           <View style={ui.card}>
-            <T>Finish a round to start your streak. Your self-ratings stay on this device.</T>
+            <T>Finish a round to start your streak. {owner ? 'Your self-ratings are saved to your account.' : 'Your self-ratings stay on this device.'}</T>
             <Button title="Find a question" onPress={() => router.navigate('/practice')} />
           </View>
         }

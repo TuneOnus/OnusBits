@@ -47,7 +47,7 @@ npm ci
 npm start
 ```
 
-The [mobile app](apps/mobile/README.md) offers daily coding challenges, flashcards, system design practice, résumé bullet checks and optional account sync. Mobile voice interviews support scripted practice and optional AI feedback. Running code and editing resumes are web features. Expo Router routes live in `apps/mobile/src/app` and reusable components in `apps/mobile/src/components`. Keep API secrets and AI provider keys on the server.
+The [mobile app](apps/mobile/README.md) offers the courses and study guide, daily coding challenges, flashcards, system design practice, résumé bullet checks and optional account sync. Mobile voice interviews support scripted practice and optional AI feedback. Running code and editing resumes are web features. Expo Router routes live in `apps/mobile/src/app` and reusable components in `apps/mobile/src/components`. Keep API secrets and AI provider keys on the server.
 
 ## Run the admin
 
@@ -64,6 +64,24 @@ On a public server, set `APP_ACCESS_CODE` too (a long random one). Only people w
 ## Turn on the database and accounts
 
 The API in `services/api` holds the questions and accounts, in its own database. Its README says how to set it up. Then give the app `API_URL` and `API_SECRET` (see `.env.example`). Without them, the app uses the starter questions and shows no sign-in.
+
+## The support chat (staging only)
+
+A round button on every page opens a chat, in English or Tamil, with an AI assistant or our staff, through OnusSync (`FloatingChat` of `@onussync/react`, an exact version). It follows the design tested in SkillOnus. It shows for one signed-in test account only, and nothing is stored or sent to OnusSync before that person presses Start.
+
+The browser calls only this site, at `/support-chat`. That route checks the account's session with the API, refuses contact and payment details and recovery codes, adds the app ID and passes the call on. OnusSync gets no cookie, username, score or code.
+
+Set all three on the Worker `onusbits-preview`, under Settings, Variables and Secrets (not the build variables), next to `API_URL` and `API_SECRET`:
+
+| Name | Value |
+| --- | --- |
+| `PREVIEW_ONUSSYNC_URL` | OnusSync's staging address: https, `staging` in its name, no path or slash at the end |
+| `PREVIEW_ONUSSYNC_APP_ID` | The ID (`wa_...`) of OnusBits's own web app, in its own workspace. Not SkillOnus's. Save it as a secret |
+| `PREVIEW_CHAT_USER` | The username of the one test account |
+
+In OnusSync staging, allow only the origin `https://onusbits-preview.tuneonus.workers.dev`. Its People only setting keeps every chat with staff, so that no AI is asked. The chat stays off when a value is missing or wrong, at any address but workers.dev and localhost, and the public build refuses the settings. Taking one value away turns it off.
+
+`apps/web/test/chat/check.mjs` tries it in a browser with a stand-in for OnusSync; how to run it is at the top of the file.
 
 ## The demo on Cloudflare
 
@@ -94,7 +112,7 @@ Next.js and TypeScript for the pages and the AI calls, and a separate API in `se
 - `features/resume`: the resume editor, import, tailoring and its fact check.
 - `features/score`: the score and the report page. `features/progress`: history, level, spaced review, the home page and the lists.
 - `features/runner`: runs people's code in their browser. `features/voice`: speaking and listening, with the browser's own speech.
-- `features/questions`: where questions come from: the API, or the starter set in `services/api/seed`. `features/home`: the words of the home page, from the same places. `features/account`: signing in.
+- `features/questions`: where questions come from: the API, or the starter set in `services/api/seed`. `features/home`: the words of the home page, from the same places. `features/account`: signing in. `features/support`: the support chat.
 - `features/access`: who gets the AI interviewer.
 - `shared`: the AI connection, saving and small helpers. It knows no feature.
 - `app`: the pages. `rounds.ts`, `rooms.ts` and `server-rounds.ts` list the kinds of rounds; a new kind joins there.

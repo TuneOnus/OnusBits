@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { Mark } from "@/features/marks";
-import { Header } from "@/shared/Header";
+import { RoomHeader } from "@/shared/Header";
 import { Lobby } from "./Lobby";
 import { TalkPane } from "./TalkPane";
 import type { Interview } from "./useInterview";
@@ -35,8 +36,8 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
   const open = Math.min(tab, all.length - 1);
   return (
     <div className="room">
-      <Header>
-        {iv.live && (
+      <RoomHeader>
+        {!iv.live ? <Link className="leave" href={`/${iv.mode}/${iv.kind}`}>← All exercises</Link> : (
           <>
             <ol className="steps">
               {iv.mode === "interview" && steps.map(([key, label]) => (
@@ -47,11 +48,10 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
             <button className="quiet" onClick={onFinish ?? iv.finish} disabled={busy}>Finish</button>
           </>
         )}
-      </Header>
+      </RoomHeader>
       {!together && <nav className="tabs" aria-label="Parts of the interview">
         {all.map((p, i) => <button key={p.label} aria-pressed={open === i} onClick={() => setTab(i)}>{p.label}</button>)}
       </nav>}
-      {!together && !iv.live && open !== all.length - 1 && <button className="main start-here" onClick={() => setTab(all.length - 1)}>Start here</button>}
       <main className="panes" data-count={all.length} data-together={together}>
         {all.map((p, i) => (
           <section key={p.className} className={`pane ${p.className}`} data-open={open === i} aria-label={p.label} tabIndex={p.className === "problem" ? 0 : undefined}>
@@ -61,6 +61,8 @@ export function RoomFrame({ iv, steps, minutes, panes, onStart, setup, step, tog
           </section>
         ))}
       </main>
+      {/* On a phone: after the question, where a thumb reaches. */}
+      {!together && !iv.live && open !== all.length - 1 && <button className="main start-here" onClick={() => setTab(all.length - 1)}>Get started</button>}
     </div>
   );
 }

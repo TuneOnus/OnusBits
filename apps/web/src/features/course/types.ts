@@ -5,6 +5,8 @@ export type Words = { before: string | null; after: string | null; qa: { q: stri
 export type Lab = {
   status: "run" | "not-run" | "unknown"; reason: string; run: string; key: boolean; what: Record<Coach, string>;
   files: { name: string; text: string }[]; others: string[]; output: string;
+  /** Runs in the browser, as found by scripts/tag-runnable.mjs. */
+  browser?: boolean;
 };
 /** One lesson or note, in each language it is written in. `en` is null for a note that only has Tamil. */
 export type CoursePage = { title: string; stage: number; lab?: Lab } & Record<Coach, Words | null>;

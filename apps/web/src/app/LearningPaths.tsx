@@ -1,9 +1,9 @@
 import { QuestionNotice } from "./QuestionNotice";
 import Link from "next/link";
+import { CardProgress } from "@/features/progress";
 import { available, getTopics } from "@/features/questions/server";
-import type { HomeWords } from "@/features/home/server";
+import { getSite, type HomeWords } from "@/features/home/server";
 import type { Mode } from "@/shared/types";
-import { rounds } from "./rounds";
 import s from "./landing.module.css";
 
 const icons: Record<string, string> = {
@@ -17,22 +17,23 @@ const icons: Record<string, string> = {
   "resume": "M5 2h10l4 4v16H5zM14 2v5h5M9 12h6m-6 4h5",
 };
 
-/** The kinds of round: on the home page with the words from the admin, elsewhere with their own names. */
+/** The kinds of round, with the words from the admin: the home page has its own, Practice and Interviews share theirs. */
 export async function LearningPaths({ mode, items }: { mode: Mode; items?: undefined } | { mode?: undefined; items: HomeWords["paths"]["items"] }) {
   const topics = await available(getTopics());
   if (!topics) return <QuestionNotice />;
   const count = (kind: string) => topics[kind]?.length ?? 0;
   return (
     <div className={s.grid}>
-      {(items ?? Object.keys(icons).map((kind) => ({ kind, title: rounds[kind].name, about: rounds[kind].about }))).map(({ kind, title, about }) => (
+      {(items ?? (await getSite()).rounds).map(({ kind, title, about }) => (
         <Link key={kind} href={"/" + (mode ?? "practice") + "/" + kind} className={s.card}>
           <div>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[kind]}/></svg>
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">→</span>
           </div>
           <h3>{title}</h3>
           <p>{about}</p>
           <small>{count(kind)} {count(kind) === 1 ? "exercise" : "exercises"}</small>
+          <CardProgress kind={kind} ids={(topics[kind] ?? []).map((t) => t.id)} mode={mode} />
         </Link>
       ))}
     </div>

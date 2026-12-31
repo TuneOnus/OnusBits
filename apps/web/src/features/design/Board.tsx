@@ -75,6 +75,7 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
       {!locked && (
         <div className="palette">
           <input type="search" aria-label="Find a part" placeholder="Find a part" value={search} onChange={(e) => setSearch(e.target.value)} />
+          {words && !partGroups.some((g) => g.parts.some((p) => p.label.toLowerCase().includes(words))) && <p className="muted" role="status">No part has that name.</p>}
           {partGroups.map((g) => {
             const parts = g.parts.filter((p) => p.label.toLowerCase().includes(words));
             return parts.length > 0 && (

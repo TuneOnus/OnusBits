@@ -6,6 +6,10 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Sync } from "@/features/account";
 import { brand } from "@/config/brand";
+import { LangSwitch } from "@/features/learn";
+import { ChatWidget } from "@/features/support";
+import { SiteHeader } from "@/shared/Header";
+import { hasBackend } from "@/shared/server/backend";
 
 export const metadata: Metadata = {
   title: { default: `${brand.name} – ${brand.tagline}`, template: `%s – ${brand.name}` },
@@ -17,8 +21,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <SiteHeader accounts={hasBackend()} language={<LangSwitch />} />
         {children}
         <Sync />
+        <ChatWidget />
       </body>
     </html>
   );

@@ -28,6 +28,22 @@ export function checkHome(given: unknown): CheckedHome {
   return r.success ? { home: r.data } : { problems: r.error.issues.slice(0, 20).map((i) => `${i.path.join('.') || 'page'}: ${i.message}`) };
 }
 
+// The words above and on the cards of the Practice and Interview pages. The cards' order is the order shown.
+const top = z.strictObject({ label: words(40), title: words(60), text: words(300), heading: words(60) });
+const site = z.strictObject({
+  interview: top,
+  practice: top,
+  rounds: z.array(z.strictObject({ kind, title: words(60), about: words(120) })).min(1).max(webKinds.length)
+    .refine((all) => new Set(all.map((r) => r.kind)).size === all.length, 'Two cards have the same kind'),
+});
+export type Site = z.infer<typeof site>;
+
+export type CheckedSite = { site: Site; problems?: undefined } | { site?: undefined; problems: string[] };
+export function checkSite(given: unknown): CheckedSite {
+  const r = site.safeParse(given);
+  return r.success ? { site: r.data } : { problems: r.error.issues.slice(0, 20).map((i) => `${i.path.join('.') || 'page'}: ${i.message}`) };
+}
+
 // The study guide of the website. A question is named by its id; one that isn't published is left out there.
 const both = z.strictObject({ en: words(600), ta: words(600) });
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,59}$/, 'Use small letters, digits and -');

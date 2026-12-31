@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Outline } from "@/features/course";
 import { getCourse } from "@/features/course/server";
+import { available } from "@/shared/server/patient";
+import { QuestionNotice } from "@/app/QuestionNotice";
 
 export const metadata: Metadata = { title: "AI Engineering" };
 
 export default async function Page() {
-  const course = await getCourse();
+  const course = await available(getCourse());
+  if (course === undefined) return <QuestionNotice what="This course" />;
   if (!course) notFound();
-  return (
-    <>
-      <div>
-        <Link className="back" href="/courses">← Courses</Link>
-        <h1>{course.title}</h1>
-        <p>Read the lesson first. Practise when you are ready.</p>
-      </div>
-      <Outline course={course} />
-    </>
-  );
+  return <Outline course={course} />;
 }

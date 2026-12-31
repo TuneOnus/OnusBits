@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { connection } from "next/server";
 import { cache } from "react";
-import { pageWords } from "@/shared/server/words";
+import { hasBackend } from "@/shared/server/backend";
+import { patient } from "@/shared/server/patient";
 import type { Course, CoursePage } from "./types";
 
 // The course is not part of this repository. It comes from the API, or on a developer's machine from
@@ -22,12 +23,13 @@ export const getCourse = cache(async (): Promise<Course | null> => {
     const { pages: _, ...course } = file;
     return course;
   }
-  return pageWords<Course | null>("course", null);
+  // No course (null) is not the same as a server that is still starting: that waits, and then throws.
+  return hasBackend() ? patient<Course>("/pages/course") : null;
 });
 
 export const getPage = cache(async (id: string): Promise<CoursePage | null> => {
   const course = await getCourse();
   // Only the ids the course lists are ever asked for.
   if (!course || ![...course.general, ...course.stages.flatMap((s) => [...s.lessons, ...s.notes])].some((l) => l.id === id)) return null;
-  return (await local())?.pages[id] ?? pageWords<CoursePage | null>(`course-${id}`, null);
+  return (await local())?.pages[id] ?? (hasBackend() ? patient<CoursePage>(`/pages/course-${id}`) : null);
 });

@@ -191,7 +191,7 @@ export function QuickRound({ drill: d, close }: { drill: Drill; close: () => voi
             <Button
               secondary
               title={tamil ? 'முன்னேற்றம்' : 'View progress'}
-              onPress={() => router.replace('/progress')}
+              onPress={() => router.dismissTo('/progress')}
             />
           </View>
         ) : null}
