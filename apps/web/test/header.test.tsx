@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { LangSwitch } from "@/features/learn";
 import { SiteHeader } from "@/shared/Header";
+import { themeScript } from "@/shared/Theme";
 
 let path = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => path }));
@@ -42,5 +43,23 @@ test("the language switch is in the menu of the pages in two languages, once, an
   cleanup();
   path = "/privacy";
   render(<SiteHeader accounts={false} language={<LangSwitch />} />);
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { name: "தமிழ்" })).toBeNull();
+});
+
+test("light and dark: the device decides until someone chooses, and the choice stays", () => {
+  path = "/";
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  const look = () => document.documentElement.dataset.theme;
+  const { unmount } = render(<SiteHeader accounts={false} />);
+  expect(look()).toBe("dark");
+  fireEvent.click(screen.getByRole("button", { name: "Switch to light mode" }));
+  expect(look()).toBe("light");
+  unmount();
+  delete document.documentElement.dataset.theme;
+  render(<SiteHeader accounts={false} />);
+  expect(look()).toBe("light");
+  // The script in the head gives the same answer before the page is drawn.
+  delete document.documentElement.dataset.theme;
+  new Function(themeScript)();
+  expect(look()).toBe("light");
 });

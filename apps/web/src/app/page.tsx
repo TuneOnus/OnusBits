@@ -93,7 +93,7 @@ export default async function Page() {
             <div className={s.tools}>
               <Link href="/resume">
                 <svg viewBox="0 0 64 64" aria-hidden="true">
-                  <path fill="#fffefa" d="M11 4h32l11 11v45H11z"/>
+                  <path style={{ fill: "var(--surface)" }} d="M11 4h32l11 11v45H11z"/>
                   <path d="M42 4v13h12M20 36h25M20 43h25M20 50h16"/>
                   <circle cx="26" cy="18" r="5" fill="#ff895d"/>
                   <path d="M17 29q9-12 18 0" fill="#ff895d"/>
@@ -104,7 +104,7 @@ export default async function Page() {
               </Link>
               <Link href="/interview">
                 <svg viewBox="0 0 64 64" aria-hidden="true">
-                  <rect x="18" y="4" width="28" height="37" rx="14" fill="#fffefa"/>
+                  <rect x="18" y="4" width="28" height="37" rx="14" style={{ fill: "var(--surface)" }}/>
                   <path d="M10 28a22 22 0 0 0 44 0M32 50v10M21 60h22M18 18h8m-8 8h8m12-8h8m-8 8h8"/>
                 </svg>
                 <h3>{career.interview.title}</h3>

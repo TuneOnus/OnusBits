@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Platform, ScrollView, Text, View } from 'react-native';
+import type { Approach } from '@/features/practice/library';
 import { T, Tap, useUI } from '@/theme/ui';
 
 /** Code keeps its lines: a long one scrolls sideways. */
@@ -32,6 +33,41 @@ export function CodeBox({ code, title, numbered }: { code: string; title?: strin
           {body}
         </Text>
       </ScrollView>
+    </View>
+  );
+}
+
+export function Approaches({ ways, lang }: { ways: Approach[]; lang: 'en' | 'ta' }) {
+  const { ui, green, muted } = useUI();
+  const [open, show] = useState(0);
+  return (
+    <View style={{ gap: 10 }}>
+      <T bold size={19}>
+        All the ways, from simple to best
+      </T>
+      {ways.map((w, i) => (
+        <View key={i} style={ui.card}>
+          <Tap active={open === i} onPress={() => show(open === i ? -1 : i)}>
+            <T bold>
+              {i + 1}. {w.name[lang]}
+            </T>
+            <T size={13} color={muted}>
+              {w.time} time · {w.space} memory
+            </T>
+          </Tap>
+          {open === i && (
+            <>
+              <T>{w.idea[lang].replaceAll('`', '')}</T>
+              <CodeBox code={w.python} title="Python" />
+            </>
+          )}
+          {open !== i && (
+            <T size={13} color={green}>
+              Tap to read
+            </T>
+          )}
+        </View>
+      ))}
     </View>
   );
 }

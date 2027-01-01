@@ -18,6 +18,8 @@ export type Problem = Topic & {
   followUps: [Both, Both];
   explain: { en: string[]; ta: string[] };
   solution: Record<CodeLang, string>;
+  /** Ways to solve it, from the brute force to the best, in Python. A question that staff wrote may have none. */
+  approaches?: { name: Both; idea: Both; time: string; space: string; python: string }[];
 };
 
 export type Submission = {

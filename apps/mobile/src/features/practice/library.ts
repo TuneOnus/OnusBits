@@ -42,7 +42,10 @@ export type Question = {
   cost?: { time: string; space: string };
   /** The code of a good answer in each language. A copy from an older API has none. */
   solution?: Record<string, string>;
+  /** Ways to solve it, from the brute force to the best. */
+  approaches?: Approach[];
 };
+export type Approach = { name: Both; idea: Both; time: string; space: string; python: string };
 /** A question as the API keeps it: services/api/src/questions/shapes.ts has each kind's shape. */
 export type Entry = { kind: string; id: string; title: string; level: string; minutes: number };
 
@@ -66,6 +69,7 @@ type Coding = Entry & {
   time: { best: string };
   space: { best: string };
   solution?: { python: string; javascript: string };
+  approaches?: Approach[];
   explain: { en: string[]; ta: string[] };
 };
 type System = Entry & {
@@ -160,6 +164,7 @@ const readers: Record<string, (q: never) => Question[]> = {
       after: { title: 'Follow-up questions', points: q.followUps ?? [] },
       cost: q.time && q.space && { time: q.time.best, space: q.space.best },
       solution: q.solution && { Python: q.solution.python, JavaScript: q.solution.javascript },
+      approaches: q.approaches,
       review: q.explain.en,
       reviewTa: q.explain.ta,
     },

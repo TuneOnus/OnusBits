@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View, Keyboard }
 import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { QuickRound } from '@/features/practice/QuickRound';
-import { CodeBox, Solution } from '@/components/CodeBox';
+import { Approaches, CodeBox, Solution } from '@/components/CodeBox';
 import { Bookmark, Language } from '@/components/Library';
 import { confirmLoss, goBack } from '@/components/Screen';
 import { RoundDone } from '@/features/progress/RoundDone';
@@ -147,6 +147,7 @@ function Session({ q }: { q: Question }) {
                 </T>
               )}
               {q.solution && <Solution code={q.solution} />}
+              {!!q.approaches?.length && <Approaches ways={q.approaches} lang={lang} />}
               {!!q.after?.points.length && (
                 <Points title={q.after.title} points={q.after.points.map((p) => p[lang])} />
               )}

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { brand } from "@/config/brand";
 import { AccountLink } from "./AccountLink";
 import { TabIcon } from "./TabIcon";
+import { ThemeSwitch } from "./Theme";
 
 const Logo = () => <Link className="brand" href="/"><b aria-hidden="true">&lt;/&gt;</b>{brand.name}</Link>;
 
@@ -37,6 +38,7 @@ export function SiteHeader({ accounts, language }: { accounts: boolean; language
         </nav>
         <div className="masthead-end">
           {bilingual && language}
+          <ThemeSwitch />
           <Link className="resume-link" href="/resume" prefetch aria-current={here("/resume")} aria-label="Resume builder">
             Resume<span className="wide"> builder </span><span className="wide" aria-hidden="true">→</span>
           </Link>

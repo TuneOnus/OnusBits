@@ -99,7 +99,7 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
           onPaneClick={() => setFrom(null)}
           onConnect={(c) => c.source !== c.target && setEdges((all) => addEdge(c, all))}
           connectionMode={ConnectionMode.Loose} connectionRadius={36} fitView={Boolean(start?.nodes.length)}
-          defaultEdgeOptions={{ animated: true, markerEnd: { type: MarkerType.ArrowClosed, color: "#605e56" } }}
+          defaultEdgeOptions={{ animated: true, markerEnd: { type: MarkerType.ArrowClosed, color: "var(--muted)" } }}
           nodesDraggable={!locked} nodesConnectable={!locked} deleteKeyCode={locked ? null : ["Backspace", "Delete"]}
         >
           <Background />

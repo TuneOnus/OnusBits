@@ -20,9 +20,17 @@ export async function seedDb() {
     console.log(`${kind}: ${added.length} added`);
   }
   await addTamil(readFileSync(path.join(dir, 'low-level-design.json'), 'utf8'), readFileSync(path.join(dir, 'system-design.json'), 'utf8'));
+  await addApproaches(readFileSync(path.join(dir, 'coding.json'), 'utf8'));
   for (const name of ['home', 'learn', 'site']) {
     await sql`INSERT INTO pages (name, body) VALUES (${name}, ${readFileSync(path.join(dir, 'pages', `${name}.json`), 'utf8')}::jsonb) ON CONFLICT DO NOTHING`;
   }
+}
+
+// So did the ways to solve an exercise. One that staff gave a solution of their own is left alone.
+async function addApproaches(coding: string) {
+  await sql`UPDATE questions q SET body = q.body || jsonb_build_object('approaches', s->'approaches'), version = version + 1, updated_at = now()
+    FROM jsonb_array_elements(${coding}::jsonb) s
+    WHERE q.kind = 'coding' AND q.slug = s->>'id' AND q.body->'approaches' IS NULL AND s->'approaches' IS NOT NULL AND q.body->'solution' = s->'solution'`;
 }
 
 // The Tamil hints came after the first questions were in the database.

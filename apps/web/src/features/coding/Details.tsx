@@ -10,6 +10,18 @@ export function Explanation({ p, lang, codeLang }: { p: Problem; lang: Coach; co
       <p lang={lang}><strong>Pattern: {p.pattern[lang]}</strong></p>
       <ol lang={lang}>{p.explain[lang].map((x) => <li key={x}><Ticks>{x}</Ticks></li>)}</ol>
       <pre>{p.solution[codeLang]}</pre>
+      {p.approaches && p.approaches.length > 0 && (
+        <div className="approaches">
+          <h3>{lang === "ta" ? "எல்லா வழிகளும்: சாதாரணத்துல இருந்து best வரை" : "All the ways, from simple to best"}</h3>
+          {p.approaches.map((a, i) => (
+            <details key={a.name.en} open={i === 0}>
+              <summary><span lang={lang}>{i + 1}. {a.name[lang]}</span><small>{a.time} time · {a.space} memory</small></summary>
+              <p lang={lang}><Ticks>{a.idea[lang]}</Ticks></p>
+              <pre>{a.python}</pre>
+            </details>
+          ))}
+        </div>
+      )}
     </>
   );
 }

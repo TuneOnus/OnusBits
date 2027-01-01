@@ -9,6 +9,7 @@ import { brand } from "@/config/brand";
 import { LangSwitch } from "@/features/learn";
 import { ChatWidget } from "@/features/support";
 import { SiteHeader } from "@/shared/Header";
+import { themeScript } from "@/shared/Theme";
 import { hasBackend } from "@/shared/server/backend";
 
 export const metadata: Metadata = {
@@ -19,7 +20,8 @@ export const viewport: Viewport = { themeColor: "#faf6eb" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
         <SiteHeader accounts={hasBackend()} language={<LangSwitch />} />
         {children}

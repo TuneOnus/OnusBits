@@ -1,0 +1,81 @@
+[
+  {
+    "id": "20-1-1",
+    "from": "fact = [1]\nfor i in range(1, 1001):",
+    "to": "fact = [1]\nfor i in range(1, 100_001):  # the longest word allowed"
+  },
+  {
+    "id": "19-1-1",
+    "from": "    if n < 0:\n        return 1 / power(a, -n)\n    result = 1",
+    "to": "    if n < 0:\n        # Python's pow gives the inverse when there is a remainder\n        return pow(a, n, mod) if mod else 1 / power(a, -n)\n    result = 1 % mod if mod else 1"
+  },
+  {
+    "id": "28-1-4",
+    "from": "            stack.append(int(stack.pop() / number))",
+    "to": "            a = stack.pop()\n            stack.append(a // number if a >= 0 else -(-a // number))"
+  },
+  {
+    "id": "28-1-4",
+    "lang": "en",
+    "from": "Division must cut towards zero; -3 // 2 gives -2, so use int(a / b).",
+    "to": "Division must cut towards zero, but -3 // 2 gives -2. So divide without the sign and put it back: -(3 // 2) is -1. int(a / b) also cuts towards zero, but it goes through a float and is wrong for very big numbers."
+  },
+  {
+    "id": "28-1-4",
+    "lang": "ta",
+    "from": "வகுத்தல் zero பக்கம் வெட்டணும்; -3 // 2 = -2, அதனால int(a / b).",
+    "to": "வகுத்தல் zero பக்கம் வெட்டணும், ஆனா -3 // 2 = -2. அதனால sign இல்லாம வகுத்து, அப்புறம் sign-ஐ போடுங்க: -(3 // 2) = -1. int(a / b)-யும் zero பக்கம் வெட்டும், ஆனா float வழியா போறதால ரொம்ப பெரிய number-ல தப்பாகும்."
+  },
+  {
+    "id": "26-1-4",
+    "from": "| O(n log M) | O(1) |",
+    "to": "| O(n log M); largest gap also sorts: O(n log n) | O(1); largest gap O(n) |"
+  },
+  {
+    "id": "27-3-1",
+    "from": "-1 if a + b > b + a else 1)",
+    "to": "(a + b < b + a) - (a + b > b + a))"
+  },
+  {
+    "id": "30-2-1",
+    "from": "| O(n log k) | O(k) |",
+    "to": "| O(n log k) | O(k); top frequent also keeps the counts, up to O(n) |"
+  },
+  {
+    "id": "30-2-1",
+    "lang": "en",
+    "from": "Using a max-heap of everything is O(n log n) and cannot handle an endless stream.",
+    "to": "A max-heap of everything needs O(n) memory: building it is O(n) and taking K out is O(k log n). It cannot handle an endless stream."
+  },
+  {
+    "id": "30-2-1",
+    "lang": "ta",
+    "from": "எல்லாத்தையும் max-heap-ல வெச்சா O(n log n); முடிவில்லா stream-க்கு ஆகாது.",
+    "to": "எல்லாத்தையும் max-heap-ல வெச்சா O(n) memory வேணும்: கட்ட O(n), K எடுக்க O(k log n). முடிவில்லா stream-க்கு ஆகாது."
+  },
+  {
+    "id": "29-1-1",
+    "from": "| Queue from stacks: O(1) on average per operation | O(n) |",
+    "to": "| Queue from stacks: O(1) on average per operation | O(n) |\n| Stack from a queue: push O(n), pop O(1) | O(n) |"
+  },
+  {
+    "id": "29-1-2",
+    "from": "| O(1) per get and put | O(size) |",
+    "to": "| LRU cache: O(1) per get and put | O(size) |\n| First unique letter: O(n) for the whole text | O(different letters) |"
+  },
+  {
+    "id": "31-3-2",
+    "from": "| valid and sum O(n); how_many O(n^2) | O(h) |",
+    "to": "| valid and sum O(n); how_many O(n^2) | O(h); how_many O(n) |"
+  },
+  {
+    "id": "27-1-1",
+    "from": "-2/1) (homework)",
+    "to": "-2/1) (homework; not greedy: needs subset-sum DP)"
+  },
+  {
+    "id": "27-1-1",
+    "from": "-array4640/1) (homework)",
+    "to": "-array4640/1) (homework; search or maths, not greedy)"
+  }
+]

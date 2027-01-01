@@ -32,6 +32,7 @@ const coding = z.strictObject({
   limits: z.array(line).max(10), fn: z.strictObject({ python: name, javascript: name }), params, tests, time: cost, space: cost,
   hints: z.tuple([both, both, both]), followUps: z.tuple([both, both]),
   explain: z.strictObject({ en: lines, ta: lines }), solution: z.strictObject({ python: code, javascript: code }),
+  approaches: z.array(z.strictObject({ name: both, idea: both, time: z.string().min(1).max(40), space: z.string().min(1).max(40), python: code })).min(1).max(6).optional(),
 }).refine(rightArgs, argsSay);
 
 const classes = z.strictObject({

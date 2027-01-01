@@ -1,0 +1,30 @@
+{
+  "stages": [
+    { "n": 33, "name": "Complexity & sorting" },
+    { "n": 34, "name": "Recursion & backtracking" },
+    { "n": 35, "name": "Dynamic programming" },
+    { "n": 36, "name": "Tries" },
+    { "n": 37, "name": "Bit manipulation" },
+    { "n": 38, "name": "Range queries" },
+    { "n": 39, "name": "Advanced graphs" },
+    { "n": 40, "name": "System design foundations" },
+    { "n": 41, "name": "Data at scale" },
+    { "n": 42, "name": "Reliability & operations" },
+    { "n": 43, "name": "System design problems" },
+    { "n": 44, "name": "Object-oriented & low-level design" },
+    { "n": 45, "name": "Low-level design problems" }
+  ],
+  "tracks": [
+    { "id": "python-programming", "title": "Python & Programming", "stages": [1] },
+    { "id": "dsa", "title": "Data Structures & Algorithms", "stages": [33, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 34, 31, 32, 35, 36, 37, 38, 39] },
+    { "id": "system-design", "title": "System Design", "stages": [40, 41, 42, 43] },
+    { "id": "low-level-design", "title": "Low-Level Design", "stages": [44, 45] },
+    { "id": "git-github", "title": "Git & GitHub", "stages": [15] },
+    { "id": "machine-learning", "title": "Machine Learning & Deep Learning", "stages": [2] },
+    { "id": "genai-agentic", "title": "Generative AI & Agentic AI", "stages": [3, 4, 5, 6, 7] },
+    { "id": "llmops", "title": "LLMOps", "stages": [8, 9, 11, 12] },
+    { "id": "mlops", "title": "MLOps", "stages": [14] },
+    { "id": "ai-security", "title": "AI Security", "stages": [10] },
+    { "id": "ai-system-design", "title": "AI System Design", "stages": [13] }
+  ]
+}

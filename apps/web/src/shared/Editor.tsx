@@ -4,7 +4,8 @@ import { go } from "@codemirror/lang-go";
 import { java } from "@codemirror/lang-java";
 import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
-import { indentUnit } from "@codemirror/language";
+import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
+import { tags as t } from "@lezer/highlight";
 import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { indentWithTab } from "@codemirror/commands";
@@ -28,7 +29,20 @@ const theme = EditorView.theme({
   ".cm-gutters": { backgroundColor: "var(--surface)", color: "var(--muted)", border: "none" },
   ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--ground)" },
   "&.cm-focused": { outline: "2px solid var(--accent)" },
+  ".cm-content": { caretColor: "var(--ink)", color: "var(--ink)" },
+  ".cm-cursor": { borderLeftColor: "var(--ink)" },
+  "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground": { background: "var(--pick)" },
+  ".cm-matchingBracket, &.cm-focused .cm-matchingBracket": { backgroundColor: "var(--good-bg)", color: "inherit" },
+  ".cm-tooltip, .cm-panels": { backgroundColor: "var(--surface)", color: "var(--ink)", border: "1px solid var(--line)" },
 });
+// The colours follow light and dark by themselves, so an open editor needs nothing when the look changes.
+const colours = syntaxHighlighting(HighlightStyle.define([
+  { tag: [t.keyword, t.operatorKeyword, t.modifier, t.bool, t.null], color: "var(--code-word)" },
+  { tag: [t.string, t.special(t.string), t.regexp], color: "var(--code-text)" },
+  { tag: t.number, color: "var(--code-number)" },
+  { tag: [t.comment, t.meta], color: "var(--code-note)", fontStyle: "italic" },
+  { tag: [t.function(t.variableName), t.definition(t.variableName), t.className, t.typeName], color: "var(--code-name)" },
+]));
 
 export function Editor({ start, lang, locked, onChange }: {
   start: string; lang: EditorLang; locked: boolean; onChange: (code: string) => void;
@@ -50,6 +64,7 @@ export function Editor({ start, lang, locked, onChange }: {
           indentUnit.of(lang === "javascript" || lang === "typescript" ? "  " : "    "),
           languages[lang].mode(),
           theme,
+          colours,
           EditorView.contentAttributes.of({ "aria-label": "Code editor" }),
           lock.current.of(EditorState.readOnly.of(true)),
           EditorView.updateListener.of((u) => u.docChanged && change.current(u.state.doc.toString())),
