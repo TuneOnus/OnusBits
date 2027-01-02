@@ -6,6 +6,7 @@ export const metadata: Metadata = { title: "Study guide" };
 
 const cards = [
   ["/learn/plan", "My study plan", "Build your plan: what to study each day."],
+  ["/learn/roadmaps", "Job roadmaps", "The stages and projects for each AI job."],
   ["/learn/start", "Before you start", "What to know first, with places to learn it."],
   ["/learn/guide", "Find your level", "Five questions, then the path to take."],
   ["/learn/paths", "Level paths", "Fresher, SDE-1 and SDE-2, ticked off as you solve."],

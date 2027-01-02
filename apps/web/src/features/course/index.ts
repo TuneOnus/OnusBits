@@ -5,6 +5,8 @@ export { CourseHome } from "./CourseHome";
 export { dropDone, moveDone } from "./useDone";
 export { Lesson } from "./Lesson";
 export { spoken } from "./Tutor";
+export { Roadmaps } from "./Roadmaps";
+export { roadmaps } from "./roadmaps";
 export { LessonQuestions } from "./LessonQuestions";
 export { LessonView } from "./LessonView";
 export { Outline } from "./Outline";
