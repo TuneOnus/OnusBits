@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pick, RoomFrame, useInterview } from "@/features/interviewer";
 import { type CodeLang, firstProblem, Results, type RunOutcome, type Test, useRunner } from "@/features/runner";
 import { Editor } from "@/shared/Editor";
+import { getPerson, read, write } from "@/shared/storage";
 import { Ticks } from "@/shared/Ticks";
 import type { RoomProps } from "@/shared/types";
 import { getCodeLang, saveCodeLang } from "./choices";
@@ -20,8 +21,15 @@ export function Room({ question: p, mode, onFinish, initial }: RoomProps<CodingW
   const [claims, setClaims] = useState({ time: "", space: "" });
   const [explainedFirst, setExplainedFirst] = useState(false);
   const [sawSolution, setSawSolution] = useState(initial?.sawSolution ?? false);
-  const begin = (lang: CodeLang) => (initial?.codeLang === lang ? initial.code : starter(p, lang));
-  const start = begin(codeLang);
+  // In practice, what is typed stays in this browser, so a reload or a closed tab loses nothing.
+  // An interview starts clean, as a real one does.
+  const keep = mode === "practice" && !initial;
+  const draft = (lang: CodeLang) => `draft:${getPerson()}:${p.id}:${lang}`;
+  const begin = (lang: CodeLang) =>
+    (keep ? read<string>(draft(lang), "") : "") || (initial?.codeLang === lang ? initial.code : starter(p, lang));
+  const [resets, setResets] = useState(0);
+  const [size, setSize] = useState(14);
+  const start = useMemo(() => begin(codeLang), [p.id, codeLang, resets]);
   const code = useRef(start);
   const submission = useRef<Submission | null>(null); // a ref: the interviewer is asked before the next render
   const runner = useRunner(codeLang);
@@ -37,6 +45,19 @@ export function Room({ question: p, mode, onFinish, initial }: RoomProps<CodingW
     saveCodeLang(lang);
   };
   useEffect(() => { if (!initial) pickLang(getCodeLang()); }, []);
+  useEffect(() => setSize(read("code-size", 14)), []);
+
+  const resize = (by: number) => {
+    const next = Math.max(12, Math.min(22, size + by));
+    setSize(next);
+    write("code-size", next);
+  };
+  const reset = () => {
+    if (!confirm("Start again from the first code? What you wrote here is removed.")) return;
+    write(draft(codeLang), "");
+    code.current = starter(p, codeLang);
+    setResets(resets + 1);
+  };
 
   async function run(tests: Test[]) {
     setShown(null);
@@ -106,7 +127,13 @@ export function Room({ question: p, mode, onFinish, initial }: RoomProps<CodingW
 
   const work = (
     <>
-      <Editor key={codeLang} start={start} lang={codeLang} locked={locked} onChange={(c) => (code.current = c)} />
+      <div className="code-area" style={{ "--code-size": `${size}px` } as React.CSSProperties}>
+        <Editor
+          key={`${codeLang}-${resets}`} start={start} lang={codeLang} locked={locked}
+          onChange={(c) => { code.current = c; if (keep) write(draft(codeLang), c); }}
+          onRun={() => { if (!locked && runner.state === "ready") void run(sampleTests(p)); }}
+        />
+      </div>
       {locked ? (
         <div className="gate">
           <p>
@@ -125,7 +152,10 @@ export function Room({ question: p, mode, onFinish, initial }: RoomProps<CodingW
       ) : (
         <div className="bench">
           <div className="bar">
-            <button className="quiet" onClick={() => run(sampleTests(p))} disabled={runner.state !== "ready"}>Run examples</button>
+            <button className="quiet" title="Ctrl + Enter" onClick={() => run(sampleTests(p))} disabled={runner.state !== "ready"}>Run examples</button>
+            <button className="quiet" onClick={reset}>Reset code</button>
+            <button className="quiet" aria-label="Smaller code text" onClick={() => resize(-1)}>A−</button>
+            <button className="quiet" aria-label="Bigger code text" onClick={() => resize(1)}>A+</button>
             <span className="muted" role="status">
               {runner.state === "loading" && (codeLang === "python" ? "Getting Python ready…" : "Getting ready…")}
               {busy && "Running…"}
