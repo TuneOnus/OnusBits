@@ -19,9 +19,14 @@ const micErrors: Record<string, string> = {
   "not-allowed": "The microphone is blocked. Allow it in the browser's site settings, or type your answer.",
   "service-not-allowed": "This browser doesn't allow speech input here. Type your answer instead.",
   "audio-capture": "No microphone was found. Type your answer instead.",
-  network: "Speech input needs an internet connection. Type your answer instead.",
+  network: "The browser's speech service can't be reached. Check the internet, or try Chrome or Edge, as some browsers block it. You can type instead.",
   "language-not-supported": "This browser can't listen in this language. Type your answer instead.",
 };
+
+// Some browsers and wrong microphones give no words and no error, so say so after a while.
+const QUIET_MS = 8000;
+const nothingHeard = "No words have come through yet. Check that the browser uses the right microphone, or try Chrome or Edge. You can type instead.";
+const noStart = "Speech input couldn't start. Try again, or type your answer.";
 
 export function useVoice(coach: Coach) {
   const [canListen, setCanListen] = useState(false);
@@ -33,6 +38,7 @@ export function useVoice(coach: Coach) {
   const recognition = useRef<Recognition | null>(null);
   const wanted = useRef(false);
   const finalText = useRef("");
+  const quiet = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     setCanListen(Boolean(recognitionClass()));
@@ -45,6 +51,7 @@ export function useVoice(coach: Coach) {
       synth?.removeEventListener("voiceschanged", load);
       synth?.cancel();
       wanted.current = false;
+      clearTimeout(quiet.current);
       recognition.current?.abort();
     };
   }, []);
@@ -89,7 +96,17 @@ export function useVoice(coach: Coach) {
     r.lang = coach === "ta" ? "ta-IN" : "en-IN";
     r.continuous = true;
     r.interimResults = true;
+    // A recognition that was stopped can still report, after the next one has begun.
+    const old = () => recognition.current !== r;
+    const fail = (message: string) => {
+      wanted.current = false;
+      clearTimeout(quiet.current);
+      setMicError(message);
+    };
     r.onresult = (e) => {
+      if (old()) return;
+      clearTimeout(quiet.current);
+      setMicError("");
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const t = e.results[i][0].transcript;
@@ -99,23 +116,36 @@ export function useVoice(coach: Coach) {
       setHeard(`${finalText.current} ${interim}`.trim());
     };
     r.onerror = ({ error }) => {
-      if (error === "no-speech" || error === "aborted") return;
-      wanted.current = false;
-      setMicError(micErrors[error] ?? "Speech input stopped. Try again, or type your answer.");
+      if (old() || error === "no-speech" || error === "aborted") return;
+      fail(micErrors[error] ?? "Speech input stopped. Try again, or type your answer.");
     };
     // Browsers stop listening after a pause. Keep going until the person stops it.
     r.onend = () => {
-      if (wanted.current) r.start();
-      else setListening(false);
+      if (old()) return;
+      if (!wanted.current) return setListening(false);
+      try {
+        r.start();
+      } catch {
+        fail(noStart);
+        setListening(false);
+      }
     };
     recognition.current = r;
     wanted.current = true;
     setListening(true);
-    r.start();
+    clearTimeout(quiet.current);
+    quiet.current = setTimeout(() => setMicError(nothingHeard), QUIET_MS);
+    try {
+      r.start();
+    } catch {
+      fail(noStart);
+      setListening(false);
+    }
   };
 
   const stopListening = () => {
     wanted.current = false;
+    clearTimeout(quiet.current);
     recognition.current?.stop();
     setListening(false);
   };
