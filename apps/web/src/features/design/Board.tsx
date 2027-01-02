@@ -38,6 +38,44 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
   const [from, setFrom] = useState<string | null>(null); // the part that waits for a tap on the next one
   const picked = nodes.filter((n) => n.selected);
   const pickedEdges = edges.filter((e) => (e as { selected?: boolean }).selected);
+  const past = useRef<{ nodes: PartNode[]; edges: typeof edges }[]>([]);
+  const [steps, setSteps] = useState(0); // how many changes Undo can take back
+  const renaming = useRef<string | null>(null); // so that a whole new name is one step, not one per letter
+
+  /** Called just before a change, so that Undo can come back to this. */
+  const remember = () => {
+    past.current = [...past.current.slice(-49), { nodes, edges }];
+    renaming.current = null;
+    setSteps(past.current.length);
+  };
+  const undo = () => {
+    const last = past.current.pop();
+    if (!last) return;
+    setSteps(past.current.length);
+    setNodes(last.nodes.map((n) => ({ ...n, selected: false, dragging: false })));
+    setEdges(last.edges.map((e) => ({ ...e, selected: false })));
+    renaming.current = null;
+    setFrom(null);
+  };
+  const connect = (edge: Parameters<typeof addEdge>[0]) => {
+    const next = addEdge(edge, edges);
+    if (next.length === edges.length) return; // the line is already there
+    remember();
+    setEdges(next as typeof edges);
+  };
+
+  useEffect(() => {
+    if (locked) return;
+    const key = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== "z") return;
+      // In a text box, the browser's own undo is the one that is wanted.
+      if ((e.target as Element).closest?.("input, textarea, [contenteditable='true']")) return;
+      e.preventDefault();
+      undo();
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
 
   useEffect(() => {
     onChange(
@@ -57,6 +95,7 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
     const full = nodes.length % 6 * 36;
     const position = places.find((p) => nodes.every((n) => Math.abs(n.position.x - p.x) > 150 || Math.abs(n.position.y - p.y) > 55))
       ?? { x: places[0].x + full, y: places[0].y + full };
+    remember();
     setNodes((all) => [
       ...all.map((n) => ({ ...n, selected: false })),
       { id: crypto.randomUUID(), type: "part", selected: true, position, data: { part, label: getPart(part)!.label } },
@@ -64,6 +103,7 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
     setFrom(null);
   };
   const remove = () => {
+    remember();
     const gone = new Set(picked.map((n) => n.id));
     setEdges((all) => all.filter((e) => !gone.has(e.source) && !gone.has(e.target) && !pickedEdges.includes(e)));
     setNodes((all) => all.filter((n) => !gone.has(n.id)));
@@ -87,17 +127,19 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
           })}
         </div>
       )}
-      <div className="canvas" ref={host}>
+      <div className="canvas" ref={host} onKeyDownCapture={(e) => !locked && !e.repeat && e.key.startsWith("Arrow") && (e.target as Element).closest(".react-flow__node") && remember()}>
         <ReactFlow
           nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodes} onEdgesChange={onEdges}
           onNodeClick={(_, n) => {
             if (!from || from === n.id) return;
             const source = nodes.find((x) => x.id === from); // gone if it was deleted meanwhile
-            if (source) setEdges((all) => all.some((e) => e.source === from && e.target === n.id) ? all : addEdge({ source: from, target: n.id, ...facing(source.position, n.position) }, all));
+            if (source && !edges.some((e) => e.source === from && e.target === n.id)) connect({ source: from, target: n.id, ...facing(source.position, n.position) });
             setFrom(null);
           }}
           onPaneClick={() => setFrom(null)}
-          onConnect={(c) => c.source !== c.target && setEdges((all) => addEdge(c, all))}
+          onConnect={(c) => c.source !== c.target && connect(c)}
+          onNodeDragStart={remember}
+          onBeforeDelete={async (gone) => { if (gone.nodes.length + gone.edges.length) remember(); return true; }}
           connectionMode={ConnectionMode.Loose} connectionRadius={36} fitView={Boolean(start?.nodes.length)}
           defaultEdgeOptions={{ animated: true, markerEnd: { type: MarkerType.ArrowClosed, color: "var(--muted)" } }}
           nodesDraggable={!locked} nodesConnectable={!locked} deleteKeyCode={locked ? null : ["Backspace", "Delete"]}
@@ -118,19 +160,26 @@ function Canvas({ start, locked, onChange }: { start?: { nodes: Node[]; edges: E
               <p>Pick a part to add it. To connect two parts, select one, press Connect and choose the other. Or drag from a dot on its edge.</p>
             </div>
           ))}
-        {!locked && nodes.length > 0 && (
+        {!locked && (nodes.length > 0 || steps > 0) && (
           <div className="bar board-tools">
             {/* Alone while it waits, so that the tools don't cover the part to choose on a phone. */}
             {from && <button className="main" onClick={() => setFrom(null)}>Now choose the other part (cancel)</button>}
             {!from && picked.length === 1 && (
               <input
                 aria-label="Name of this part" maxLength={60} value={picked[0].data.label}
-                onChange={(e) => setNodes((all) => all.map((n) => (n.id === picked[0].id ? { ...n, data: { ...n.data, label: e.target.value } } : n)))}
+                onChange={(e) => {
+                  const id = picked[0].id;
+                  if (renaming.current !== id) remember();
+                  renaming.current = id;
+                  setNodes((all) => all.map((n) => (n.id === id ? { ...n, data: { ...n.data, label: e.target.value } } : n)));
+                }}
+                onBlur={() => (renaming.current = null)}
               />
             )}
             {!from && picked.length === 1 && nodes.length > 1 && <button className="main" onClick={() => setFrom(picked[0].id)}>Connect</button>}
             {!from && picked.length + pickedEdges.length > 0 && <button className="quiet" onClick={remove}>Remove</button>}
-            {!from && <button className="quiet" onClick={() => confirm("Remove everything from the board?") && (setNodes([]), setEdges([]))}>Start over</button>}
+            {!from && steps > 0 && <button className="quiet" onClick={undo}>Undo</button>}
+            {!from && nodes.length > 0 && <button className="quiet" onClick={() => confirm("Remove everything from the board?") && (remember(), setNodes([]), setEdges([]))}>Start over</button>}
           </div>
         )}
       </div>

@@ -68,3 +68,23 @@ test("two parts are connected by taps: select one, press Connect, choose the oth
   expect(work.edges).toEqual([{ from: second.id, to: first.id }]);
   expect(screen.queryByText(/Now choose the other part/)).toBeNull();
 });
+
+test("Undo takes back one change at a time, also a removal", () => {
+  let work: Pick<DesignWork, "nodes" | "edges"> = { nodes: [], edges: [] };
+  render(<Board locked={false} onChange={(nodes, edges) => (work = { nodes, edges })} />);
+  const undo = () => fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Queue" }));
+  const name = screen.getByLabelText("Name of this part");
+  fireEvent.change(name, { target: { value: "Jo" } });
+  fireEvent.change(name, { target: { value: "Jobs" } });
+  fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+  expect(work.nodes).toEqual([]);
+  undo();
+  expect(work.nodes).toMatchObject([{ label: "Jobs" }]);
+  undo(); // the whole name at once
+  expect(work.nodes).toMatchObject([{ label: "Queue" }]);
+  fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+  expect(work.nodes).toEqual([]);
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+});
