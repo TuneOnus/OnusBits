@@ -7,5 +7,7 @@ export { Lesson } from "./Lesson";
 export { LessonQuestions } from "./LessonQuestions";
 export { LessonView } from "./LessonView";
 export { Outline } from "./Outline";
+export { StudyPlan } from "./StudyPlan";
+export { studyPlan } from "./studyPlan";
 export { inTrack, trackOf, tracksOf } from "./tracks";
 export type { Course, CoursePage, Lab } from "./types";
