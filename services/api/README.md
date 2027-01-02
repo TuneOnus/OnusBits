@@ -89,6 +89,8 @@ Read and changed like the home page: `GET /` and `PUT /` with `{ version, body }
 
 The website's courses are pages in the same table (`course`, and `course-<lesson>`), and `GET /pages/:name` gives them to anyone who can reach the API. `apps/web/scripts/handbook.mjs` writes the text to one JSON file, and `apps/web/scripts/tag-runnable.mjs <file>` marks the Python that runs in the learner's browser (it runs each block to find out). The built file is `course/course-tracks.json`.
 
+Lessons written after the handbook are in `course/added`: one file each, the new stages and the order of the courses in `outline.json`, the ways from brute force to best for older lessons in `ways/`, and mistakes corrected in `corrections.json`. `node apps/web/scripts/add-lessons.mjs` checks them and puts them into the built file, as often as you like; then run `tag-runnable.mjs` on it. Run both again after `handbook.mjs`.
+
 On Render, put that file somewhere private (for example a private GitHub repository), set `COURSE_URL` to it (`https://api.github.com/repos/<owner>/<repo>/contents/<path>?ref=<branch>`) and `COURSE_TOKEN` to a token that can only read it, then deploy once with `SETUP_DATABASE=yes`. With a terminal: `npm run course -- course.json`.
 
 Staff changes from the admin are in `course_edits`, never in the pages the course file writes, and are laid over them when a page is read: published text, added lessons, hidden ones and the order. Under `/admin/course`: `GET /` lists every lesson with its state, `GET` and `PUT /pages/:id` read and save a draft (`{ version, page }`), `POST /pages` adds a lesson, `POST /pages/:id/publish`, `/discard` and `/reset` (`{ version }`), `PUT /pages/:id/hidden` and `PUT /order` (`{ stage, ids }`). `PUT /layout` (`{ version, layout }`) saves the courses and stages staff chose, in the `course_layout` row of `pages`, so loading the file again keeps them. Version 0 means nothing was changed yet, and an old version is refused with 409.
@@ -103,7 +105,7 @@ Tests use a throwaway database in memory and open no Neon connection.
 
 ## Database
 
-`npm run db:setup` creates the tables and adds the starter questions. It needs `DATABASE_URL`, works only on this environment's own database, is safe to run again, and never changes a question or page that is there, except for adding the Tamil of a starter hint that has none. (A starter question can't be deleted from the admin.)
+`npm run db:setup` creates the tables and adds the starter questions. It needs `DATABASE_URL`, works only on this environment's own database, is safe to run again, and never changes a question or page that is there, except for adding the Tamil of a starter hint that has none, and the approaches of a coding exercise whose solution is still the starter's. (A starter question can't be deleted from the admin.)
 
 The database must be named `onusbits`, or `onusbits_staging` when `DATABASE_ENV=staging`. Any other pair is refused before anything is changed.
 

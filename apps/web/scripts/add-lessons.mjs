@@ -84,7 +84,8 @@ if (!checking) {
   const file = path.join(course, "course-tracks.json");
   const data = JSON.parse(readFileSync(file, "utf8"));
   const outline = JSON.parse(readFileSync(path.join(added, "outline.json"), "utf8"));
-  for (const s of outline.stages) if (!data.stages.some((d) => d.n === s.n)) data.stages.push({ n: s.n, name: s.name, hold: false, lessons: [], notes: [] });
+  // A stage whose lessons are not written yet is left out, also of its course.
+  for (const s of outline.stages) if (!data.stages.some((d) => d.n === s.n) && all.some((x) => x.stage === s.n && !x.quiz)) data.stages.push({ n: s.n, name: s.name, hold: false, lessons: [], notes: [] });
   data.stages.sort((a, b) => a.n - b.n);
   for (const x of all) {
     const stage = data.stages.find((s) => s.n === x.stage);
@@ -112,7 +113,7 @@ if (!checking) {
     }
   }
   for (const s of data.stages) s.lessons.sort((a, b) => byNumber(a.id, b.id));
-  data.tracks = outline.tracks.map((t) => ({ id: t.id, title: t.title, stages: t.stages }));
+  data.tracks = outline.tracks.map((t) => ({ id: t.id, title: t.title, stages: t.stages.filter((n) => data.stages.some((s) => s.n === n) || !outline.stages.some((s) => s.n === n)) }));
   const known = new Set(data.stages.map((s) => s.n));
   const lost = [...known].filter((n) => !data.tracks.some((t) => t.stages.includes(n))), odd = data.tracks.flatMap((t) => t.stages).filter((n) => !known.has(n));
   if (lost.length || odd.length) throw new Error(`Stages in no course: ${lost}. Stages that don't exist: ${odd}`);
