@@ -39,14 +39,6 @@ Parts, in this order: `=== title`, `=== en`, `=== ta`, `=== after.en`, `=== afte
   They may have up to 800 words of text.
 - The browser runner has no threads, so a block that uses `threading` gets no Run button. `sqlite3` works.
 
-## Not written yet (17 of 169 files)
-- Stage 39 Advanced graphs: 39.1.1 Bipartite check and cycle detection; 39.1.2 Strongly connected components; 39.1.3 Bridges and
-  articulation points; 39.1.4 Eulerian path; 39.1.5 Maximum flow and minimum cut; quiz-39
-- Stage 42 Reliability & operations: 42.1.9 Many regions and disaster recovery; 42.1.10 Security basics: authentication, authorisation,
-  encryption; quiz-42
-
-Stage 39 is in `outline.json` and appears in the course once it has a lesson. Take a line out of this list when its file is there.
-
 ## Putting them into the course
 1. `node apps/web/scripts/add-lessons.mjs`
 2. `cd apps/web && node scripts/tag-runnable.mjs ../../services/api/course/course-tracks.json`
