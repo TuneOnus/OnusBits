@@ -40,9 +40,6 @@ Parts, in this order: `=== title`, `=== en`, `=== ta`, `=== after.en`, `=== afte
 - The browser runner has no threads, so a block that uses `threading` gets no Run button. `sqlite3` works.
 
 ## Not written yet (17 of 169 files)
-- Stage 35 Dynamic programming: 35.1.7 Longest common subsequence and edit distance; 35.1.8 Palindrome DP; 35.1.9 Buying and selling
-  stocks: states; 35.1.10 Interval DP: matrix chain and burst balloons; 35.1.11 DP on trees; 35.1.12 Bitmask DP; 35.1.13 How to find the
-  state and the recurrence in an interview; quiz-35
 - Stage 39 Advanced graphs: 39.1.1 Bipartite check and cycle detection; 39.1.2 Strongly connected components; 39.1.3 Bridges and
   articulation points; 39.1.4 Eulerian path; 39.1.5 Maximum flow and minimum cut; quiz-39
 - Stage 42 Reliability & operations: 42.1.9 Many regions and disaster recovery; 42.1.10 Security basics: authentication, authorisation,
