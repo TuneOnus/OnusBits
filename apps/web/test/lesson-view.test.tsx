@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { CourseCards, Lesson, LessonView, Outline } from "@/features/course";
+import { CourseCards, Lesson, LessonQuestions, LessonView, Outline } from "@/features/course";
 
 beforeAll(() => { Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
@@ -45,4 +45,12 @@ test("going on marks the lesson done, and the outline and cards show it", () => 
   render(<CourseCards base="/courses/ai-engineering" tracks={[{ id: "python", title: "Python", stages: ["Programming"], lessons: ["1-1-1", "1-1-2"] }]} />);
   expect(screen.getByText("1 of 2 done")).toBeTruthy();
   expect(screen.getByRole("link", { name: /Continue/ }).getAttribute("href")).toBe("/courses/ai-engineering/track/python");
+});
+
+test("practice shows a lesson's interview questions with the answers closed", () => {
+  const qa = [{ q: "Explain lists in 30 seconds.", a: "They keep order.", short: true }, { q: "Are they mutable?", a: "Yes." }];
+  const { container } = render(<LessonQuestions page={{ ...page("Text."), en: { before: "Text.", after: null, qa } }} />);
+  expect(screen.getByText("30-second answer ·")).toBeTruthy();
+  expect(container.querySelectorAll("details.qa")).toHaveLength(2);
+  expect(container.querySelector("details[open]")).toBeNull();
 });

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LearningPaths } from "../LearningPaths";
 import { Waking } from "../Waking";
 import s from "../landing.module.css";
@@ -54,6 +55,7 @@ export default async function Page({ params }: Props) {
           {interview && <div className="continue"><AccessNotice /></div>}
           <h2>{words.heading}</h2>
           <Suspense fallback={<Waking what="exercises" shape="cards" />}><LearningPaths mode={mode} /></Suspense>
+          {!interview && <ul className="list"><li><Link href="/practice/interview-questions"><strong>Interview questions from the lessons</strong><span>30-second answers too</span></Link></li></ul>}
         </section>
       </main>
     </div>
