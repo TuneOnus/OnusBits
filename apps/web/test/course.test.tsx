@@ -2,7 +2,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { LangSwitch } from "@/features/learn";
-import { inTrack, Lesson, trackOf, tracksOf } from "@/features/course";
+import { inTrack, Lesson, spoken, trackOf, tracksOf } from "@/features/course";
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
 
@@ -112,4 +112,8 @@ test("bold text may hold code with two stars in it", () => {
   const { container } = render(<Lesson page={{ ...page, en: { before: "**Q: When should you avoid `**kwargs`?** Rarely.", after: null, qa: [] } }} />);
   expect(container.querySelector("strong")!.textContent).toBe("Q: When should you avoid **kwargs?");
   expect(container.querySelector("strong code")!.textContent).toBe("**kwargs");
+});
+
+test("an answer is read aloud without its code and marks", () => {
+  expect(spoken("A **queue** is `FIFO`.\n```python\nq = []\n```\nSee [docs](https://x.y).").replace(/\s+/g, " ")).toBe("A queue is FIFO. See docs.");
 });

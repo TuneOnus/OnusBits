@@ -4,6 +4,7 @@ export { CourseCards } from "./CourseCards";
 export { CourseHome } from "./CourseHome";
 export { dropDone, moveDone } from "./useDone";
 export { Lesson } from "./Lesson";
+export { spoken } from "./Tutor";
 export { LessonQuestions } from "./LessonQuestions";
 export { LessonView } from "./LessonView";
 export { Outline } from "./Outline";
